@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { EventListItem } from "@/lib/types";
 import { GENRES, discoverQuery, levelLabel, sourceLabel, type TonightFilters } from "@/components/map/labels";
+import { useRealtimeVenues } from "@/components/map/useRealtimeVenues";
 import "@/components/map/map.css";
 
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bucharest" });
@@ -16,6 +17,8 @@ export function TonightList() {
   const [forYou, setForYou] = useState(false);
   const [items, setItems] = useState<EventListItem[] | null>(null);
   const [error, setError] = useState(false);
+  const [tick, setTick] = useState(0); // bumped by realtime to refetch
+  useRealtimeVenues(() => setTick((t) => t + 1));
   const set = (p: Partial<TonightFilters>) => setF((o) => ({ ...o, ...p }));
 
   useEffect(() => {
@@ -27,7 +30,7 @@ export function TonightList() {
         .catch((e) => { if (e?.name !== "AbortError") setError(true); });
     }, 250); // debounce typing in the search box
     return () => { clearTimeout(t); ctl.abort(); };
-  }, [f]);
+  }, [f, tick]);
 
   const shown = items && (forYou ? items.filter((i) => i.tasteMatches.length > 0) : items);
 

@@ -1,8 +1,9 @@
 // OWNER: dev4. Event builder, Open tonight, Now on stage. Write checks go through lib/auth hasRole.
 import { hasRole } from "@/lib/auth";
+import { venueSignal, type Report, type VenueStatus } from "@/lib/heat";
 import { serverDb } from "@/lib/supabase";
 import { now } from "@/lib/time";
-import type { CrowdLevel, EventRow, SetRow, Venue } from "@/lib/types";
+import type { CrowdLevel, EventRow, Level, SetRow, Source, Venue } from "@/lib/types";
 import { fxArtists, fxEvents, fxSets, fxVenues } from "./_fixtures";
 
 export class ForbiddenError extends Error {}
@@ -17,6 +18,19 @@ export interface VenueLiveState {
   event: EventRow | null;
   sets: LiveSetView[];
   currentVenueStatus: CrowdLevel | null;
+}
+
+export interface VenueDashboardData {
+  venue: Pick<Venue, "id" | "name" | "capacity">;
+  event: EventRow | null;
+  events: EventRow[];
+  sets: LiveSetView[];
+  goingCount: number;
+  followersToNotify: number;
+  ticketClicks: number;
+  level: Level | null;
+  source: Source | null;
+  lowConfidence: boolean;
 }
 
 function isValidHttpUrl(raw: string): boolean {
@@ -355,5 +369,177 @@ export async function getVenueLiveState(venueId: string): Promise<VenueLiveState
     event,
     sets,
     currentVenueStatus: null,
+  };
+}
+
+export function buildDashboardStats(
+  input: {
+    event: EventRow | null;
+    capacity: number;
+    goingCount: number;
+    followerUserIds: string[];
+    ticketClicks: number;
+    statuses: VenueStatus[];
+    reports: Report[];
+  },
+  nowMs: number,
+): Pick<VenueDashboardData, "goingCount" | "followersToNotify" | "ticketClicks" | "level" | "source" | "lowConfidence"> {
+  if (!input.event) {
+    return {
+      goingCount: 0,
+      followersToNotify: 0,
+      ticketClicks: 0,
+      level: null,
+      source: null,
+      lowConfidence: false,
+    };
+  }
+  const live = Date.parse(input.event.startsAt) <= nowMs && nowMs <= Date.parse(input.event.endsAt);
+  const sig = venueSignal(
+    {
+      statuses: input.statuses,
+      reports: input.reports,
+      goingCount: input.goingCount,
+      capacity: input.capacity,
+      live,
+    },
+    nowMs,
+  );
+  return {
+    goingCount: input.goingCount,
+    followersToNotify: new Set(input.followerUserIds).size,
+    ticketClicks: input.ticketClicks,
+    level: sig.level,
+    source: sig.source,
+    lowConfidence: sig.lowConfidence,
+  };
+}
+
+function mapEventRow(row: Record<string, unknown>): EventRow {
+  return {
+    id: row.id as string,
+    venueId: row.venue_id as string,
+    title: row.title as string,
+    startsAt: row.starts_at as string,
+    endsAt: row.ends_at as string,
+    status: row.status as EventRow["status"],
+    entry: row.entry as EventRow["entry"],
+    minAge: (row.min_age as number | null) ?? undefined,
+    ticketUrl: (row.ticket_url as string | null) ?? undefined,
+    description: (row.description as string | null) ?? undefined,
+  };
+}
+
+export async function getVenueDashboard(venueId: string): Promise<VenueDashboardData | null> {
+  const nowMs = now().getTime();
+  try {
+    const db = serverDb();
+    const { data: vRow, error: vErr } = await db
+      .from("venues")
+      .select("id, name, capacity")
+      .eq("id", venueId)
+      .maybeSingle();
+    if (!vErr && vRow) {
+      const { data: evRows } = await db
+        .from("events")
+        .select("*")
+        .eq("venue_id", venueId)
+        .order("starts_at", { ascending: true });
+      const events = ((evRows ?? []) as Record<string, unknown>[]).map(mapEventRow);
+      const event = pickActiveVenueEvent(events, nowMs);
+      const venue = { id: vRow.id as string, name: vRow.name as string, capacity: vRow.capacity as number };
+
+      if (!event) {
+        return {
+          venue,
+          event: null,
+          events,
+          sets: [],
+          ...buildDashboardStats(
+            { event: null, capacity: venue.capacity, goingCount: 0, followerUserIds: [], ticketClicks: 0, statuses: [], reports: [] },
+            nowMs,
+          ),
+        };
+      }
+
+      const sinceIso = new Date(nowMs - 3 * 60 * 60 * 1000).toISOString();
+      const [{ data: sRows }, { data: aRows }, goingRes, clicksRes, statusRes, reportRes] = await Promise.all([
+        db.from("sets").select("*").eq("event_id", event.id).order("starts_at", { ascending: true }),
+        db.from("artists").select("id, name"),
+        db.from("going").select("user_id", { count: "exact", head: true }).eq("event_id", event.id),
+        db.from("ticket_clicks").select("id", { count: "exact", head: true }).eq("event_id", event.id),
+        db.from("venue_status").select("level, at").eq("event_id", event.id).gte("at", sinceIso),
+        db.from("reports").select("user_id, level, at").eq("venue_id", venueId).gte("at", sinceIso),
+      ]);
+
+      const artistNameById = new Map(((aRows ?? []) as { id: string; name: string }[]).map((a) => [a.id, a.name]));
+      const sets: LiveSetView[] = ((sRows ?? []) as Record<string, unknown>[]).map((s) => ({
+        id: s.id as string,
+        eventId: s.event_id as string,
+        artistId: s.artist_id as string,
+        startsAt: s.starts_at as string,
+        endsAt: s.ends_at as string,
+        status: s.status as SetRow["status"],
+        artistName: artistNameById.get(s.artist_id as string) ?? "Unknown artist",
+      }));
+
+      const artistIds = [...new Set(sets.map((s) => s.artistId))];
+      const { data: followRows } = artistIds.length
+        ? await db.from("follows").select("user_id").in("artist_id", artistIds)
+        : { data: [] };
+
+      const statuses: VenueStatus[] = ((statusRes.data ?? []) as { level: CrowdLevel; at: string }[]).map((s) => ({
+        level: s.level,
+        at: Date.parse(s.at),
+      }));
+      const reports: Report[] = ((reportRes.data ?? []) as { user_id: string; level: CrowdLevel; at: string }[]).map(
+        (r) => ({ userId: r.user_id, level: r.level, at: Date.parse(r.at) }),
+      );
+
+      return {
+        venue,
+        event,
+        events,
+        sets,
+        ...buildDashboardStats(
+          {
+            event,
+            capacity: venue.capacity,
+            goingCount: goingRes.count ?? 0,
+            followerUserIds: ((followRows ?? []) as { user_id: string }[]).map((f) => f.user_id),
+            ticketClicks: clicksRes.count ?? 0,
+            statuses,
+            reports,
+          },
+          nowMs,
+        ),
+      };
+    }
+  } catch {
+    // Fall through to fixtures when local Supabase is offline.
+  }
+
+  const fxVenue = fxVenues.find((v) => v.id === venueId);
+  if (!fxVenue) return null;
+  const events = fxEvents
+    .filter((e) => e.venueId === venueId)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const event = pickActiveVenueEvent(events, nowMs);
+  const artistNameById = new Map(fxArtists.map((a) => [a.id, a.name]));
+  const sets: LiveSetView[] = event
+    ? fxSets
+        .filter((s) => s.eventId === event.id)
+        .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+        .map((s) => ({ ...s, artistName: artistNameById.get(s.artistId) ?? "Unknown artist" }))
+    : [];
+  return {
+    venue: { id: fxVenue.id, name: fxVenue.name, capacity: fxVenue.capacity },
+    event,
+    events,
+    sets,
+    ...buildDashboardStats(
+      { event, capacity: fxVenue.capacity, goingCount: 0, followerUserIds: [], ticketClicks: 0, statuses: [], reports: [] },
+      nowMs,
+    ),
   };
 }

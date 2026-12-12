@@ -551,3 +551,98 @@
   border-color: var(--level-packed);
   color: var(--bg);
 }
+
+/* Dashboard counters ported from OrgDashboard.dc.html */
+.org__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+}
+
+.org__grid--bottom {
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+}
+
+.org__metric {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 0.75);
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 1.5) calc(var(--space) * 1.5) 0;
+}
+
+.org__metric--right {
+  border-left: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+  padding: calc(var(--space) * 1.5) 0 calc(var(--space) * 1.5) calc(var(--space) * 2);
+}
+
+.org__metric-val {
+  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: calc(var(--space) * 7.5);
+  line-height: 0.95;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.org__metric-level {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.org__level--quiet {
+  color: var(--level-quiet);
+}
+
+.org__level--warming {
+  color: var(--level-warming);
+}
+
+.org__level--busy {
+  color: var(--level-busy);
+}
+
+.org__level--packed {
+  color: var(--level-packed);
+}
+
+.org__level--none {
+  color: var(--muted);
+}
+
+.org__stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 1);
+  padding-top: calc(var(--space) * 1);
+}
+
+.org__cta-link {
+  height: 52px;
+  width: 100%;
+  border-radius: calc(var(--radius) / 3);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.org__event-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space) * 1.5);
+  padding: calc(var(--space) * 1.5) 0;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+}
+
+.org__event-actions {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 1.5);
+  flex: none;
+}

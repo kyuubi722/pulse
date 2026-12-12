@@ -94,6 +94,7 @@ import { POST as setsLivePost } from "@/app/api/sets/live/route";
 import { POST as setsTimePost } from "@/app/api/sets/time/route";
 import {
   BadEventError,
+  buildDashboardStats,
   ForbiddenError,
   pickActiveVenueEvent,
   setNowOnStage,
@@ -207,6 +208,30 @@ describe("setNowOnStage & updateSetTime", () => {
     const future = sampleEvent({ id: "e15", startsAt: "2026-12-14T22:00:00+02:00", endsAt: "2026-12-15T05:00:00+02:00" });
     expect(pickActiveVenueEvent([future, tonight], Date.parse("2026-12-12T16:00:00+02:00"))?.id).toBe("e1");
     expect(pickActiveVenueEvent([future, tonight], Date.parse("2026-12-12T23:30:00+02:00"))?.id).toBe("e1");
+  });
+
+  it("computes dashboard counters, distinct followers to notify, and heat source", () => {
+    const nowMs = Date.parse("2026-12-12T23:30:00+02:00");
+    const stats = buildDashboardStats(
+      {
+        event: sampleEvent(),
+        capacity: 500,
+        goingCount: 120,
+        followerUserIds: ["u1", "u2", "u1", "u3"],
+        ticketClicks: 19,
+        statuses: [{ level: "busy", at: nowMs - 60_000 }],
+        reports: [],
+      },
+      nowMs,
+    );
+    expect(stats).toEqual({
+      goingCount: 120,
+      followersToNotify: 3,
+      ticketClicks: 19,
+      level: "busy",
+      source: "venue",
+      lowConfidence: false,
+    });
   });
 });
 

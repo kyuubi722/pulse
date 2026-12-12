@@ -4,8 +4,9 @@ import { DEMO_MODE } from "@/lib/config";
 import { serverDb } from "@/lib/supabase";
 import { now } from "@/lib/time";
 import { fxVenues } from "@/server/_fixtures";
+import { getEventForEdit } from "@/server/events";
 import { EventBuilderForm } from "@/components/org/EventBuilderForm";
-import { defaultEventDate } from "@/components/org/eventForm";
+import { defaultEventDate, eventToFormInput } from "@/components/org/eventForm";
 
 async function loadVenueMeta(venueId: string): Promise<{ id: string; name: string; capacity: number } | null> {
   try {
@@ -24,10 +25,23 @@ async function loadVenueMeta(venueId: string): Promise<{ id: string; name: strin
   return fx ? { id: fx.id, name: fx.name, capacity: fx.capacity } : null;
 }
 
-export default async function Page({ params }: { params: Promise<{ venueId: string }> }) {
-  const { venueId } = await params;
-  const venue = await loadVenueMeta(venueId);
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ venueId: string }>;
+  searchParams: Promise<{ eventId?: string }>;
+}) {
+  const [{ venueId }, { eventId }] = await Promise.all([params, searchParams]);
+  const [venue, existing] = await Promise.all([
+    loadVenueMeta(venueId),
+    eventId ? getEventForEdit(venueId, eventId) : Promise.resolve(null),
+  ]);
   if (!venue) notFound();
+
+  const initialForm = existing
+    ? eventToFormInput(existing.event, existing.sets, venue.capacity)
+    : undefined;
 
   return (
     <EventBuilderForm
@@ -36,6 +50,8 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
       defaultCapacity={venue.capacity}
       initialDate={defaultEventDate(now())}
       demoMode={DEMO_MODE}
+      initialForm={initialForm}
+      missingEventNotice={Boolean(eventId && !existing)}
     />
   );
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Artist, EventRow } from "@/lib/types";
 import { ArtistPicker } from "./ArtistPicker";
-import { buildEventPayload, validateEventForm, type LineupDraftRow } from "./eventForm";
+import { buildEventPayload, validateEventForm, type EventFormInput, type LineupDraftRow } from "./eventForm";
 import "./org.css";
 
 interface Props {
@@ -14,6 +14,8 @@ interface Props {
   defaultCapacity: number;
   initialDate: string;
   demoMode: boolean;
+  initialForm?: EventFormInput;
+  missingEventNotice?: boolean;
 }
 
 function emptySet(index: number): LineupDraftRow {
@@ -33,22 +35,37 @@ function emptySet(index: number): LineupDraftRow {
   };
 }
 
-export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialDate, demoMode }: Props) {
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState(initialDate);
-  const [doorsTime, setDoorsTime] = useState("22:00");
-  const [endsTime, setEndsTime] = useState("05:00");
-  const [capacity, setCapacity] = useState(String(defaultCapacity));
-  const [description, setDescription] = useState("");
-  const [entry, setEntry] = useState<"free" | "ticketed">("free");
-  const [minAge, setMinAge] = useState("18");
-  const [ticketUrl, setTicketUrl] = useState("");
-  const [openTonight, setOpenTonight] = useState(true);
-  const [sets, setSets] = useState<LineupDraftRow[]>([emptySet(0)]);
+export function EventBuilderForm({
+  venueId,
+  venueName,
+  defaultCapacity,
+  initialDate,
+  demoMode,
+  initialForm,
+  missingEventNotice,
+}: Props) {
+  const editingEventId = initialForm?.eventId;
+  const wasOriginallyOpen = Boolean(initialForm?.openTonight);
+  const [title, setTitle] = useState(initialForm?.title ?? "");
+  const [date, setDate] = useState(initialForm?.date ?? initialDate);
+  const [doorsTime, setDoorsTime] = useState(initialForm?.doorsTime ?? "22:00");
+  const [endsTime, setEndsTime] = useState(initialForm?.endsTime ?? "05:00");
+  const [capacity, setCapacity] = useState(initialForm?.capacity ?? String(defaultCapacity));
+  const [description, setDescription] = useState(initialForm?.description ?? "");
+  const [entry, setEntry] = useState<"free" | "ticketed">(initialForm?.entry ?? "free");
+  const [minAge, setMinAge] = useState(initialForm?.minAge ?? "18");
+  const [ticketUrl, setTicketUrl] = useState(initialForm?.ticketUrl ?? "");
+  const [openTonight, setOpenTonight] = useState(initialForm?.openTonight ?? true);
+  const [sets, setSets] = useState<LineupDraftRow[]>(initialForm?.sets ?? [emptySet(0)]);
 
   const [submitting, setSubmitting] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedEvent, setSavedEvent] = useState<EventRow | null>(null);
+  const [duplicatedEvent, setDuplicatedEvent] = useState<EventRow | null>(null);
 
   const updateSet = (idx: number, patch: Partial<LineupDraftRow>) => {
     setSets((prev) => prev.map((row, i) => (i === idx ? { ...row, ...patch } : row)));
@@ -70,12 +87,12 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
     setSets((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitValidated = async () => {
     setError(null);
     setSavedEvent(null);
 
-    const formInput = {
+    const formInput: EventFormInput = {
+      eventId: editingEventId,
       venueId,
       title,
       date,
@@ -112,10 +129,69 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
       }
       const saved = (await res.json()) as EventRow;
       setSavedEvent(saved);
+      setConfirmUnpublish(false);
     } catch (err) {
       setError((err as Error).message || "Could not save event.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (wasOriginallyOpen && !openTonight && !confirmUnpublish) {
+      setConfirmUnpublish(true);
+      return;
+    }
+    await submitValidated();
+  };
+
+  const handleCloseEvent = async () => {
+    if (!editingEventId) return;
+    setError(null);
+    setClosing(true);
+    try {
+      const res = await fetch("/api/events/close", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ eventId: editingEventId }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `Close failed (${res.status})`);
+      }
+      const closed = (await res.json()) as EventRow;
+      setSavedEvent(closed);
+      setOpenTonight(false);
+      setConfirmClose(false);
+    } catch (err) {
+      setError((err as Error).message || "Could not close event.");
+    } finally {
+      setClosing(false);
+    }
+  };
+
+  const handleDuplicate = async () => {
+    if (!editingEventId) return;
+    setError(null);
+    setDuplicatedEvent(null);
+    setDuplicating(true);
+    try {
+      const res = await fetch("/api/events/duplicate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ eventId: editingEventId }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `Duplicate failed (${res.status})`);
+      }
+      const draft = (await res.json()) as EventRow;
+      setDuplicatedEvent(draft);
+    } catch (err) {
+      setError((err as Error).message || "Could not duplicate event.");
+    } finally {
+      setDuplicating(false);
     }
   };
 
@@ -139,12 +215,18 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
             </svg>
           </Link>
         </div>
-        <h1 className="org__title">New event</h1>
+        <h1 className="org__title">{editingEventId ? "Edit event" : "New event"}</h1>
         <span className="org__sub">
           {venueName.toLowerCase()} · capacity {capacity || defaultCapacity}
           {demoMode ? " · demo data" : ""}
         </span>
       </header>
+
+      {missingEventNotice && (
+        <div className="org__status" role="status">
+          That event was not found for {venueName}. Creating a new event instead.
+        </div>
+      )}
 
       <form className="org__form" onSubmit={handleSubmit} noValidate>
         <div className="org__field">
@@ -313,6 +395,12 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
             lineup · {sets.length} {sets.length === 1 ? "set" : "sets"}
           </span>
 
+          {sets.length === 0 && (
+            <div className="org__empty">
+              <span className="org__sub">No sets added yet — tap Add set to build the lineup.</span>
+            </div>
+          )}
+
           {sets.map((row, idx) => (
             <div key={row.id} className="org__set-row">
               <div className="org__set-times">
@@ -381,6 +469,39 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
           </div>
         )}
 
+        {duplicatedEvent && (
+          <div className="org__status org__status--ok" role="status">
+            Draft created for next week: <strong>{duplicatedEvent.title}</strong> ·{" "}
+            <Link href={`/org/${venueId}/events?eventId=${encodeURIComponent(duplicatedEvent.id)}`} style={{ textDecoration: "underline" }}>
+              Open draft
+            </Link>
+          </div>
+        )}
+
+        {confirmUnpublish && (
+          <div className="org__confirm" role="alertdialog" aria-label="Confirm taking event off map">
+            <span className="org__switch-title">Take this event off tonight&apos;s map?</span>
+            <span className="org__switch-hint">
+              Switching Open tonight off hides this event from the map and Tonight list.
+            </span>
+            <div className="org__row">
+              <button type="button" className="org__btn org__btn--danger" disabled={submitting} onClick={submitValidated}>
+                {submitting ? "Saving..." : "Confirm save as draft"}
+              </button>
+              <button
+                type="button"
+                className="org__btn org__btn--secondary"
+                onClick={() => {
+                  setOpenTonight(true);
+                  setConfirmUnpublish(false);
+                }}
+              >
+                Keep open
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="org__cta">
           <span className="org__switch-hint">
             {openTonight
@@ -394,6 +515,50 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
                 ? "Publish event"
                 : "Save draft"}
           </button>
+          {editingEventId && (
+            <button
+              type="button"
+              className="org__btn org__btn--secondary"
+              disabled={duplicating}
+              onClick={handleDuplicate}
+            >
+              {duplicating ? "Duplicating..." : "Duplicate for next week"}
+            </button>
+          )}
+          {editingEventId && wasOriginallyOpen && !confirmClose && (
+            <button
+              type="button"
+              className="org__btn org__btn--secondary"
+              onClick={() => setConfirmClose(true)}
+            >
+              Close event
+            </button>
+          )}
+          {confirmClose && (
+            <div className="org__confirm" role="alertdialog" aria-label="Confirm closing event">
+              <span className="org__switch-title">Close {title || "this event"}?</span>
+              <span className="org__switch-hint">
+                This marks the event ended and removes it from the live map.
+              </span>
+              <div className="org__row">
+                <button
+                  type="button"
+                  className="org__btn org__btn--danger"
+                  disabled={closing}
+                  onClick={handleCloseEvent}
+                >
+                  {closing ? "Closing..." : "Confirm close event"}
+                </button>
+                <button
+                  type="button"
+                  className="org__btn org__btn--secondary"
+                  onClick={() => setConfirmClose(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </form>
     </section>

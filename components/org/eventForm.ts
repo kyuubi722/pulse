@@ -35,10 +35,24 @@ export function defaultEventDate(d: Date): string {
   return d.toLocaleDateString("en-CA", { timeZone: BUCHAREST_TZ });
 }
 
-function addDays(ymd: string, days: number): string {
+export function bucharestHHMM(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: BUCHAREST_TZ,
+  });
+}
+
+export function addDays(ymd: string, days: number): string {
   const [y, m, d] = ymd.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + days));
   return dt.toISOString().slice(0, 10);
+}
+
+export function shiftBucharestIsoByDays(iso: string, days: number): string {
+  const dt = new Date(iso);
+  const nextYmd = addDays(defaultEventDate(dt), days);
+  return bucharestIso(nextYmd, bucharestHHMM(iso));
 }
 
 // Returns the Europe/Bucharest UTC offset string (+02:00 or +03:00) for a given local date.
@@ -172,4 +186,56 @@ export function findNearMatches(query: string, candidates: Artist[]): Artist[] {
     .sort((a, b) => a.score - b.score || Number(Boolean(a.artist.pending)) - Number(Boolean(b.artist.pending)))
     .map((s) => s.artist)
     .slice(0, 5);
+}
+
+export function eventToFormInput(
+  event: EventRow,
+  sets: { id: string; artistId: string; artistName: string; artistPending?: boolean; startsAt: string; endsAt: string }[],
+  capacity: number,
+): EventFormInput {
+  return {
+    eventId: event.id,
+    venueId: event.venueId,
+    title: event.title,
+    date: defaultEventDate(new Date(event.startsAt)),
+    doorsTime: bucharestHHMM(event.startsAt),
+    endsTime: bucharestHHMM(event.endsAt),
+    capacity: String(capacity),
+    description: event.description ?? "",
+    entry: event.entry,
+    minAge: event.minAge !== undefined ? String(event.minAge) : "",
+    ticketUrl: event.ticketUrl ?? "",
+    openTonight: event.status === "open",
+    sets: sets.map((s) => ({
+      id: s.id,
+      artistId: s.artistId,
+      artistName: s.artistName,
+      artistPending: s.artistPending,
+      startTime: bucharestHHMM(s.startsAt),
+      endTime: bucharestHHMM(s.endsAt),
+    })),
+  };
+}
+
+export function buildDuplicateWeekPayload(
+  source: EventRow,
+  sourceSets: SetRow[],
+  newEventId: string,
+): { event: EventRow; sets: SetRow[] } {
+  const event: EventRow = {
+    ...source,
+    id: newEventId,
+    status: "draft",
+    startsAt: shiftBucharestIsoByDays(source.startsAt, 7),
+    endsAt: shiftBucharestIsoByDays(source.endsAt, 7),
+  };
+  const sets: SetRow[] = sourceSets.map((s, idx) => ({
+    id: `${newEventId}-s${idx + 1}`,
+    eventId: newEventId,
+    artistId: s.artistId,
+    startsAt: shiftBucharestIsoByDays(s.startsAt, 7),
+    endsAt: shiftBucharestIsoByDays(s.endsAt, 7),
+    status: "scheduled",
+  }));
+  return { event, sets };
 }

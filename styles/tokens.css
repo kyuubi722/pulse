@@ -1,0 +1,15 @@
+/* OWNER: dev5. Colours, type and spacing pulled from /assets/design/. Every stream uses these variables. */
+:root {
+  --bg: #0b0b10;
+  --fg: #f4f4f8;
+  --muted: #9a9aab;
+  --level-quiet: #4b6bff;
+  --level-warming: #f5c542;
+  --level-busy: #ff8a3d;
+  --level-packed: #ff3d5a;
+  --space: 8px;
+  --radius: 12px;
+  font-family: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }

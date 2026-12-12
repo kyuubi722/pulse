@@ -1,0 +1,5 @@
+[
+  { "id": "a1", "name": "Placeholder Artist 1", "tags": ["ro_urban", "hip_hop"] },
+  { "id": "a2", "name": "Placeholder Artist 2", "tags": ["ro_urban", "trap"] },
+  { "id": "a3", "name": "Placeholder Artist 3", "tags": ["techno"] }
+]

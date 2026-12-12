@@ -1,0 +1,12 @@
+# Minimal local Supabase config. Run `npm run db:start` (needs Docker).
+project_id = "pulse"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+port = 54323

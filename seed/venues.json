@@ -1,0 +1,5 @@
+[
+  { "id": "v1", "name": "Placeholder Venue 1", "lat": 44.4325, "lng": 26.1039, "capacity": 400, "claimed": false },
+  { "id": "v2", "name": "Placeholder Venue 2", "lat": 44.4378, "lng": 26.0969, "capacity": 250, "claimed": false },
+  { "id": "v3", "name": "Placeholder Venue 3", "lat": 44.4268, "lng": 26.1025, "capacity": 600, "claimed": false }
+]

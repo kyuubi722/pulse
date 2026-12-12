@@ -1,0 +1,41 @@
+# dev1: Data, discovery list and crowd level
+
+Branch: `dev1/code`. Read `RULES.md` first. Spec: https://claude.ai/artifact/X3JyLy91AV8h7uavwbBVx4
+
+Five developers. Your tasks are linear: do them in order. Nothing below waits on another dev; where you touch another stream you use its stub.
+
+Scope: Pulse is the single source of truth for what is on tonight for young adults (lineups, now playing, ticket info, follows, alerts). We never scan, validate or enforce anything at a club. The crowd level is a buzz indicator from "Venue says", "Guests say" and "People going", always labelled with its source.
+
+## You own
+
+`supabase/`, `seed/`, `lib/heat/`, `lib/supabase.ts`, `server/map.ts`, `server/discover.ts`, `server/reports.ts`, `server/artists.ts`, `lib/names.ts`, `app/api/map-venues/`, `app/api/discover/`, `app/api/reports/`, `app/api/artists/`.
+
+## Stubs you rely on
+
+None. You unblock others by keeping `seed/` valid and the schema applying cleanly. The content you seed is what the demo shows, so quality matters.
+
+## Tasks
+
+1. **Local database (hour 0 to 2).** `npm run db:start`, then `npx supabase status -o env` into `.env.local`; confirm `supabase/migrations/0001_init.sql` applies with `npm run db:reset`. Post the env values (default local keys) in the team chat.
+   Done when: `npm run db:reset` succeeds and Studio shows all tables.
+2. **Seed content (hour 2 to 6).** Replace the placeholders in `seed/`: 15 to 25 real Bucharest venues, chosen by hand by the team. Write only facts (name, address, coordinates) and do not copy descriptions or photos from listing sites or from Google Maps; no scraping, 30 to 50 artists with genre tags and `ro_urban` where it applies, real `spotify_id`s for artists the demo account listens to, and about 30 events over the next 7 days with sets, entry (free or ticketed), minimum age, buy link and description. Dates are written relative to `now()` by `seed/load.ts` (`npx tsx seed/load.ts`). Do not change field names.
+   Done when: after `db:reset` and the loader the tables hold the seed and the JSON still matches `lib/types.ts`.
+3. **Heat tests (hour 6 to 7).** `lib/heat/index.ts` and its tests are written; run `npm test`, fix anything failing, add boundary cases you find missing.
+   Done when: `npm test` is green.
+4. **Discovery list (hour 7 to 10).** Replace the body of `server/discover.ts` `listEvents`: filter by date (default tonight from `now()`), genre tag, free or ticketed, maximum minimum age and a text query over venue and artist names; sort by start time; fill `level`, `source` and `goingCount` with `venueSignal`; when a user id is passed, fill `tasteMatches` with the names of artists from that user's `taste` rows who play in the event.
+   Done when: `/api/discover?entry=free&q=...` returns the right rows and a test covers each filter.
+5. **Artist search (hour 10 to 11).** `lib/names.ts` (`normalizeName`, `distance`) and its tests are written; make `server/artists.ts` real: `searchArtists(q)` matches the normalized name (so "candy boy" finds "CandyBoy") and allows one typo for names of 5 or more characters, verified artists first; `createPendingArtist(name)` inserts a pending artist with its `name_key`. Seed `name_key` from `normalizeName`.
+   Done when: a test shows "candy boy", "candy-boy" and "candyboi" all return CandyBoy, and a new name creates a pending row.
+6. **Map query (hour 11 to 13).** Add `supabase/migrations/0002_signals.sql` (a view or function for going counts, latest venue status and recent reports per event). Replace `server/map.ts` `getMapVenues()`: venues with an open event tonight, `nowPlaying` and `upNext` from `sets`, `level`, `source`, `lowConfidence`, `goingCount`, and `notEnoughData` from `venueSignal`. Keep the return type.
+   Done when: `/api/map-venues` returns live values from seeded rows.
+7. **Guest reports (hour 13 to 15).** `server/reports.ts` `submitReport`: reject outside a 150 m geofence (haversine; skipped in `DEMO_MODE`), reject a second report from the same user at the same venue within 30 minutes (`too_soon`), reject when the venue has no open event (`no_event`), otherwise insert into `reports`. Store no coordinates.
+   Done when: three scripted calls give ok, `too_soon` and `outside_venue`.
+8. **Scripted signals (hour 15 to 17).** `seed/signals.ts` generates going taps, reports and a venue status for venues other than the hero venue so the map is alive; the hero venue starts quiet. Everything uses `now()`.
+   Done when: loading the seed gives a spread of levels and all three source labels on the map.
+9. **Reset script (hour 17 to 19).** `seed/reset.ts`: `db:reset` plus the loader gives a clean demo state in under 30 seconds. Tell dev5 the command.
+   Done when: running it twice gives identical state.
+10. **Realtime check and support (hour 19 to 24).** Confirm Realtime publishes `going`, `reports`, `venue_status`, `sets`, `notifications` to a browser client (`seed/realtime-check.ts`). Run the demo script on `main` and fix data issues.
+
+## Merge points
+
+Hour 8: schema, seed, tests on `main`. Hour 16: discovery, map query, reports real. Hour 22: signals script and reset.

@@ -1,0 +1,19 @@
+// OWNER: dev1. One normalizer for artist names, used by the organizer's artist search and the Spotify import match:
+// "Candy Boy", "candy-boy" and "CandyBoy" all become "candyboy".
+export function normalizeName(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "") // strip accents
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+// Levenshtein distance, enough for typos like "candyboi" vs "candyboy".
+export function distance(a: string, b: string): number {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[a.length][b.length];
+}

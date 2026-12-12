@@ -1,0 +1,2 @@
+{ "_note": "DEMO_MODE fixture for GET /me/top/artists. Add the real Spotify ids of artists the demo account listens to.",
+  "items": [ { "id": "spotify-placeholder-1", "name": "Placeholder Artist 1" }, { "id": "spotify-placeholder-2", "name": "Placeholder Artist 2" } ] }

@@ -1,0 +1,4 @@
+[
+  { "id": "s1", "eventId": "e1", "artistId": "a1", "startsAt": "2026-12-12T23:00:00+02:00", "endsAt": "2026-12-13T00:30:00+02:00", "status": "live" },
+  { "id": "s2", "eventId": "e1", "artistId": "a2", "startsAt": "2026-12-13T00:30:00+02:00", "endsAt": "2026-12-13T02:00:00+02:00", "status": "scheduled" }
+]

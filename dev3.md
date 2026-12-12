@@ -37,6 +37,17 @@ Scope: Pulse is the single source of truth for what is on tonight for young adul
    Done when: adding a followed DJ to tonight's lineup puts a notification row in under 15 seconds, and moving the demo clock to 60 minutes before sends `starting_soon` exactly once.
 9. **Support (hour 21 to 24).** Empty and error states. Read the Spotify December 2026 changelog and tell the team if anything changed. iOS push needs the app on the Home Screen; demo push on Android or a laptop.
 
+## Follow-up tasks, round 2 (after the full-app check on main; all inside your own files)
+
+Found when all five streams ran together on `main`. Do them in order, without waiting for anyone. Rebase first (`git fetch && git rebase origin/main`). Touch only your own files; if a problem is in someone else's area, tell the team lead. Test before every push. When done, report on the "done when" lines and stop.
+
+10. **Artist name must not break mid-word.** On `/artist/[id]` the name "RASHID" wraps as "RASHI / D" at 390 px. Scale the heading down for long names (for example a `clamp()` font size) and allow wrapping only between words.
+    Done when: the longest seeded artist name fits at 390 px with no broken word.
+11. **Alerts end to end.** Run `npm run worker` next to `npm run dev`. Follow an artist, add them to a lineup through `/api/events`, set their set live through `/api/sets/live`, and check the inbox gets `lineup_added` and `on_stage` once each, live without a reload. Fix anything wrong in your files.
+    Done when: both alerts appear once each in `/inbox` within about 20 seconds, and you deleted the test rows you created.
+12. **Profile in the demo.** On `/profile`, Connect Spotify must fall back to the demo fixture in `DEMO_MODE` and fill the taste list (dev1 wrote `seed/spotify_top_artists.json` with 8 artists). Check that Follow all works and that the Tonight list then shows "Matches your taste".
+    Done when: one tap on Connect Spotify in demo mode shows at least 3 taste artists, with no Spotify login needed.
+
 ## Merge points
 
 Hour 8: artist page, follow, inbox. Hour 16: Spotify import and fallback. Hour 22: push and notifier.

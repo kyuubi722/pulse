@@ -33,6 +33,21 @@ Fixture venues and sets, the `now()` helper, the `going`, `reports` and `venue_s
 7. **Artist night card, only if on schedule (hour 20 to 22).** `app/api/recap/[eventId]/route.ts`: render venue, date, set time and the night's peak level to a PNG with `satori`. Skip if behind; it is not in the demo script.
 8. **Demo script and freeze (hour 22 to 24).** Write a numbered demo script that exercises every stream, rehearse it twice on `127.0.0.1`, freeze `main` at hour 23.
 
+## Follow-up tasks, round 2 (after the full-app check on main; all inside your own files)
+
+Found when all five streams ran together on `main`. Do them in order, without waiting for anyone. Rebase first (`git fetch && git rebase origin/main`). Touch only your own files; if a problem is in someone else's area, tell the team lead. Test before every push. When done, report on the "done when" lines and stop.
+
+9. **Crowd-level colours must match everywhere.** The map and Tonight list use the design's colours (packed is yellow), but `styles/tokens.css` makes packed red and quiet blue, so the same venue looks different on the dashboard. Set `--level-quiet`, `--level-warming`, `--level-busy`, `--level-packed` to quiet `#B3A7A2`, warming `#FF7A52`, busy `#FF9A1F`, packed `#FFE066` (taken from `assets/design/Main.dc.html`) and check your badges still have 4.5:1 contrast on the dark background.
+    Done when: a Packed venue has the same colour on `/map`, `/tonight` and `/org/v1`. Tell dev2 it is on `main`.
+10. **Shared components match the design.** `components/ui/` (Button, Card, Badge) and the demo, claim and admin screens use rounded purple buttons, unlike every other screen and the files in `assets/design/`. Restyle them from the design: square or lightly rounded corners, the design's accent instead of purple, the same type as the other screens. Change only your files.
+    Done when: `/demo`, `/claim` and `/admin/claims` look like the same app as `/tonight` and `/org/v1`.
+11. **Bottom nav and page padding.** The fixed bottom nav covers the end of long pages, and its links are about 22 px tall. Add bottom padding to the main area equal to the nav height, and make each nav link at least 44 px tall.
+    Done when: the last line of `/event/[id]` and `/profile` is visible above the nav at 390 x 844, and every nav link is at least 44 px tall.
+12. **Run reset and replay against a real database.** Your commit says replay was unchecked because Supabase was not running. Start it (`npm run db:start`), load the seed (`npx tsx seed/reset.ts`), then use Reset demo and Replay hero event on `/demo`. Reset must leave a clean state with the one pending claim in `/admin/claims`. dev1's scenarios are `quiet-early`, `peak-midnight` and `last-call` if you want them as buttons.
+    Done when: Reset gives the same state twice in a row, the pending claim shows in the review queue, and Replay moves the dashboard numbers.
+13. **Full rehearsal.** With `npm run dev` and `npm run worker` running on the latest `main`, go through your demo script start to finish on a 390 px window. Write down every step that fails, with the page and what happened. Fix only what is in your files; send the rest to the team lead.
+    Done when: you have a list of failing steps (or none), each with its owner.
+
 ## Merge points
 
 Hour 8: tokens, shell, UI components. Hour 16: demo controls and auth. Hour 22: claim, invites, switcher, demo script.

@@ -55,6 +55,13 @@ Added after the first merge to `main`. Same rules: in order, test before you pus
 15. **Source the artist tags.** Check the tags of the 20 or so artists used in the demo lineups against Spotify or Wikipedia. Add a `Source` column to `seed/REVIEW.md` with a link for each, and fix wrong tags.
     Done when: every demo artist has a tag and a link.
 
+## Follow-up tasks, round 2 (after the full-app check on main; all inside your own files)
+
+Found when all five streams ran together on `main`. Do them in order, without waiting for anyone. Rebase first (`git fetch && git rebase origin/main`). Touch only your own files; if a problem is in someone else's area, tell the team lead. Test before every push. When done, report on the "done when" lines and stop.
+
+16. **One browser database client.** `browserDb()` in `lib/supabase.ts` creates a new client on every call, so the map and inbox log "Multiple GoTrueClient instances". Create the client once and return the same one.
+    Done when: opening `/map` and `/inbox` logs no GoTrueClient warning, and realtime updates still arrive (run `seed/realtime-check.ts`).
+
 ## Merge points
 
 Hour 8: schema, seed, tests on `main`. Hour 16: discovery, map query, reports real. Hour 22: signals script and reset.

@@ -52,6 +52,15 @@ Tasks 1 to 8 are done and merged. Do 9 to 13 in order. None of them needs anyone
 
 Known limits, do not fix: low confidence is not shown on Tonight cards (no field for it), and taste matches are always empty on the event page (no user id). Both are by design for this prototype.
 
+## Follow-up tasks, round 2 (after the full-app check on main; all inside your own files)
+
+Found when all five streams ran together on `main`. Do them in order, without waiting for anyone. Rebase first (`git fetch && git rebase origin/main`). Touch only your own files; if a problem is in someone else's area, tell the team lead. Test before every push. When done, report on the "done when" lines and stop.
+
+14. **Mount the followed-DJs strip.** dev3's `FollowedTonightStrip` (from `components/artist/`, no props) is on `main` now. Mount it above the Tonight list as task 1 planned.
+    Done when: after following an artist who plays tonight, the strip shows them on `/tonight`; with no follows it shows nothing or an empty hint, never an error.
+15. **Use the shared level colours.** dev5 is setting the crowd-level colours in `styles/tokens.css` to the design values. When that is on `main`, replace your local `--p-quiet`, `--p-warming`, `--p-busy`, `--p-packed` with `var(--level-quiet)` and so on. If it is not on `main` yet, skip this task and say so; your current values already match the design.
+    Done when: pins, cards and badges use the shared variables and look the same as the dashboard's level colour.
+
 ## Merge points
 
 Hour 8: tonight list and event page. Hour 16: map, going, report crowd. Hour 22: real reads, realtime, polish.

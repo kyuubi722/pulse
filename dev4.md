@@ -34,6 +34,17 @@ Fixture venues, events and sets; `lib/auth.ts` (dev5; always allowed in `DEMO_MO
 7. **Hardening (hour 19 to 22).** Empty states, confirmation before closing an event, large tap targets for phone use.
 8. **Support (hour 22 to 24).** Demo run-through; fix what breaks in your files.
 
+## Follow-up tasks, round 2 (after the full-app check on main; all inside your own files)
+
+Found when all five streams ran together on `main`. Do them in order, without waiting for anyone. Rebase first (`git fetch && git rebase origin/main`). Touch only your own files; if a problem is in someone else's area, tell the team lead. Test before every push. When done, report on the "done when" lines and stop.
+
+9. **Picker: suggest before adding.** When the search has a close match (for example "kilafonic" finds Killa Fonic), show "Did you mean Killa Fonic?" and hide "Add new artist" until the organizer taps "None of these". Show "Add new artist" straight away only when there are no results.
+    Done when: "kilafonic" shows the suggestion and no add button; "candyboi" (no match) shows "Add new artist"; picking the suggestion fills the row with the existing artist id.
+10. **Fix the hydration error on the event builder.** `/org/[venueId]/events` logs "A tree hydrated but some attributes of the server rendered HTML didn't match" (Next shows "1 Issue"). It is probably a default date or time computed from the clock during render. Compute those defaults once on the server (from `now()`) and pass them in, or set them in an effect.
+    Done when: opening the page in the browser logs no hydration error and the default date is the demo clock's date.
+11. **Permission check by hand.** On your own port only, run with `DEMO_MODE=false` and confirm a user without a `venue_members` row gets 403 from `/api/events`, `/api/sets/live` and `/api/status`; then switch back to `DEMO_MODE=true`.
+    Done when: all three return 403 for a non-member and work for an owner row you create; you deleted that row afterwards.
+
 ## Merge points
 
 Hour 8: event builder saving. Hour 16: now on stage, status, dashboard. Hour 22: duplicate and hardening.

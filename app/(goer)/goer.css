@@ -32,7 +32,7 @@
 
 /* ---------- Event and venue (assets/design/Event, Venue, VenueNoData) ---------- */
 .place {
-  --place-h2: 18px; /* token candidate: Event/Venue section titles are 18, the shared section title is 17 */
+  --place-h2: var(--text-section-lg);
   --map-h: 180px;
   margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
   display: flex;
@@ -93,7 +93,7 @@
 .pbar__error { flex-basis: 100%; font-size: var(--text-meta); color: var(--danger); }
 
 /* Report crowd sheet (ReportCrowd and its results) */
-.rscrim { position: fixed; inset: 0; z-index: var(--z-modal); background: rgba(12, 12, 13, 0.35); }
+.rscrim { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--scrim); }
 .rsheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: calc(var(--z-modal) + 1); max-width: var(--max-width); margin: 0 auto; box-sizing: border-box; padding: 8px var(--gutter) calc(34px + var(--safe-bottom)); background: var(--surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-sheet); display: flex; flex-direction: column; max-height: 100dvh; overflow-y: auto; }
 .rsheet__handle { width: 36px; height: 5px; flex: none; border-radius: 3px; background: var(--line-strong); margin: 0 auto 12px; }
 .rsheet__event { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }

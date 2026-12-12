@@ -1,8 +1,8 @@
 /* Demo.dc.html */
 .demo {
-  --demo-tag-bg: rgba(143, 179, 255, 0.12); /* token candidate: info tag background */
-  --demo-tag-radius: 8px; /* token candidate */
-  --demo-legend-size: 18px; /* token candidate: fieldset legend */
+  --demo-tag-bg: var(--link-faint);
+  --demo-tag-radius: var(--radius-s);
+  --demo-legend-size: var(--text-section-lg);
   display: flex;
   flex-direction: column;
   min-height: calc(100dvh - var(--header-height) - var(--safe-top) - var(--nav-height) - var(--safe-bottom) - var(--space-4) - var(--space-6));

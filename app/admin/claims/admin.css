@@ -1,8 +1,8 @@
 /* AdminClaims.dc.html */
 .adm {
-  --adm-card-radius: 18px; /* token candidate: review cards */
-  --adm-action-h: 48px; /* token candidate: buttons inside a card */
-  --adm-card-title: 18px; /* token candidate: card title */
+  --adm-card-radius: var(--radius-card);
+  --adm-action-h: var(--control-card);
+  --adm-card-title: var(--text-section-lg);
   display: flex;
   flex-direction: column;
 }

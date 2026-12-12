@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FollowedTonight } from "@/server/follows";
+import { Avatar, SectionHeader } from "@/components/ui";
 import { hhmm } from "./labels";
-import "./artist.css";
+import "./fstrip.css";
 
 // No props: fetches the signed-in user's followed artists who play tonight. Renders nothing when there are none.
 export function FollowedTonightStrip() {
@@ -20,17 +21,16 @@ export function FollowedTonightStrip() {
 
   if (items.length === 0) return null;
   return (
-    <section className="fstrip" aria-label="Artists you follow, playing tonight">
-      <h2 className="fstrip__h">Your artists tonight</h2>
+    <section className="fstrip" aria-labelledby="fstrip-h">
+      <SectionHeader id="fstrip-h" title="Your artists tonight" />
       <ul className="fstrip__list">
         {items.map((g) => (
-          <li key={g.artistId}>
-            <Link href={`/event/${g.eventId}`} className="fstrip__row">
-              <span className="fstrip__main">
-                <span className="fstrip__name">{g.artistName}</span>
-                <span className="fstrip__where">{g.venueName} · {hhmm(g.startsAt)}–{hhmm(g.endsAt)}</span>
-              </span>
-              {g.live && <span className="fstrip__live">On now</span>}
+          <li key={g.artistId} className="fstrip__item">
+            <Link href={`/event/${g.eventId}`} className="fstrip__link press">
+              <Avatar name={g.artistName} size={60} live={g.live} />
+              <span className="fstrip__name">{g.artistName}</span>
+              {g.live ? <span className="fstrip__when fstrip__when--live">On stage</span> : <span className="fstrip__when">{hhmm(g.startsAt)}</span>}
+              <span className="fstrip__where">{g.venueName}</span>
             </Link>
           </li>
         ))}

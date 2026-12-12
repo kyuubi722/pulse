@@ -6,6 +6,7 @@ import { getArtist, getArtistGigs, isFollowing, type ArtistGigs } from "@/server
 import { Icon } from "@/components/ui/Icon";
 import { LevelLine } from "@/components/ui/Level";
 import { RowChevron, SectionHeader } from "@/components/ui/parts";
+import { artistPhoto } from "@/components/ui/photos";
 import { FollowButton } from "@/components/artist/FollowButton";
 import { ShareArtist } from "@/components/artist/ShareArtist";
 import { genreLine, hhmm, shortDate, titleAtVenue } from "@/components/artist/labels";
@@ -26,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <section className="artist">
       <div className="artist__photo">
-        {artist.photoUrl && <img src={artist.photoUrl} alt="" className="artist__img" />}
+        {(artist.photoUrl ?? artistPhoto(artist.id)) && <img src={artist.photoUrl ?? artistPhoto(artist.id)} alt="" className="artist__img" />}
         <Link href="/map" aria-label="Back to map" className="artist__back press">
           <Icon name="back" size={20} />
         </Link>

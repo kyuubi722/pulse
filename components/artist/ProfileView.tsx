@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { EventListItem, ProfileData } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { RowChevron, SectionHeader } from "@/components/ui/parts";
+import { artistPhoto } from "@/components/ui/photos";
 import { hhmm } from "./labels";
 import { outcomeMessage, shouldFallBack, spotifyOutcome } from "./profileMessages";
 import "./artist.css";
@@ -163,7 +164,7 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
         <ul className="profile__list">
           {profile.taste.map((t) => (
             <li key={t.artist.id} className="profile__row">
-              <span className="profile__letter" aria-hidden="true">{t.artist.name.trim().charAt(0).toUpperCase()}</span>
+              <span className="profile__letter" aria-hidden="true">{(t.artist.photoUrl ?? artistPhoto(t.artist.id)) ? <img src={t.artist.photoUrl ?? artistPhoto(t.artist.id)} alt="" loading="lazy" /> : t.artist.name.trim().charAt(0).toUpperCase()}</span>
               <Link href={`/artist/${t.artist.id}`} className="profile__artist">{t.artist.name}</Link>
               <button type="button" className={t.following ? "pulse-btn pulse-btn--secondary pulse-btn--pill" : "pulse-btn pulse-btn--primary pulse-btn--pill"} aria-pressed={t.following} aria-label={`${t.following ? "Unfollow" : "Follow"} ${t.artist.name}`} disabled={busy !== null} onClick={() => follow([t.artist.id], !t.following, t.artist.id)}>
                 {t.following ? <><Icon name="check" size={16} strokeWidth={2} draw={justFollowed.current.has(t.artist.id)} />Following</> : <><Icon name="plus" size={16} strokeWidth={2} />Follow</>}

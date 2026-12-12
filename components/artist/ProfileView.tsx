@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { EventListItem, ProfileData } from "@/lib/types";
+import { Icon } from "@/components/ui/Icon";
 import { hhmm } from "./labels";
 import { outcomeMessage, shouldFallBack, spotifyOutcome } from "./profileMessages";
 import "./artist.css";
@@ -28,6 +29,7 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
   const [msg, setMsg] = useState<{ text: string; alert?: boolean } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [tonight, setTonight] = useState<EventListItem[] | null>(null);
+  const justFollowed = useRef(new Set<string>());
   const handled = useRef(false);
 
   const load = useCallback(async () => {
@@ -90,6 +92,7 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
     try {
       const r = await fetch("/api/follow", { method: "POST", headers: json, body: JSON.stringify({ artistIds, follow: on }) });
       if (!r.ok) throw new Error();
+      if (on) artistIds.forEach((id) => justFollowed.current.add(id));
       setProfile((p) => p && { ...p, taste: p.taste.map((t) => (artistIds.includes(t.artist.id) ? { ...t, following: on } : t)) });
     } catch { setMsg({ text: "Could not update follows. Try again.", alert: true }); }
     setBusy(null);
@@ -102,7 +105,7 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
   return (
     <>
       <form className="profile__name" onSubmit={saveName}>
-        <label className="profile__label" htmlFor="display-name">display name</label>
+        <label className="profile__label" htmlFor="display-name">Display name</label>
         <span className="profile__namerow">
           <input id="display-name" className="profile__input" value={name} maxLength={40} autoComplete="nickname" placeholder="What should we call you?" onChange={(e) => setName(e.target.value)} />
           <button type="submit" className="profile__save" disabled={busy !== null || name.trim() === savedName}>Save</button>
@@ -111,7 +114,8 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
 
       {msg && <p className={msg.alert ? "profile__msg profile__msg--alert" : "profile__msg"} role={msg.alert ? "alert" : "status"}>{msg.text}</p>}
 
-      <h2 className="profile__h">your taste · from spotify</h2>
+      <h2 className="profile__h">Your taste</h2>
+      <p className="profile__hsub">From your Spotify top artists. Follow the ones you want alerts for.</p>
       {empty ? (
         <>
           <p className="profile__msg">
@@ -141,13 +145,12 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
                   <span className="profile__rank">{t.rank}</span>
                   <Link href={`/artist/${t.artist.id}`} className="profile__artist">{t.artist.name}</Link>
                   <button type="button" className="profile__follow" aria-pressed={t.following} aria-label={`${t.following ? "Unfollow" : "Follow"} ${t.artist.name}`} disabled={busy !== null} onClick={() => follow([t.artist.id], !t.following, t.artist.id)}>
-                    {t.following ? "Following" : "Follow"}
+                    {t.following ? <><Icon name="check" size={16} draw={justFollowed.current.has(t.artist.id)} />Following</> : "Follow"}
                   </button>
                 </span>
               </li>
             ))}
           </ul>
-          <p className="profile__msg">Alerts only come for artists you follow. We never follow anyone for you.</p>
         </>
       )}
 

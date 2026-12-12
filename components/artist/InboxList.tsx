@@ -25,7 +25,7 @@ function Row({ n, unread, nowMs }: { n: InboxItem; unread: boolean; nowMs: numbe
 }
 
 // The signed-in user's alerts, newest first. Unread ones keep their dot while the inbox is open and are marked read
-// on the server as soon as they are shown. New rows arrive live through Realtime on notifications.
+// on the server as soon as they are shown. New and rewritten rows arrive live through Realtime on notifications.
 export function InboxList({ userId, nowMs }: { userId: string; nowMs: number }) {
   const [items, setItems] = useState<InboxItem[] | null>(null);
   const [error, setError] = useState(false);
@@ -47,7 +47,7 @@ export function InboxList({ userId, nowMs }: { userId: string; nowMs: number }) 
     void load();
     const db = realtimeDb();
     const ch = db.channel(`inbox-${userId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => void load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => void load())
       .subscribe();
     return () => { void db.removeChannel(ch); };
   }, [userId, load]);

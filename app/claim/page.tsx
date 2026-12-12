@@ -18,7 +18,7 @@ export default async function Page({
   return (
     <section style={{ display: "grid", gap: "var(--space-4)" }}>
       <div>
-        <h1 style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Claim a venue</h1>
+        <h1 className="t-title">Claim a venue</h1>
         <p style={{ margin: "4px 0 0", color: "var(--muted)", fontSize: "var(--text-sm)" }}>
           Pulse team reviewers verify every claim before granting organizer access.
         </p>

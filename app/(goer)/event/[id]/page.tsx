@@ -37,36 +37,36 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <div className="vrow">
                 <span className="vrow__time">{onStage ? hhmm(onStage.startsAt) : ""}</span>
                 <span className="vrow__name">{d.nowPlaying}</span>
-                <span className="vrow__meta">now playing{onStage && <><br />until {hhmm(onStage.endsAt)}</>}</span>
+                <span className="vrow__meta">Now playing{onStage && <><br />until {hhmm(onStage.endsAt)}</>}</span>
               </div>
             )}
             {upNext && (
               <div className="vrow">
                 <span className="vrow__time">{hhmm(upNext.startsAt)}</span>
                 <span className="vrow__name">{upNext.artistName}</span>
-                <span className="vrow__meta">up next<br />{startsIn(upNext.startsAt, nowMs)}</span>
+                <span className="vrow__meta">Up next<br />{startsIn(upNext.startsAt, nowMs)}</span>
               </div>
             )}
           </div>
         )}
 
         <div className="vblock">
-          <h2 className="vh2">lineup tonight</h2>
-          {d.sets.length === 0 && <div className="vempty">lineup not posted</div>}
+          <h2 className="vh2">Lineup tonight</h2>
+          {d.sets.length === 0 && <div className="vempty">Lineup not posted yet</div>}
           {d.sets.map((s) => (
             <Link key={s.id} href={`/artist/${s.artistId}`} className="vrow vrow--list">
               <span className="vrow__time">{hhmm(s.startsAt)}–{hhmm(s.endsAt)}</span>
               <span className="vrow__name">{s.artistName}</span>
-              {s.status === "live" && <span className="vrow__meta">on now</span>}
+              {s.status === "live" && <span className="vrow__meta vrow__meta--live">On now</span>}
               <Chevron />
             </Link>
           ))}
         </div>
 
         <div className="vblock">
-          <h2 className="vh2">tickets</h2>
-          <div className="vrow vrow--list"><span className="vrow__time">entry</span><span className="vrow__val">{e.entry === "free" ? "Free" : "Ticketed"}</span></div>
-          {e.minAge ? <div className="vrow vrow--list"><span className="vrow__time">min. age</span><span className="vrow__val">{e.minAge}+ (information only)</span></div> : null}
+          <h2 className="vh2">Tickets</h2>
+          <div className="vrow vrow--list"><span className="vrow__label">Entry</span><span className="vrow__val">{e.entry === "free" ? "Free" : "Ticketed"}</span></div>
+          {e.minAge ? <div className="vrow vrow--list"><span className="vrow__label">Minimum age</span><span className="vrow__val">{e.minAge}+ (information only)</span></div> : null}
         </div>
         {e.description && <p className="vdesc">{e.description}</p>}
 

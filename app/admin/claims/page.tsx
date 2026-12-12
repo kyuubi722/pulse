@@ -13,7 +13,7 @@ export default async function Page() {
   if (!allowed) {
     return (
       <section style={{ display: "grid", gap: "var(--space-4)" }}>
-        <h1 style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Claim review</h1>
+        <h1 className="t-title">Claim review</h1>
         <Card>
           <p style={{ margin: 0, color: "var(--danger)" }}>
             Forbidden: Pulse team reviewers only.
@@ -27,7 +27,7 @@ export default async function Page() {
 
   return (
     <section style={{ display: "grid", gap: "var(--space-4)" }}>
-      <h1 style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Claim review</h1>
+      <h1 className="t-title">Claim review</h1>
       <ClaimsQueueClient initialClaims={pending} />
     </section>
   );

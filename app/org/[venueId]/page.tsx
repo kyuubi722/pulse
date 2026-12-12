@@ -70,40 +70,13 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
         </div>
         <h1 className="org__title">Dashboard</h1>
         <span className="org__sub">
-          {(d.event?.title ?? "no active event").toLowerCase()} · {d.venue.name.toLowerCase()}
-          {DEMO_MODE ? " · demo data" : ""}
+          {d.event?.title ?? "No active event"} · {d.venue.name}
+          {DEMO_MODE ? " · Demo data" : ""}
         </span>
       </header>
 
-      <div>
-        <div className="org__grid">
-          <div className="org__metric">
-            <span className="org__label">people going</span>
-            <span className="org__metric-val">{d.goingCount}</span>
-          </div>
-          <div className="org__metric org__metric--right">
-            <span className="org__label">followers to notify</span>
-            <span className="org__metric-val">{d.followersToNotify}</span>
-          </div>
-        </div>
-        <div className="org__grid org__grid--bottom">
-          <div className="org__metric">
-            <span className="org__label">ticket-link clicks</span>
-            <span className="org__metric-val">{d.ticketClicks}</span>
-          </div>
-          <div className="org__metric org__metric--right">
-            <span className="org__label">level now</span>
-            <span className={`org__metric-level org__level--${d.level ?? "none"}`}>
-              {d.level ? LEVEL_TEXT[d.level] : "Not enough data"}
-            </span>
-            <span className="org__sub">{sourceText(d.source)}</span>
-            {d.lowConfidence && <span className="org__sub">Sources disagree</span>}
-          </div>
-        </div>
-      </div>
-
       <div className="org__stage-card">
-        <span className="org__label">on stage now</span>
+        <h2 className="org__lineup-head">On stage now</h2>
         {liveSet ? (
           <div className="org__set-head">
             <span className="org__stage-next-name">{liveSet.artistName}</span>
@@ -126,10 +99,32 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
         </Link>
       </div>
 
+      <dl className="org__stats">
+        <div className="org__stat">
+          <dt>Level now</dt>
+          <dd>
+            <span className={`org__stat-level org__level--${d.level ?? "none"}`}>{d.level ? LEVEL_TEXT[d.level] : "Not enough data"}</span>
+            <span className="org__stat-src">{sourceText(d.source)}{d.lowConfidence ? " · sources disagree" : ""}</span>
+          </dd>
+        </div>
+        <div className="org__stat">
+          <dt>People going</dt>
+          <dd className="org__stat-num">{d.goingCount}</dd>
+        </div>
+        <div className="org__stat">
+          <dt>Followers to notify</dt>
+          <dd className="org__stat-num">{d.followersToNotify}</dd>
+        </div>
+        <div className="org__stat">
+          <dt>Ticket-link clicks</dt>
+          <dd className="org__stat-num">{d.ticketClicks}</dd>
+        </div>
+      </dl>
+
       <div className="org__lineup">
-        <span className="org__lineup-head">
-          events · {d.events.length} {d.events.length === 1 ? "event" : "events"}
-        </span>
+        <h2 className="org__lineup-head">
+          Events <span className="org__count">{d.events.length}</span>
+        </h2>
         {d.events.length === 0 && (
           <div className="org__empty">
             <span className="org__switch-title">No events yet for {d.venue.name}</span>

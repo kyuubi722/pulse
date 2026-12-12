@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default function Page() {
   return (
     <section style={{ display: "grid", gap: "var(--space-4)" }}>
-      <h1 style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Demo controls</h1>
+      <h1 className="t-title">Demo controls</h1>
 
       {DEMO_MODE ? (
         <DemoControls initialNow={now().toISOString()} />

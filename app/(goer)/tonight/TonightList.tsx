@@ -40,7 +40,7 @@ export function TonightList() {
       <section className="gsheet">
         <div className="gsheet__handle" aria-hidden="true" />
         <h1 className="gh1">Tonight</h1>
-        <span className="gsub">bucharest</span>
+        <span className="gsub">Bucharest</span>
         <FollowedTonightStrip />
         <input className="gsearch" type="search" aria-label="Search venue or artist" placeholder="Search venue or artist"
           value={f.q ?? ""} onChange={(e) => set({ q: e.target.value })} />

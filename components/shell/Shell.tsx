@@ -4,12 +4,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RoleSwitcher } from "@/components/shell/RoleSwitcher";
+import { Icon } from "@/components/ui/Icon";
 
 const NAV_ITEMS = [
-  { href: "/map", label: "Map" },
-  { href: "/tonight", label: "Tonight" },
-  { href: "/inbox", label: "Inbox" },
-  { href: "/profile", label: "Profile" },
+  { href: "/map", label: "Map", icon: "map" },
+  { href: "/tonight", label: "Tonight", icon: "tonight" },
+  { href: "/inbox", label: "Inbox", icon: "bell" },
+  { href: "/profile", label: "Profile", icon: "user" },
 ] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -35,7 +36,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               data-active={active ? "true" : "false"}
               aria-current={active ? "page" : undefined}
             >
-              <span className="pulse-nav-indicator" aria-hidden="true" />
+              <Icon name={item.icon} size={22} />
               <span>{item.label}</span>
             </Link>
           );

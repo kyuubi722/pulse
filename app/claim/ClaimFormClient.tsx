@@ -12,7 +12,25 @@ const INPUT_STYLE = {
   borderRadius: "var(--radius-sm)",
   border: "1px solid var(--border-strong)",
   background: "var(--bg-elevated)",
+  minHeight: 44,
 };
+
+const GROUP_STYLE = { display: "grid", gap: "var(--space-3)", margin: 0, padding: 0, border: 0, minWidth: 0 };
+const LEGEND_STYLE = { padding: 0, marginBottom: "var(--space-3)", fontWeight: 600, fontSize: "var(--role-section-size)" };
+
+function Field({ label, required, hint, children }: { label: string; required?: boolean; hint?: string; children: React.ReactNode }) {
+  return (
+    <label style={{ display: "grid", gap: 6 }}>
+      <span style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--fg-secondary)" }}>
+        {label}
+        {required ? <span aria-hidden="true" style={{ color: "var(--muted)" }}> *</span> : null}
+        {hint && !required ? <span style={{ fontWeight: 400, color: "var(--muted)" }}> · {hint}</span> : null}
+      </span>
+      {children}
+      {hint && required ? <span style={{ fontSize: "var(--text-xs)", color: "var(--muted)" }}>{hint}</span> : null}
+    </label>
+  );
+}
 
 export function ClaimFormClient({
   venues,
@@ -157,63 +175,68 @@ export function ClaimFormClient({
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: "var(--space-3)" }}>
-        <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)" }}>
-          <input
-            type="checkbox"
-            checked={notListed}
-            onChange={(e) => setNotListed(e.target.checked)}
-          />
-          <span>Venue not listed? Add it</span>
-        </label>
+      <form onSubmit={handleSubmit} style={{ display: "grid", gap: "var(--space-8)" }}>
+        <fieldset style={GROUP_STYLE}>
+          <legend style={LEGEND_STYLE}>Venue</legend>
+          {notListed ? (
+            <>
+              <Field label="Venue name" required>
+                <input required value={newVenueName} onChange={(e) => setNewVenueName(e.target.value)} style={INPUT_STYLE} />
+              </Field>
+              <Field label="Venue address" required>
+                <input required value={newVenueAddress} onChange={(e) => setNewVenueAddress(e.target.value)} style={INPUT_STYLE} />
+              </Field>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-2)" }}>
+                <Field label="Map pin latitude" hint="Optional">
+                  <input inputMode="decimal" value={newVenueLat} onChange={(e) => setNewVenueLat(e.target.value)} style={INPUT_STYLE} />
+                </Field>
+                <Field label="Map pin longitude" hint="Optional">
+                  <input inputMode="decimal" value={newVenueLng} onChange={(e) => setNewVenueLng(e.target.value)} style={INPUT_STYLE} />
+                </Field>
+              </div>
+            </>
+          ) : (
+            <Field label="Which venue">
+              <select value={venueId} onChange={(e) => setVenueId(e.target.value)} style={INPUT_STYLE}>
+                {venues.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+          <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)", color: "var(--fg-secondary)" }}>
+            <input type="checkbox" checked={notListed} onChange={(e) => setNotListed(e.target.checked)} />
+            <span>My venue is not listed</span>
+          </label>
+        </fieldset>
 
-        {notListed ? (
-          <div style={{ display: "grid", gap: "var(--space-2)" }}>
-            <input
-              required
-              placeholder="Venue name *"
-              value={newVenueName}
-              onChange={(e) => setNewVenueName(e.target.value)}
-              style={INPUT_STYLE}
-            />
-            <input
-              required
-              placeholder="Venue address *"
-              value={newVenueAddress}
-              onChange={(e) => setNewVenueAddress(e.target.value)}
-              style={INPUT_STYLE}
-            />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-2)" }}>
-              <input
-                placeholder="Map pin lat (optional)"
-                value={newVenueLat}
-                onChange={(e) => setNewVenueLat(e.target.value)}
-                style={INPUT_STYLE}
-              />
-              <input
-                placeholder="Map pin lng (optional)"
-                value={newVenueLng}
-                onChange={(e) => setNewVenueLng(e.target.value)}
-                style={INPUT_STYLE}
-              />
-            </div>
-          </div>
-        ) : (
-          <select value={venueId} onChange={(e) => setVenueId(e.target.value)} style={INPUT_STYLE}>
-            {venues.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-        )}
+        <fieldset style={GROUP_STYLE}>
+          <legend style={LEGEND_STYLE}>You</legend>
+          <Field label="Your name" required>
+            <input required autoComplete="name" value={contactName} onChange={(e) => setContactName(e.target.value)} style={INPUT_STYLE} />
+          </Field>
+          <Field label="Role at the venue" required>
+            <input required autoComplete="organization-title" value={contactRole} onChange={(e) => setContactRole(e.target.value)} style={INPUT_STYLE} />
+          </Field>
+          <Field label="Work email" required>
+            <input required type="email" autoComplete="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} style={INPUT_STYLE} />
+          </Field>
+          <Field label="Phone" hint="Optional">
+            <input type="tel" autoComplete="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} style={INPUT_STYLE} />
+          </Field>
+        </fieldset>
 
-        <input required placeholder="Contact name *" value={contactName} onChange={(e) => setContactName(e.target.value)} style={INPUT_STYLE} />
-        <input required placeholder="Role at venue *" value={contactRole} onChange={(e) => setContactRole(e.target.value)} style={INPUT_STYLE} />
-        <input required type="email" placeholder="Work email *" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} style={INPUT_STYLE} />
-        <input placeholder="Phone (optional)" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} style={INPUT_STYLE} />
-        <input required type="url" placeholder="Evidence link (venue, ticketing, or business page) *" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} style={INPUT_STYLE} />
-        <textarea rows={3} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} style={INPUT_STYLE} />
+        <fieldset style={GROUP_STYLE}>
+          <legend style={LEGEND_STYLE}>Proof</legend>
+          <Field label="Evidence link" required hint="The venue's site, a ticketing page or a business listing that shows your name or email.">
+            <input required type="url" placeholder="https://" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} style={INPUT_STYLE} />
+          </Field>
+          <Field label="Note for the reviewer" hint="Optional">
+            <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} style={INPUT_STYLE} />
+          </Field>
+        </fieldset>
 
         {error ? <p style={{ margin: 0, color: "var(--danger)", fontSize: "var(--text-sm)" }}>{error}</p> : null}
 

@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function GoingButton({ eventId, initialCount, share }: { eventId: string; initialCount: number; share?: React.ReactNode }) {
   const [going, setGoing] = useState(false);
   const [count, setCount] = useState(initialCount);
+  const changed = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -17,7 +18,7 @@ export function GoingButton({ eventId, initialCount, share }: { eventId: string;
       const r = await fetch("/api/going", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ eventId, going: !going }) });
       const d = await r.json();
       if (!d.ok) throw new Error();
-      setGoing(d.going); setCount(d.goingCount);
+      changed.current = true; setGoing(d.going); setCount(d.goingCount);
     } catch { setError(true); }
     setBusy(false);
   }
@@ -31,7 +32,7 @@ export function GoingButton({ eventId, initialCount, share }: { eventId: string;
         </button>
         {share}
       </div>
-      <span className="gnote" aria-live="polite">{count} going</span>
+      <span className="gnote" aria-live="polite"><span key={count} className={changed.current ? "pulse-tick" : undefined}>{count}</span> going</span>
       {error && <span className="gnote" role="alert">Could not update. Try again.</span>}
     </div>
   );

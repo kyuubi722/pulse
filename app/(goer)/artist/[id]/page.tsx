@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {gigs && (
         <>
           <div className="artist__section">
-            <h2 className="artist__h">tonight</h2>
+            <h2 className="artist__h">Tonight</h2>
             {gigs.tonight.length === 0 && <p className="artist__state">Not playing tonight.</p>}
             {gigs.tonight.map((g) => (
               <Link key={g.set.id} href={`/event/${g.eventId}`} className="artist__gig">
@@ -41,7 +41,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   <span className="artist__venue">{g.venueName}</span>
                   <span className="artist__time">
                     {hhmm(g.set.startsAt)}–{hhmm(g.set.endsAt)}
-                    {g.set.status === "live" && <span className="artist__live">on now</span>}
+                    {g.set.status === "live" && <span className="artist__live">On now</span>}
                   </span>
                 </span>
                 <span className={`artist__level ${g.level ? `artist__level--${g.level}` : "artist__level--none"}`}>
@@ -52,7 +52,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             ))}
           </div>
           <div className="artist__section">
-            <h2 className="artist__h">upcoming</h2>
+            <h2 className="artist__h">Upcoming</h2>
             {gigs.upcoming.length === 0 && <p className="artist__state">No upcoming gigs listed yet.</p>}
             {gigs.upcoming.map((g) => (
               <Link key={g.set.id} href={`/event/${g.eventId}`} className="artist__upcoming">

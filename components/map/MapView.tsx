@@ -9,11 +9,17 @@ import { hhmm } from "@/components/artist/labels";
 import { levelLabel, sourceLabel } from "./labels";
 import { BUCHAREST, eventByVenue, heatGeoJson, isHappeningNow, nearby } from "./mapData";
 import { useRealtimeVenues } from "./useRealtimeVenues";
+import { levelShift } from "./motion";
+import { Icon } from "@/components/ui/Icon";
 import "./map.css";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
-const FONTS = "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400&display=swap";
-const ARROW: Record<Trend, string> = { up: "↑", down: "↓", flat: "→" };
+// Trend arrows drawn like components/ui/Icon (1.8 stroke, round caps); a flat trend gets no arrow.
+const ARROW: Record<Trend, string> = {
+  up: `<svg class="pin__trend" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`,
+  down: `<svg class="pin__trend" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>`,
+  flat: "",
+};
 
 // Flame from the design: grows and gains inner flames as the level rises; dashed outline when there is no data.
 const OUTER = "M12 2.5c1.2 3.4 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.4 1.1-4 2.4-5.1.2 1.7 1 2.9 2.2 3.4-.7-3.6.2-6.6.9-8.9z";
@@ -63,6 +69,7 @@ export function MapView() {
   const [q, setQ] = useState("");
   const [followed, setFollowed] = useState<FollowedTonight[]>([]);
   const pins = useRef<[Marker, MapVenue][]>([]);
+  const lastLevel = useRef(new Map<string, Level | null>());
   const fitted = useRef(false);
 
   const load = useCallback(() => {
@@ -123,11 +130,15 @@ export function MapView() {
       markers.current = shown.map((v) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = `pin ${v.level ? `pin--${v.level}` : "pin--none"}${v.lowConfidence ? " pin--low" : ""}`;
+        const shift = levelShift(lastLevel.current.get(v.venueId), v.level);
+        lastLevel.current.set(v.venueId, v.level);
+        b.className = `pin ${v.level ? `pin--${v.level}` : "pin--none"}${v.lowConfidence ? " pin--low" : ""}${shift ? ` pin--${shift}` : ""}`;
         b.setAttribute("aria-label", `${v.name}, ${v.level ? levelLabel[v.level] : "Not enough data yet"}`);
         b.innerHTML = `<span class="pin__dot">${flame(v.level)}</span><span class="pin__txt" aria-hidden="true"><span class="pin__name"></span><span class="pin__lvl"></span></span>`;
         b.querySelector(".pin__name")!.textContent = v.name; // textContent: venue names are data, never HTML
-        b.querySelector(".pin__lvl")!.textContent = v.level ? `${levelLabel[v.level]} ${ARROW[v.trend]}` : "no data yet";
+        const lvl = b.querySelector(".pin__lvl")!;
+        lvl.textContent = v.level ? levelLabel[v.level] : "No data yet";
+        if (v.level) lvl.insertAdjacentHTML("beforeend", ARROW[v.trend]); // fixed markup, no data in it
         b.onclick = () => setSel(v.venueId);
         return new ml.Marker({ element: b, anchor: "left", offset: [-18, 0] }).setLngLat([v.lng, v.lat]).addTo(m);
       });
@@ -145,7 +156,6 @@ export function MapView() {
   return (
     <div className="pulse mapview">
       <div ref={el} className="mapview__map" />
-      <link rel="stylesheet" href={FONTS} precedence="default" />
       <div className="mapview__top">
         <h1 className="sr">Live map</h1>
         <div className="mapview__row">
@@ -156,7 +166,7 @@ export function MapView() {
           </div>
           <button type="button" className="chip" aria-pressed={now} onClick={() => { setNow(!now); setSel(null); }}>Happening now</button>
         </div>
-        {venues && <span className="mapview__sub">bucharest · {shown.length} {now ? "on now" : "tonight"}</span>}
+        {venues && <span className="mapview__sub">Bucharest · {shown.length} {now ? "on now" : "tonight"}</span>}
       </div>
       {!ready && !tilesFailed && <p className="state mapview__msg" role="status">Loading map…</p>}
       {tilesFailed && <p className="state mapview__msg" role="alert">The map tiles could not load. Check your connection. Venues are still listed on Tonight.</p>}
@@ -166,9 +176,9 @@ export function MapView() {
         ? <p className="state mapview__msg">No venue or DJ matches &ldquo;{q.trim()}&rdquo;.</p>
         : <p className="state mapview__msg">Nothing happening right now. Turn off the filter to see tonight&apos;s venues.</p>)}
       {s && (
-        <div className="sheet" role="dialog" aria-label={s.name}>
+        <div key={s.venueId} className="sheet" role="dialog" aria-label={s.name}>
           <div className="mapview__handle" aria-hidden="true" />
-          <button type="button" className="sheet__x" aria-label="Close" onClick={() => setSel(null)}>×</button>
+          <button type="button" className="sheet__x" aria-label="Close" onClick={() => setSel(null)}><Icon name="close" size={22} /></button>
           <div className="card__venue">{s.name}</div>
           <p className={`event__level ${s.level ? `level--${s.level}` : "level--none"}`}>
             {s.level ? levelLabel[s.level] : "Not enough data yet"}
@@ -195,11 +205,11 @@ export function MapView() {
           </button>
           <div className="mapview__handle" aria-hidden="true" />
           {followed.length > 0 && <>
-            <h2 className="mapview__h2">followed djs tonight</h2>
+            <h2 className="mapview__h2">Followed DJs tonight</h2>
             {followed.slice(0, 2).map((g) => (
               <Link key={g.artistId} className="mapview__dj" href={`/artist/${g.artistId}`}>
                 <span className="mapview__djname">{g.artistName}</span>
-                <span className={g.live ? "mapview__djwhen mapview__djwhen--live" : "mapview__djwhen"}>{g.venueName.toLowerCase()} · {g.live ? "on now" : hhmm(g.startsAt)}</span>
+                <span className={g.live ? "mapview__djwhen mapview__djwhen--live" : "mapview__djwhen"}>{g.venueName} · {g.live ? "On now" : hhmm(g.startsAt)}</span>
               </Link>
             ))}
           </>}

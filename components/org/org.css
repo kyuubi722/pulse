@@ -36,7 +36,7 @@
 
 .org__title {
   margin: 0;
-  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
   font-size: calc(var(--space) * 5);
@@ -45,9 +45,8 @@
 }
 
 .org__sub {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 13px;
+  color: var(--fg-secondary);
 }
 
 .org__form {
@@ -74,9 +73,9 @@
 }
 
 .org__label {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg-secondary);
 }
 
 .org__input,
@@ -97,7 +96,8 @@
 }
 
 .org__input--mono {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   padding: 0 calc(var(--space) * 1.25);
 }
 
@@ -228,9 +228,10 @@
 }
 
 .org__lineup-head {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
-  color: var(--muted);
+  font-size: var(--role-section-size);
+  font-weight: 600;
+  margin: 0;
+  color: var(--fg);
   padding-bottom: calc(var(--space) * 1);
 }
 
@@ -311,13 +312,14 @@
 }
 
 .org__badge {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 600;
   font-size: 11px;
   padding: 2px 6px;
   border-radius: 3px;
   border: 1px solid var(--level-warming);
   color: var(--level-warming);
   white-space: nowrap;
+  text-transform: capitalize;
 }
 
 .org__results {
@@ -429,7 +431,7 @@
 }
 
 .org__stage-artist {
-  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  font-family: var(--font-display);
   font-weight: 800;
   font-size: calc(var(--space) * 8);
   text-transform: uppercase;
@@ -437,7 +439,8 @@
 }
 
 .org__stage-until {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   color: color-mix(in srgb, var(--fg) 80%, var(--bg));
 }
@@ -452,11 +455,10 @@
 }
 
 .org__stage-next-name {
-  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  font-weight: 800;
-  font-size: 24px;
-  text-transform: uppercase;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-weight: var(--role-name-weight);
+  font-size: var(--role-name-size);
+  line-height: 1.25;
 }
 
 .org__set-head {
@@ -467,11 +469,10 @@
 }
 
 .org__set-artist {
-  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  font-weight: 800;
-  font-size: 22px;
-  text-transform: uppercase;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-weight: var(--role-name-weight);
+  font-size: var(--role-name-size);
+  line-height: 1.25;
 }
 
 .org__badge--live {
@@ -553,42 +554,52 @@
   color: var(--bg);
 }
 
-/* Dashboard counters ported from OrgDashboard.dc.html */
-.org__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-top: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+/* Dashboard counters: one compact list, label left and number right (design branch). */
+.org__stats {
+  margin: 0;
+  border-top: 1px solid var(--border);
 }
 
-.org__grid--bottom {
-  border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+.org__stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--space) * 2);
+  min-height: 52px;
+  padding: calc(var(--space) * 1.5) 0;
+  border-bottom: 1px solid var(--border);
 }
 
-.org__metric {
+.org__stat dt {
+  font-size: 15px;
+  color: var(--fg-secondary);
+}
+
+.org__stat dd {
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--space) * 0.75);
-  padding: calc(var(--space) * 1.5) calc(var(--space) * 1.5) calc(var(--space) * 1.5) 0;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
 }
 
-.org__metric--right {
-  border-left: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
-  padding: calc(var(--space) * 1.5) 0 calc(var(--space) * 1.5) calc(var(--space) * 2);
-}
-
-.org__metric-val {
-  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  font-weight: 800;
-  font-size: calc(var(--space) * 7.5);
-  line-height: 0.95;
-  color: var(--fg);
+.org__stat-num {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--fg);
 }
 
-.org__metric-level {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 16px;
+.org__stat-level {
+  font-size: 17px;
   font-weight: 600;
+}
+
+.org__stat-src {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .org__level--quiet {
@@ -671,3 +682,5 @@
   background: var(--level-packed);
   color: var(--bg);
 }
+
+.org__count { margin-left: 6px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 400; font-size: 13px; color: var(--muted); }

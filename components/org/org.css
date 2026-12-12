@@ -244,18 +244,19 @@
 
 .org__set-times {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--space) * 1);
 }
 
 .org__set-time-input {
-  width: 90px;
+  width: 88px;
   flex: none;
 }
 
 .org__link-btn {
   min-height: 44px;
-  padding: 0;
+  padding: 0 calc(var(--space) * 0.5);
   border: none;
   background: transparent;
   color: var(--fg);
@@ -272,15 +273,15 @@
 
 .org__icon-btn {
   min-width: 44px;
-  min-height: 44px;
+  min-height: 48px;
   border: 1.5px solid color-mix(in srgb, var(--fg) 30%, var(--bg));
   border-radius: calc(var(--radius) / 3);
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
-  padding: 0 calc(var(--space) * 1.25);
+  padding: 0 calc(var(--space) * 1.5);
 }
 
 .org__picker {
@@ -633,16 +634,40 @@
 
 .org__event-item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--space) * 1.5);
+  flex-direction: column;
+  gap: calc(var(--space) * 1);
   padding: calc(var(--space) * 1.5) 0;
   border-top: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
 }
 
 .org__event-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: calc(var(--space) * 2);
+}
+
+.org__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 1.25);
+  padding: calc(var(--space) * 1.5);
+  border-radius: calc(var(--radius) / 3);
+  border: 1.5px solid var(--level-packed);
+  background: color-mix(in srgb, var(--level-packed) 8%, var(--bg));
+}
+
+.org__empty {
+  display: flex;
+  flex-direction: column;
   gap: calc(var(--space) * 1.5);
-  flex: none;
+  padding: calc(var(--space) * 2);
+  border-radius: calc(var(--radius) / 3);
+  border: 1px dashed color-mix(in srgb, var(--fg) 30%, var(--bg));
+}
+
+.org__btn--danger {
+  height: 48px;
+  background: var(--level-packed);
+  color: var(--bg);
 }

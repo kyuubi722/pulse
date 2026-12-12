@@ -131,9 +131,13 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
           events · {d.events.length} {d.events.length === 1 ? "event" : "events"}
         </span>
         {d.events.length === 0 && (
-          <p className="org__sub">
-            No events yet for {d.venue.name}. Create one to appear on the map.
-          </p>
+          <div className="org__empty">
+            <span className="org__switch-title">No events yet for {d.venue.name}</span>
+            <span className="org__switch-hint">Create an event to publish lineups and go live on the map.</span>
+            <Link href={`/org/${venueId}/events`} className="org__cta-link">
+              Create first event
+            </Link>
+          </div>
         )}
         {d.events.map((ev) => (
           <div key={ev.id} className="org__event-item">

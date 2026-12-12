@@ -27,9 +27,12 @@ const hhmm = (iso: string) =>
 const HHMM_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 export function LiveStagePanel({ venueId, venueName, event, initialSets, initialVenueStatus, demoMode }: Props) {
+  const [currentEvent, setCurrentEvent] = useState<EventRow | null>(event);
   const [sets, setSets] = useState<LiveSetView[]>(initialSets);
   const [venueStatus, setVenueStatus] = useState<CrowdLevel | null>(initialVenueStatus);
   const [savingStatus, setSavingStatus] = useState<CrowdLevel | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [closingEvent, setClosingEvent] = useState(false);
   const [timeEdits, setTimeEdits] = useState<Record<string, { start: string; end: string }>>(() =>
     Object.fromEntries(initialSets.map((s) => [s.id, { start: hhmm(s.startsAt), end: hhmm(s.endsAt) }])),
   );
@@ -49,7 +52,7 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
   const upNext = sets.find((s) => s.status === "scheduled");
 
   const updateVenueStatus = async (level: CrowdLevel) => {
-    if (!event) return;
+    if (!currentEvent) return;
     setError(null);
     setMessage(null);
     setSavingStatus(level);
@@ -57,7 +60,7 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
       const res = await fetch("/api/status", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ eventId: event.id, level }),
+        body: JSON.stringify({ eventId: currentEvent.id, level }),
       });
       const data = (await res.json().catch(() => null)) as (StatusResult & { error?: string }) | null;
       if (!res.ok || !data?.ok) {
@@ -71,6 +74,32 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
       setError((err as Error).message || "Could not set venue status.");
     } finally {
       setSavingStatus(null);
+    }
+  };
+
+  const handleCloseEvent = async () => {
+    if (!currentEvent) return;
+    setError(null);
+    setMessage(null);
+    setClosingEvent(true);
+    try {
+      const res = await fetch("/api/events/close", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ eventId: currentEvent.id }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `Could not close event (${res.status})`);
+      }
+      const closed = (await res.json()) as EventRow;
+      setCurrentEvent(closed);
+      setConfirmClose(false);
+      setMessage(`${closed.title} closed.`);
+    } catch (err) {
+      setError((err as Error).message || "Could not close event.");
+    } finally {
+      setClosingEvent(false);
     }
   };
 
@@ -114,7 +143,7 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
   };
 
   const saveSetTime = async (set: LiveSetView) => {
-    if (!event) return;
+    if (!currentEvent) return;
     setError(null);
     setMessage(null);
     const edit = timeEdits[set.id];
@@ -123,8 +152,8 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
       return;
     }
 
-    const eventDate = defaultEventDate(new Date(event.startsAt));
-    const doorsTime = hhmm(event.startsAt);
+    const eventDate = defaultEventDate(new Date(currentEvent.startsAt));
+    const doorsTime = hhmm(currentEvent.startsAt);
     const win = resolveSetWindow(eventDate, doorsTime, edit.start, edit.end);
 
     setSavingTimeId(set.id);
@@ -172,15 +201,16 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
         </div>
         <h1 className="org__title">Live stage</h1>
         <span className="org__sub">
-          {(event?.title ?? "no active event").toLowerCase()} · {venueName.toLowerCase()}
+          {(currentEvent?.title ?? "no active event").toLowerCase()} · {venueName.toLowerCase()}
           {demoMode ? " · demo data" : ""}
         </span>
       </header>
 
-      {!event ? (
-        <div className="org__status">
-          No event yet for {venueName}.{" "}
-          <Link href={`/org/${venueId}/events`} style={{ textDecoration: "underline" }}>
+      {!currentEvent ? (
+        <div className="org__empty">
+          <span className="org__switch-title">No event yet for {venueName}</span>
+          <span className="org__switch-hint">Create an event first to run live sets and venue status.</span>
+          <Link href={`/org/${venueId}/events`} className="org__cta-link">
             Create an event
           </Link>
         </div>
@@ -239,7 +269,7 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
           <div className="org__venue-status">
             <span className="org__label">venue says (optional)</span>
             <span className="org__switch-hint">
-              {event.status === "open"
+              {currentEvent.status === "open"
                 ? "Shown on the map labelled “Venue says”."
                 : "Event is not open yet — switch Open tonight on to set Venue says."}
             </span>
@@ -250,7 +280,7 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
                   type="button"
                   className={`org__chip org__chip--${level}`}
                   aria-pressed={venueStatus === level}
-                  disabled={event.status !== "open" || savingStatus !== null}
+                  disabled={currentEvent.status !== "open" || savingStatus !== null}
                   onClick={() => updateVenueStatus(level)}
                 >
                   {savingStatus === level ? "..." : level[0].toUpperCase() + level.slice(1)}
@@ -264,7 +294,17 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
               lineup · {sets.length} {sets.length === 1 ? "set" : "sets"}
             </span>
 
-            {sets.length === 0 && <p className="org__sub">No sets on this event yet.</p>}
+            {sets.length === 0 && (
+              <div className="org__empty">
+                <span className="org__switch-hint">No sets on this event yet.</span>
+                <Link
+                  href={`/org/${venueId}/events?eventId=${encodeURIComponent(currentEvent.id)}`}
+                  className="org__link-btn"
+                >
+                  Add lineup sets
+                </Link>
+              </div>
+            )}
 
             {sets.map((s) => {
               const edit = timeEdits[s.id] ?? { start: hhmm(s.startsAt), end: hhmm(s.endsAt) };
@@ -334,6 +374,44 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
               );
             })}
           </div>
+
+          {currentEvent.status === "open" && (
+            <div className="org__cta">
+              {!confirmClose ? (
+                <button
+                  type="button"
+                  className="org__btn org__btn--secondary"
+                  onClick={() => setConfirmClose(true)}
+                >
+                  Close event
+                </button>
+              ) : (
+                <div className="org__confirm" role="alertdialog" aria-label="Confirm closing event">
+                  <span className="org__switch-title">Close {currentEvent.title}?</span>
+                  <span className="org__switch-hint">
+                    Ends the night and removes the event from the live map.
+                  </span>
+                  <div className="org__row">
+                    <button
+                      type="button"
+                      className="org__btn org__btn--danger"
+                      disabled={closingEvent}
+                      onClick={handleCloseEvent}
+                    >
+                      {closingEvent ? "Closing..." : "Confirm close event"}
+                    </button>
+                    <button
+                      type="button"
+                      className="org__btn org__btn--secondary"
+                      onClick={() => setConfirmClose(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </>
       )}
     </section>

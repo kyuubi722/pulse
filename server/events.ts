@@ -642,3 +642,31 @@ export async function duplicateEventNextWeek(userId: string, sourceEventId: stri
   const { event, sets } = buildDuplicateWeekPayload(sourceEvent, sourceSets, newEventId);
   return upsertEvent(userId, event, sets);
 }
+
+export async function closeEvent(userId: string, eventId: string): Promise<EventRow> {
+  if (typeof eventId !== "string" || !eventId.trim()) {
+    throw new BadEventError("eventId is required");
+  }
+  const db = serverDb();
+  const { data: evRow, error: evErr } = await db
+    .from("events")
+    .select("*")
+    .eq("id", eventId.trim())
+    .maybeSingle();
+  if (evErr) throw new Error(`events: ${evErr.message}`);
+  if (!evRow) throw new BadEventError("event not found");
+
+  const ev = mapEventRow(evRow as Record<string, unknown>);
+  const allowed = await hasRole(userId, ev.venueId, ["owner", "manager"]);
+  if (!allowed) {
+    throw new ForbiddenError("You do not have permission to close this event.");
+  }
+
+  const { error: updErr } = await db
+    .from("events")
+    .update({ status: "ended" })
+    .eq("id", ev.id);
+  if (updErr) throw new Error(`events: ${updErr.message}`);
+
+  return { ...ev, status: "ended" };
+}

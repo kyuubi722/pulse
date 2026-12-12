@@ -51,6 +51,7 @@ export default async function Page({
       initialDate={defaultEventDate(now())}
       demoMode={DEMO_MODE}
       initialForm={initialForm}
+      missingEventNotice={Boolean(eventId && !existing)}
     />
   );
 }

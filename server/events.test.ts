@@ -38,6 +38,7 @@ const dbState = {
     },
   ],
   setUpdates: [] as { patch: object; filters: Record<string, unknown> }[],
+  eventUpdates: [] as { patch: object; filters: Record<string, unknown> }[],
   followerCount: 12,
 };
 
@@ -64,6 +65,12 @@ vi.mock("@/lib/supabase", () => ({
                 error: null,
               }),
             }),
+          }),
+          update: (patch: object) => ({
+            eq: async (col: string, val: unknown) => {
+              dbState.eventUpdates.push({ patch, filters: { [col]: val } });
+              return { error: null };
+            },
           }),
         };
       }
@@ -122,6 +129,7 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 import { POST as eventsPost } from "@/app/api/events/route";
+import { POST as closePost } from "@/app/api/events/close/route";
 import { POST as duplicatePost } from "@/app/api/events/duplicate/route";
 import { POST as setsLivePost } from "@/app/api/sets/live/route";
 import { POST as setsTimePost } from "@/app/api/sets/time/route";
@@ -129,6 +137,7 @@ import { setNow } from "@/lib/time";
 import {
   BadEventError,
   buildDashboardStats,
+  closeEvent,
   duplicateEventNextWeek,
   ForbiddenError,
   pickActiveVenueEvent,
@@ -170,6 +179,7 @@ beforeEach(() => {
   dbState.deletedSetIds = [];
   dbState.existingSets = [];
   dbState.setUpdates = [];
+  dbState.eventUpdates = [];
   dbState.followerCount = 12;
   dbState.setRow = {
     id: "s2",
@@ -323,5 +333,16 @@ describe("API routes /api/events, /api/sets/live, /api/sets/time", () => {
     expect((await duplicatePost(req("/api/events/duplicate", "{}"))).status).toBe(400);
     authState.allowed = false;
     expect((await duplicatePost(req("/api/events/duplicate", { eventId: "ev-1" }))).status).toBe(403);
+  });
+
+  it("closes an event as ended via closeEvent and /api/events/close", async () => {
+    const closed = await closeEvent("u1", "ev-1");
+    expect(closed.status).toBe("ended");
+    expect(dbState.eventUpdates).toEqual([{ patch: { status: "ended" }, filters: { id: "ev-1" } }]);
+
+    expect((await closePost(req("/api/events/close", "{}"))).status).toBe(400);
+    expect((await closePost(req("/api/events/close", { eventId: "ev-1" }))).status).toBe(200);
+    authState.allowed = false;
+    expect((await closePost(req("/api/events/close", { eventId: "ev-1" }))).status).toBe(403);
   });
 });

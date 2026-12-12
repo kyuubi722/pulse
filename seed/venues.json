@@ -1,5 +1,164 @@
 [
-  { "id": "v1", "name": "Placeholder Venue 1", "lat": 44.4325, "lng": 26.1039, "capacity": 400, "claimed": false },
-  { "id": "v2", "name": "Placeholder Venue 2", "lat": 44.4378, "lng": 26.0969, "capacity": 250, "claimed": false },
-  { "id": "v3", "name": "Placeholder Venue 3", "lat": 44.4268, "lng": 26.1025, "capacity": 600, "claimed": false }
+ {
+  "id": "v1",
+  "name": "Club Ritmo",
+  "lat": 44.4318,
+  "lng": 26.1013,
+  "capacity": 500,
+  "address": "Str. Lipscani 41, Centrul Vechi, București",
+  "claimed": false
+ },
+ {
+  "id": "v2",
+  "name": "Subsol 44",
+  "lat": 44.4352,
+  "lng": 26.101,
+  "capacity": 300,
+  "address": "Bd. Regina Elisabeta 44, Universitate, București",
+  "claimed": false
+ },
+ {
+  "id": "v3",
+  "name": "Depoul Nord",
+  "lat": 44.4468,
+  "lng": 26.0772,
+  "capacity": 800,
+  "address": "Calea Griviței 118, Gara de Nord, București",
+  "claimed": false
+ },
+ {
+  "id": "v4",
+  "name": "Atelier Lume",
+  "lat": 44.4349,
+  "lng": 26.0645,
+  "capacity": 220,
+  "address": "Str. Eroilor Sanitari 12, Cotroceni, București",
+  "claimed": false
+ },
+ {
+  "id": "v5",
+  "name": "Terasa Meridian",
+  "lat": 44.4712,
+  "lng": 26.0834,
+  "capacity": 350,
+  "address": "Șos. Kiseleff 30, Herăstrău, București",
+  "claimed": false
+ },
+ {
+  "id": "v6",
+  "name": "Fabrica Zero",
+  "lat": 44.4398,
+  "lng": 26.1183,
+  "capacity": 900,
+  "address": "Calea Moșilor 215, Calea Moșilor, București",
+  "claimed": false
+ },
+ {
+  "id": "v7",
+  "name": "Sala Lunii",
+  "lat": 44.4468,
+  "lng": 26.0975,
+  "capacity": 400,
+  "address": "Str. Dorobanți 20, Piața Romană, București",
+  "claimed": false
+ },
+ {
+  "id": "v8",
+  "name": "Bunker 9",
+  "lat": 44.4312,
+  "lng": 26.0829,
+  "capacity": 650,
+  "address": "Str. Izvor 9, Izvor, București",
+  "claimed": false
+ },
+ {
+  "id": "v9",
+  "name": "Vatra Roșie",
+  "lat": 44.4526,
+  "lng": 26.1248,
+  "capacity": 450,
+  "address": "Șos. Colentina 55, Obor, București",
+  "claimed": false
+ },
+ {
+  "id": "v10",
+  "name": "Pivnița Veche",
+  "lat": 44.4309,
+  "lng": 26.1009,
+  "capacity": 180,
+  "address": "Str. Smârdan 7, Centrul Vechi, București",
+  "claimed": false
+ },
+ {
+  "id": "v11",
+  "name": "Neon Alley",
+  "lat": 44.4528,
+  "lng": 26.0872,
+  "capacity": 280,
+  "address": "Calea Victoriei 120, Victoriei, București",
+  "claimed": false
+ },
+ {
+  "id": "v12",
+  "name": "Hangar Floreasca",
+  "lat": 44.4698,
+  "lng": 26.1003,
+  "capacity": 1000,
+  "address": "Str. Floreasca 88, Floreasca, București",
+  "claimed": false
+ },
+ {
+  "id": "v13",
+  "name": "Lac Verde",
+  "lat": 44.4112,
+  "lng": 26.1062,
+  "capacity": 380,
+  "address": "Bd. Mărășești 5, Tineretului, București",
+  "claimed": false
+ },
+ {
+  "id": "v14",
+  "name": "Cafeneaua Bis",
+  "lat": 44.4271,
+  "lng": 26.1068,
+  "capacity": 150,
+  "address": "Bd. Unirii 31, Unirii, București",
+  "claimed": false
+ },
+ {
+  "id": "v15",
+  "name": "Moșilor Social",
+  "lat": 44.4437,
+  "lng": 26.1129,
+  "capacity": 260,
+  "address": "Str. Barbu Delavrancea 3, Calea Moșilor, București",
+  "claimed": false
+ },
+ {
+  "id": "v16",
+  "name": "Rooftop 17",
+  "lat": 44.4602,
+  "lng": 26.0955,
+  "capacity": 320,
+  "address": "Str. Ion Câmpineanu 17, Dorobanți, București",
+  "claimed": false
+ },
+ {
+  "id": "v17",
+  "name": "Turbina",
+  "lat": 44.4262,
+  "lng": 26.1249,
+  "capacity": 700,
+  "address": "Șos. Mihai Bravu 140, Mihai Bravu, București",
+  "claimed": false
+ },
+ {
+  "id": "v18",
+  "name": "Sunet & Lumină",
+  "lat": 44.4363,
+  "lng": 26.0919,
+  "capacity": 240,
+  "address": "Bd. Schitu Măgureanu 15, Cișmigiu, București",
+  "claimed": false
+ }
 ]

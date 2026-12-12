@@ -38,6 +38,22 @@ None. You unblock others by keeping `seed/` valid and the schema applying cleanl
    Done when: running it twice gives identical state.
 10. **Realtime check and support (hour 19 to 24).** Confirm Realtime publishes `going`, `reports`, `venue_status`, `sets`, `notifications` to a browser client (`seed/realtime-check.ts`). Run the demo script on `main` and fix data issues.
 
+## Follow-up tasks (after the 10 above; all inside your own files)
+
+Added after the first merge to `main`. Same rules: in order, test before you push, touch only what you own.
+
+11. **Reject bad input cleanly.** A report with an unknown level (for example `"crazy"`) returns a 500. Make `submitReport` and its route return `{ ok: false, reason: "invalid_level" }` (add the reason to `ReportResult` by asking the team, since `lib/types.ts` is frozen; until then use `no_event`). Do the same for `/api/discover` with a bad `date` or a non-numeric `maxMinAge`, and for `/api/artists/search` with a missing `q`. Add a test for each.
+    Done when: none of these routes ever returns a 500 for a bad query or body.
+12. **Check the map data in the browser.** Run `npm run dev`, open the map once dev2's screen is on `main` (until then call `/api/map-venues`), and confirm the order, the `lowConfidence` venue from your signals script and the "Not enough data yet" venue show up as planned. Fix anything wrong in `server/map.ts` or `seed/signals.ts`.
+    Done when: you can name which venue shows each of the four states: packed, venue-only, low confidence, no data.
+13. **Named demo scenarios.** `seed/scenarios.ts` with two or three named scenarios (for example `quiet-early`, `peak-midnight`) that set `DEMO_CLOCK` and the signals, run as `npx tsx seed/scenarios.ts peak-midnight`. Tell dev5 the names for the demo controls page.
+    Done when: each scenario loads in under 10 seconds and gives a different map.
+14. **Spotify demo data.** When you get the demo account's top artists, fill their `spotify_id` in `seed/artists.json` and write `seed/spotify_top_artists.json`. Make sure at least 3 of them are tagged `ro_urban` and appear in tonight's lineups, so the profile and the For you toggle show matches.
+    Done when: `/api/profile` for the demo user lists at least 3 matched artists and `/api/discover` shows at least one `tasteMatches`.
+15. **Source the artist tags.** Check the tags of the 20 or so artists used in the demo lineups against Spotify or Wikipedia. Add a `Source` column to `seed/REVIEW.md` with a link for each, and fix wrong tags.
+    Done when: every demo artist has a tag and a link.
+16. **Support the others.** When dev2 to dev5 push, run their screens against your endpoints and tell them what breaks. Do not edit their files; send them the failing request and response.
+
 ## Merge points
 
 Hour 8: schema, seed, tests on `main`. Hour 16: discovery, map query, reports real. Hour 22: signals script and reset.

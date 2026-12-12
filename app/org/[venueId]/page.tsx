@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DEMO_MODE } from "@/lib/config";
 import type { Level, Source } from "@/lib/types";
 import { getVenueDashboard } from "@/server/events";
+import { DuplicateEventButton } from "@/components/org/DuplicateEventButton";
 import { OrgDashboardRealtime } from "@/components/org/OrgDashboardRealtime";
 import "@/components/org/org.css";
 
@@ -146,6 +147,7 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
               <Link href={`/org/${venueId}/events?eventId=${encodeURIComponent(ev.id)}`} className="org__link-btn">
                 Edit
               </Link>
+              <DuplicateEventButton venueId={venueId} eventId={ev.id} />
               <Link href={`/event/${ev.id}`} className="org__link-btn">
                 View
               </Link>

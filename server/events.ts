@@ -1,4 +1,5 @@
 // OWNER: dev4. Event builder, Open tonight, Now on stage. Write checks go through lib/auth hasRole.
+import { buildDuplicateWeekPayload } from "@/components/org/eventForm";
 import { hasRole } from "@/lib/auth";
 import { venueSignal, type Report, type VenueStatus } from "@/lib/heat";
 import { serverDb } from "@/lib/supabase";
@@ -11,6 +12,7 @@ export class BadEventError extends Error {}
 
 export interface LiveSetView extends SetRow {
   artistName: string;
+  artistPending?: boolean;
 }
 
 export interface VenueLiveState {
@@ -542,4 +544,101 @@ export async function getVenueDashboard(venueId: string): Promise<VenueDashboard
       nowMs,
     ),
   };
+}
+
+export async function getEventForEdit(
+  venueId: string,
+  eventId: string,
+): Promise<{ event: EventRow; sets: LiveSetView[] } | null> {
+  try {
+    const db = serverDb();
+    const { data: evRow, error: evErr } = await db
+      .from("events")
+      .select("*")
+      .eq("id", eventId)
+      .eq("venue_id", venueId)
+      .maybeSingle();
+    if (!evErr && evRow) {
+      const [{ data: sRows }, { data: aRows }] = await Promise.all([
+        db.from("sets").select("*").eq("event_id", eventId).order("starts_at", { ascending: true }),
+        db.from("artists").select("id, name, pending"),
+      ]);
+      const artistById = new Map(
+        ((aRows ?? []) as { id: string; name: string; pending?: boolean }[]).map((a) => [a.id, a]),
+      );
+      const sets: LiveSetView[] = ((sRows ?? []) as Record<string, unknown>[]).map((s) => {
+        const artist = artistById.get(s.artist_id as string);
+        return {
+          id: s.id as string,
+          eventId: s.event_id as string,
+          artistId: s.artist_id as string,
+          startsAt: s.starts_at as string,
+          endsAt: s.ends_at as string,
+          status: s.status as SetRow["status"],
+          artistName: artist?.name ?? "Unknown artist",
+          artistPending: Boolean(artist?.pending),
+        };
+      });
+      return { event: mapEventRow(evRow as Record<string, unknown>), sets };
+    }
+  } catch {
+    // Fall through to fixtures when local Supabase is offline.
+  }
+
+  const event = fxEvents.find((e) => e.id === eventId && e.venueId === venueId);
+  if (!event) return null;
+  const artistById = new Map(fxArtists.map((a) => [a.id, a]));
+  const sets: LiveSetView[] = fxSets
+    .filter((s) => s.eventId === event.id)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    .map((s) => {
+      const artist = artistById.get(s.artistId);
+      return {
+        ...s,
+        artistName: artist?.name ?? "Unknown artist",
+        artistPending: Boolean(artist?.pending),
+      };
+    });
+  return { event, sets };
+}
+
+export async function duplicateEventNextWeek(userId: string, sourceEventId: string): Promise<EventRow> {
+  if (typeof sourceEventId !== "string" || !sourceEventId.trim()) {
+    throw new BadEventError("eventId is required");
+  }
+
+  const db = serverDb();
+  const { data: evRow, error: evErr } = await db
+    .from("events")
+    .select("*")
+    .eq("id", sourceEventId.trim())
+    .maybeSingle();
+  if (evErr) throw new Error(`events: ${evErr.message}`);
+  if (!evRow) throw new BadEventError("event not found");
+
+  const sourceEvent = mapEventRow(evRow as Record<string, unknown>);
+  const allowed = await hasRole(userId, sourceEvent.venueId, ["owner", "manager"]);
+  if (!allowed) {
+    throw new ForbiddenError("You do not have permission to duplicate events for this venue.");
+  }
+
+  const { data: sRows, error: sErr } = await db
+    .from("sets")
+    .select("*")
+    .eq("event_id", sourceEvent.id)
+    .order("starts_at", { ascending: true });
+  if (sErr) throw new Error(`sets: ${sErr.message}`);
+
+  const sourceSets: SetRow[] = ((sRows ?? []) as Record<string, unknown>[]).map((s) => ({
+    id: s.id as string,
+    eventId: s.event_id as string,
+    artistId: s.artist_id as string,
+    startsAt: s.starts_at as string,
+    endsAt: s.ends_at as string,
+    status: s.status as SetRow["status"],
+  }));
+
+  const newEventId = `ev-${sourceEvent.venueId}-${now().getTime().toString(36)}`;
+  const { event, sets } = buildDuplicateWeekPayload(sourceEvent, sourceSets, newEventId);
+  return upsertEvent(userId, event, sets);
 }

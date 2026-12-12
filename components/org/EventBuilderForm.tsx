@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Artist, EventRow } from "@/lib/types";
 import { ArtistPicker } from "./ArtistPicker";
-import { buildEventPayload, validateEventForm, type LineupDraftRow } from "./eventForm";
+import { buildEventPayload, validateEventForm, type EventFormInput, type LineupDraftRow } from "./eventForm";
 import "./org.css";
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
   defaultCapacity: number;
   initialDate: string;
   demoMode: boolean;
+  initialForm?: EventFormInput;
 }
 
 function emptySet(index: number): LineupDraftRow {
@@ -33,22 +34,25 @@ function emptySet(index: number): LineupDraftRow {
   };
 }
 
-export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialDate, demoMode }: Props) {
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState(initialDate);
-  const [doorsTime, setDoorsTime] = useState("22:00");
-  const [endsTime, setEndsTime] = useState("05:00");
-  const [capacity, setCapacity] = useState(String(defaultCapacity));
-  const [description, setDescription] = useState("");
-  const [entry, setEntry] = useState<"free" | "ticketed">("free");
-  const [minAge, setMinAge] = useState("18");
-  const [ticketUrl, setTicketUrl] = useState("");
-  const [openTonight, setOpenTonight] = useState(true);
-  const [sets, setSets] = useState<LineupDraftRow[]>([emptySet(0)]);
+export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialDate, demoMode, initialForm }: Props) {
+  const editingEventId = initialForm?.eventId;
+  const [title, setTitle] = useState(initialForm?.title ?? "");
+  const [date, setDate] = useState(initialForm?.date ?? initialDate);
+  const [doorsTime, setDoorsTime] = useState(initialForm?.doorsTime ?? "22:00");
+  const [endsTime, setEndsTime] = useState(initialForm?.endsTime ?? "05:00");
+  const [capacity, setCapacity] = useState(initialForm?.capacity ?? String(defaultCapacity));
+  const [description, setDescription] = useState(initialForm?.description ?? "");
+  const [entry, setEntry] = useState<"free" | "ticketed">(initialForm?.entry ?? "free");
+  const [minAge, setMinAge] = useState(initialForm?.minAge ?? "18");
+  const [ticketUrl, setTicketUrl] = useState(initialForm?.ticketUrl ?? "");
+  const [openTonight, setOpenTonight] = useState(initialForm?.openTonight ?? true);
+  const [sets, setSets] = useState<LineupDraftRow[]>(initialForm?.sets ?? [emptySet(0)]);
 
   const [submitting, setSubmitting] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedEvent, setSavedEvent] = useState<EventRow | null>(null);
+  const [duplicatedEvent, setDuplicatedEvent] = useState<EventRow | null>(null);
 
   const updateSet = (idx: number, patch: Partial<LineupDraftRow>) => {
     setSets((prev) => prev.map((row, i) => (i === idx ? { ...row, ...patch } : row)));
@@ -75,7 +79,8 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
     setError(null);
     setSavedEvent(null);
 
-    const formInput = {
+    const formInput: EventFormInput = {
+      eventId: editingEventId,
       venueId,
       title,
       date,
@@ -119,6 +124,30 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
     }
   };
 
+  const handleDuplicate = async () => {
+    if (!editingEventId) return;
+    setError(null);
+    setDuplicatedEvent(null);
+    setDuplicating(true);
+    try {
+      const res = await fetch("/api/events/duplicate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ eventId: editingEventId }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `Duplicate failed (${res.status})`);
+      }
+      const draft = (await res.json()) as EventRow;
+      setDuplicatedEvent(draft);
+    } catch (err) {
+      setError((err as Error).message || "Could not duplicate event.");
+    } finally {
+      setDuplicating(false);
+    }
+  };
+
   return (
     <section className="org">
       <header className="org__header">
@@ -139,7 +168,7 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
             </svg>
           </Link>
         </div>
-        <h1 className="org__title">New event</h1>
+        <h1 className="org__title">{editingEventId ? "Edit event" : "New event"}</h1>
         <span className="org__sub">
           {venueName.toLowerCase()} · capacity {capacity || defaultCapacity}
           {demoMode ? " · demo data" : ""}
@@ -381,6 +410,15 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
           </div>
         )}
 
+        {duplicatedEvent && (
+          <div className="org__status org__status--ok" role="status">
+            Draft created for next week: <strong>{duplicatedEvent.title}</strong> ·{" "}
+            <Link href={`/org/${venueId}/events?eventId=${encodeURIComponent(duplicatedEvent.id)}`} style={{ textDecoration: "underline" }}>
+              Open draft
+            </Link>
+          </div>
+        )}
+
         <div className="org__cta">
           <span className="org__switch-hint">
             {openTonight
@@ -394,6 +432,16 @@ export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialD
                 ? "Publish event"
                 : "Save draft"}
           </button>
+          {editingEventId && (
+            <button
+              type="button"
+              className="org__btn org__btn--secondary"
+              disabled={duplicating}
+              onClick={handleDuplicate}
+            >
+              {duplicating ? "Duplicating..." : "Duplicate for next week"}
+            </button>
+          )}
         </div>
       </form>
     </section>

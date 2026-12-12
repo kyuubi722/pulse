@@ -14,7 +14,29 @@ const dbState = {
     ends_at: "2026-12-13T01:00:00+02:00",
     status: "scheduled",
   } as Record<string, unknown> | null,
+  eventRowFull: {
+    id: "ev-1",
+    venue_id: "v1",
+    title: "Friday Late",
+    starts_at: "2026-12-12T22:00:00+02:00",
+    ends_at: "2026-12-13T05:00:00+02:00",
+    status: "open",
+    entry: "ticketed",
+    min_age: 18,
+    ticket_url: "https://example.com/tickets",
+    description: "All night",
+  } as Record<string, unknown> | null,
   eventVenueRow: { venue_id: "v1" } as { venue_id: string } | null,
+  sourceSetsFull: [
+    {
+      id: "s1",
+      event_id: "ev-1",
+      artist_id: "a1",
+      starts_at: "2026-12-12T23:00:00+02:00",
+      ends_at: "2026-12-13T01:00:00+02:00",
+      status: "live",
+    },
+  ],
   setUpdates: [] as { patch: object; filters: Record<string, unknown> }[],
   followerCount: 12,
 };
@@ -35,9 +57,12 @@ vi.mock("@/lib/supabase", () => ({
             dbState.upsertedEvents.push(row);
             return { error: null };
           },
-          select: () => ({
+          select: (cols?: string) => ({
             eq: () => ({
-              maybeSingle: async () => ({ data: dbState.eventVenueRow, error: null }),
+              maybeSingle: async () => ({
+                data: cols === "*" ? dbState.eventRowFull : dbState.eventVenueRow,
+                error: null,
+              }),
             }),
           }),
         };
@@ -45,10 +70,17 @@ vi.mock("@/lib/supabase", () => ({
       if (table === "sets") {
         return {
           select: (cols?: string) => ({
-            eq: () =>
-              cols?.includes("artist_id")
-                ? { maybeSingle: async () => ({ data: dbState.setRow, error: null }) }
-                : Promise.resolve({ data: dbState.existingSets, error: null }),
+            eq: () => {
+              if (cols?.includes("artist_id")) {
+                return { maybeSingle: async () => ({ data: dbState.setRow, error: null }) };
+              }
+              if (cols === "*") {
+                return {
+                  order: async () => ({ data: dbState.sourceSetsFull, error: null }),
+                };
+              }
+              return Promise.resolve({ data: dbState.existingSets, error: null });
+            },
           }),
           delete: () => ({
             in: async (_col: string, ids: string[]) => {
@@ -90,11 +122,14 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 import { POST as eventsPost } from "@/app/api/events/route";
+import { POST as duplicatePost } from "@/app/api/events/duplicate/route";
 import { POST as setsLivePost } from "@/app/api/sets/live/route";
 import { POST as setsTimePost } from "@/app/api/sets/time/route";
+import { setNow } from "@/lib/time";
 import {
   BadEventError,
   buildDashboardStats,
+  duplicateEventNextWeek,
   ForbiddenError,
   pickActiveVenueEvent,
   setNowOnStage,
@@ -276,5 +311,17 @@ describe("API routes /api/events, /api/sets/live, /api/sets/time", () => {
     );
     expect(timeRes.status).toBe(200);
     expect(await timeRes.json()).toMatchObject({ ok: true, followerCount: 12 });
+  });
+
+  it("duplicates an event as a draft a week later via duplicateEventNextWeek and /api/events/duplicate", async () => {
+    setNow("2026-12-12T20:00:00+02:00");
+    const dup = await duplicateEventNextWeek("u1", "ev-1");
+    expect(dup.status).toBe("draft");
+    expect(dup.startsAt).toBe("2026-12-19T22:00:00+02:00");
+    expect(dbState.upsertedSets).toHaveLength(1);
+
+    expect((await duplicatePost(req("/api/events/duplicate", "{}"))).status).toBe(400);
+    authState.allowed = false;
+    expect((await duplicatePost(req("/api/events/duplicate", { eventId: "ev-1" }))).status).toBe(403);
   });
 });

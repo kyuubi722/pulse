@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Artist } from "@/lib/types";
+import type { Artist, EventRow, SetRow } from "@/lib/types";
 import {
   bucharestOffset,
+  buildDuplicateWeekPayload,
   buildEventPayload,
+  eventToFormInput,
   findNearMatches,
   resolveEventWindow,
   resolveSetWindow,
@@ -110,5 +112,67 @@ describe("findNearMatches", () => {
     expect(findNearMatches("candy boy", pool).map((a) => a.name)).toEqual(["CandyBoy"]);
     expect(findNearMatches("candyboi", pool).map((a) => a.name)).toEqual(["CandyBoy"]);
     expect(findNearMatches("", pool)).toEqual([]);
+  });
+});
+
+describe("edit and duplicate helpers", () => {
+  const ev: EventRow = {
+    id: "e1",
+    venueId: "v1",
+    title: "Trap Night",
+    startsAt: "2026-12-12T22:00:00+02:00",
+    endsAt: "2026-12-13T05:00:00+02:00",
+    status: "open",
+    entry: "ticketed",
+    minAge: 18,
+    ticketUrl: "https://example.com/t",
+    description: "Lineup",
+  };
+  const sets: SetRow[] = [
+    {
+      id: "s1",
+      eventId: "e1",
+      artistId: "a4",
+      startsAt: "2026-12-12T23:00:00+02:00",
+      endsAt: "2026-12-13T00:30:00+02:00",
+      status: "live",
+    },
+  ];
+
+  it("maps an existing event and sets into form input", () => {
+    const form = eventToFormInput(ev, [{ ...sets[0], artistName: "Rashid" }], 500);
+    expect(form).toMatchObject({
+      eventId: "e1",
+      title: "Trap Night",
+      date: "2026-12-12",
+      doorsTime: "22:00",
+      endsTime: "05:00",
+      openTonight: true,
+    });
+    expect(form.sets[0]).toMatchObject({ id: "s1", artistId: "a4", artistName: "Rashid", startTime: "23:00", endTime: "00:30" });
+  });
+
+  it("duplicates an event as a draft 7 days later with the same lineup structure", () => {
+    const dup = buildDuplicateWeekPayload(ev, sets, "ev-next");
+    expect(dup.event).toMatchObject({
+      id: "ev-next",
+      venueId: "v1",
+      title: "Trap Night",
+      status: "draft",
+      startsAt: "2026-12-19T22:00:00+02:00",
+      endsAt: "2026-12-20T05:00:00+02:00",
+      entry: "ticketed",
+      minAge: 18,
+    });
+    expect(dup.sets).toEqual([
+      {
+        id: "ev-next-s1",
+        eventId: "ev-next",
+        artistId: "a4",
+        startsAt: "2026-12-19T23:00:00+02:00",
+        endsAt: "2026-12-20T00:30:00+02:00",
+        status: "scheduled",
+      },
+    ]);
   });
 });

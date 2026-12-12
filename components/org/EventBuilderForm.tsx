@@ -1,9 +1,12 @@
 "use client";
-// OWNER: dev4. Event builder UI ported from OrgEvent.dc.html and OrgSetTimes.dc.html.
+// OWNER: dev4. Event builder UI ported from OrgEvent.dc.html and OrgLineup.dc.html (v2).
 
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { Artist, EventRow } from "@/lib/types";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { ScreenTitle, SectionHeader } from "@/components/ui/parts";
 import { ArtistPicker } from "./ArtistPicker";
 import { buildEventPayload, validateEventForm, type EventFormInput, type LineupDraftRow } from "./eventForm";
 import "./org.css";
@@ -199,46 +202,26 @@ export function EventBuilderForm({
 
   return (
     <section className="org">
-      <header className="org__header">
-        <div className="org__topbar">
-          <Link href={`/org/${venueId}`} className="org__back" aria-label="Back">
-            <svg
-              aria-hidden="true"
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </Link>
-        </div>
-        <h1 className="org__title">{editingEventId ? "Edit event" : "New event"}</h1>
-        <span className="org__sub">
-          {venueName.toLowerCase()} · capacity {capacity || defaultCapacity}
-          {demoMode ? " · demo data" : ""}
-        </span>
-      </header>
+      <ScreenTitle
+        title={editingEventId ? "Edit event" : "New event"}
+        sub={`${venueName}${demoMode ? " · demo data" : ""}`}
+      />
 
       {missingEventNotice && (
-        <div className="org__status" role="status">
+        <div className="org-status" role="status">
           That event was not found for {venueName}. Creating a new event instead.
         </div>
       )}
 
-      <form className="org__form" onSubmit={handleSubmit} noValidate>
-        <div className="org__field">
-          <label className="org__label" htmlFor="ev-title">
+      <form className="org-form" onSubmit={handleSubmit} noValidate>
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="ev-title">
             Event name
           </label>
           <input
             id="ev-title"
             type="text"
-            className="org__input"
+            className="ui-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Friday Late"
@@ -246,44 +229,45 @@ export function EventBuilderForm({
           />
         </div>
 
-        <div className="org__row org__row--date">
-          <div className="org__field">
-            <label className="org__label" htmlFor="ev-date">
-              Date
-            </label>
-            <input
-              id="ev-date"
-              type="date"
-              className="org__input org__input--mono"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
-            />
-          </div>
-          <div className="org__field">
-            <label className="org__label" htmlFor="ev-doors">
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="ev-date">
+            Date
+          </label>
+          <input
+            id="ev-date"
+            type="date"
+            className="ui-input num"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            required
+          />
+        </div>
+
+        <div className="org-pair">
+          <div className="ui-field">
+            <label className="ui-label" htmlFor="ev-doors">
               Doors
             </label>
             <input
               id="ev-doors"
               type="text"
               inputMode="numeric"
-              className="org__input org__input--mono"
+              className="ui-input num"
               value={doorsTime}
               onChange={(e) => setDoorsTime(e.target.value)}
               placeholder="22:00"
               required
             />
           </div>
-          <div className="org__field">
-            <label className="org__label" htmlFor="ev-ends">
+          <div className="ui-field">
+            <label className="ui-label" htmlFor="ev-ends">
               Ends
             </label>
             <input
               id="ev-ends"
               type="text"
               inputMode="numeric"
-              className="org__input org__input--mono"
+              className="ui-input num"
               value={endsTime}
               onChange={(e) => setEndsTime(e.target.value)}
               placeholder="05:00"
@@ -292,92 +276,10 @@ export function EventBuilderForm({
           </div>
         </div>
 
-        <div className="org__row">
-          <div className="org__field">
-            <label className="org__label" htmlFor="ev-cap">
-              Capacity
-            </label>
-            <input
-              id="ev-cap"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              className="org__input org__input--mono"
-              value={capacity}
-              onChange={(e) => setCapacity(e.target.value)}
-            />
-          </div>
-          <div className="org__field">
-            <label className="org__label" htmlFor="ev-age">
-              Minimum age
-            </label>
-            <input
-              id="ev-age"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              step={1}
-              className="org__input org__input--mono"
-              value={minAge}
-              onChange={(e) => setMinAge(e.target.value)}
-              placeholder="18"
-            />
-          </div>
-        </div>
-
-        <div className="org__field">
-          <span className="org__label">Entry</span>
-          <div className="org__chips" role="group" aria-label="Entry type">
-            <button
-              type="button"
-              className="org__chip"
-              aria-pressed={entry === "free"}
-              onClick={() => setEntry("free")}
-            >
-              Free
-            </button>
-            <button
-              type="button"
-              className="org__chip"
-              aria-pressed={entry === "ticketed"}
-              onClick={() => setEntry("ticketed")}
-            >
-              Ticketed
-            </button>
-          </div>
-        </div>
-
-        <div className="org__field">
-          <label className="org__label" htmlFor="ev-ticket-url">
-            {entry === "ticketed" ? "Buy link" : "Official venue page"}
-          </label>
-          <input
-            id="ev-ticket-url"
-            type="url"
-            className="org__input"
-            value={ticketUrl}
-            onChange={(e) => setTicketUrl(e.target.value)}
-            placeholder="https://..."
-          />
-        </div>
-
-        <div className="org__field">
-          <label className="org__label" htmlFor="ev-desc">
-            Description
-          </label>
-          <textarea
-            id="ev-desc"
-            className="org__textarea"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Genres, door notes, sound..."
-          />
-        </div>
-
-        <label className="org__switch-row" htmlFor="ev-open">
-          <span className="org__switch-text">
-            <span className="org__switch-title">Open tonight</span>
-            <span className="org__switch-hint">
+        <label className="org-switch" htmlFor="ev-open">
+          <span className="org-switch__text">
+            <span className="org-switch__title">Open tonight</span>
+            <span className="org-switch__hint">
               {openTonight
                 ? "Goes live on the map and Tonight list when saved."
                 : "Saved as draft; hidden from the public map."}
@@ -386,181 +288,238 @@ export function EventBuilderForm({
           <input
             id="ev-open"
             type="checkbox"
-            className="sw"
+            role="switch"
+            className="org-sw"
             checked={openTonight}
             onChange={(e) => setOpenTonight(e.target.checked)}
           />
         </label>
 
-        <div className="org__lineup">
-          <span className="org__lineup-head">
-            lineup · {sets.length} {sets.length === 1 ? "set" : "sets"}
-          </span>
+        <fieldset className="org-seg">
+          <legend className="ui-label">Entry type</legend>
+          <div className="org-seg__track" role="group" aria-label="Entry type">
+            <button
+              type="button"
+              className="org-seg__opt press"
+              aria-pressed={entry === "free"}
+              onClick={() => setEntry("free")}
+            >
+              Free
+            </button>
+            <button
+              type="button"
+              className="org-seg__opt press"
+              aria-pressed={entry === "ticketed"}
+              onClick={() => setEntry("ticketed")}
+            >
+              Ticketed
+            </button>
+          </div>
+        </fieldset>
 
-          {sets.length === 0 && (
-            <div className="org__empty">
-              <span className="org__sub">No sets added yet — tap Add set to build the lineup.</span>
-            </div>
-          )}
+        <div className="ui-field org-gap">
+          <label className="ui-label" htmlFor="ev-age">
+            Minimum age
+          </label>
+          <input
+            id="ev-age"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            className="ui-input num"
+            value={minAge}
+            onChange={(e) => setMinAge(e.target.value)}
+            placeholder="18"
+          />
+        </div>
 
-          {sets.map((row, idx) => (
-            <div key={row.id} className="org__set-row">
-              <div className="org__set-times">
-                <label className="sr" htmlFor={`set-start-${row.id}`}>
-                  Set {idx + 1} start
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="ev-ticket-url">
+            {entry === "ticketed" ? "Buy link" : "Official venue page"}
+          </label>
+          <input
+            id="ev-ticket-url"
+            type="url"
+            className="ui-input"
+            value={ticketUrl}
+            onChange={(e) => setTicketUrl(e.target.value)}
+            placeholder="https://..."
+          />
+        </div>
+
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="ev-cap">
+            Capacity
+          </label>
+          <input
+            id="ev-cap"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            className="ui-input num"
+            value={capacity}
+            onChange={(e) => setCapacity(e.target.value)}
+          />
+        </div>
+
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="ev-desc">
+            Description
+          </label>
+          <textarea
+            id="ev-desc"
+            className="ui-input"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Genres, door notes, sound..."
+          />
+        </div>
+
+        <div className="org-section">
+          <SectionHeader title={`Lineup · ${sets.length} ${sets.length === 1 ? "set" : "sets"}`} />
+        </div>
+
+        {sets.length === 0 && <p className="org-hint">No sets added yet — tap Add set to build the lineup.</p>}
+
+        {sets.map((row, idx) => (
+          <div key={row.id} className="org-setcard">
+            <ArtistPicker
+              rowId={row.id}
+              artistId={row.artistId}
+              artistName={row.artistName}
+              artistPending={row.artistPending}
+              onSelect={(artist) => selectArtist(idx, artist)}
+            />
+
+            <div className="org-pair">
+              <div className="ui-field">
+                <label className="ui-label" htmlFor={`set-start-${row.id}`}>
+                  Start
                 </label>
                 <input
                   id={`set-start-${row.id}`}
                   type="text"
                   inputMode="numeric"
-                  className="org__input org__input--mono org__set-time-input"
+                  className="ui-input num"
                   value={row.startTime}
                   onChange={(e) => updateSet(idx, { startTime: e.target.value })}
+                  placeholder="HH:MM"
                   aria-label={`Set ${idx + 1} start`}
                 />
-                <span className="org__sub">–</span>
-                <label className="sr" htmlFor={`set-end-${row.id}`}>
-                  Set {idx + 1} end
+              </div>
+              <div className="ui-field">
+                <label className="ui-label" htmlFor={`set-end-${row.id}`}>
+                  End
                 </label>
                 <input
                   id={`set-end-${row.id}`}
                   type="text"
                   inputMode="numeric"
-                  className="org__input org__input--mono org__set-time-input"
+                  className="ui-input num"
                   value={row.endTime}
                   onChange={(e) => updateSet(idx, { endTime: e.target.value })}
+                  placeholder="HH:MM"
                   aria-label={`Set ${idx + 1} end`}
                 />
-                <button
-                  type="button"
-                  className="org__icon-btn"
-                  onClick={() => removeSet(idx)}
-                  aria-label={`Remove set ${idx + 1}`}
-                >
-                  Remove
-                </button>
               </div>
-
-              <ArtistPicker
-                rowId={row.id}
-                artistId={row.artistId}
-                artistName={row.artistName}
-                artistPending={row.artistPending}
-                onSelect={(artist) => selectArtist(idx, artist)}
-              />
             </div>
-          ))}
 
-          <div>
-            <button type="button" className="org__link-btn" onClick={addSet}>
-              Add set
-            </button>
-          </div>
-        </div>
-
-        {error && (
-          <div className="org__status org__status--error" role="alert">
-            {error}
-          </div>
-        )}
-
-        {savedEvent && (
-          <div className="org__status org__status--ok" role="status">
-            Saved <strong>{savedEvent.title}</strong> ({savedEvent.status}) · ID{" "}
-            <code>{savedEvent.id}</code>
-          </div>
-        )}
-
-        {duplicatedEvent && (
-          <div className="org__status org__status--ok" role="status">
-            Draft created for next week: <strong>{duplicatedEvent.title}</strong> ·{" "}
-            <Link href={`/org/${venueId}/events?eventId=${encodeURIComponent(duplicatedEvent.id)}`} style={{ textDecoration: "underline" }}>
-              Open draft
-            </Link>
-          </div>
-        )}
-
-        {confirmUnpublish && (
-          <div className="org__confirm" role="alertdialog" aria-label="Confirm taking event off map">
-            <span className="org__switch-title">Take this event off tonight&apos;s map?</span>
-            <span className="org__switch-hint">
-              Switching Open tonight off hides this event from the map and Tonight list.
-            </span>
-            <div className="org__row">
-              <button type="button" className="org__btn org__btn--danger" disabled={submitting} onClick={submitValidated}>
-                {submitting ? "Saving..." : "Confirm save as draft"}
-              </button>
-              <button
-                type="button"
-                className="org__btn org__btn--secondary"
-                onClick={() => {
-                  setOpenTonight(true);
-                  setConfirmUnpublish(false);
-                }}
+            <div className="org-setcard__foot">
+              <span className="org-hint">Times use 24-hour HH:MM.</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => removeSet(idx)}
+                aria-label={`Remove set ${idx + 1}`}
               >
-                Keep open
-              </button>
+                Remove
+              </Button>
+            </div>
+          </div>
+        ))}
+
+        <Button variant="secondary" size="lg" className="org-addset" onClick={addSet}>
+          <Icon name="plus" size={18} />
+          Add set
+        </Button>
+
+        {editingEventId && (
+          <div className="org-actions">
+            <Button variant="secondary" size="lg" disabled={duplicating} onClick={handleDuplicate}>
+              {duplicating ? "Duplicating..." : "Duplicate for next week"}
+            </Button>
+            {wasOriginallyOpen && !confirmClose && (
+              <Button variant="danger" size="lg" onClick={() => setConfirmClose(true)}>
+                <Icon name="stop" size={18} strokeWidth={2} />
+                Close event
+              </Button>
+            )}
+          </div>
+        )}
+
+        {confirmClose && (
+          <div className="org-confirm org-confirm--gap" role="alertdialog" aria-label="Confirm closing event">
+            <span className="org-confirm__title">Close {title || "this event"}?</span>
+            <span className="org-hint">This marks the event ended and removes it from the live map.</span>
+            <div className="org-bar__row">
+              <Button variant="danger" size="md" disabled={closing} onClick={handleCloseEvent}>
+                {closing ? "Closing..." : "Confirm close event"}
+              </Button>
+              <Button variant="secondary" size="md" onClick={() => setConfirmClose(false)}>
+                Cancel
+              </Button>
             </div>
           </div>
         )}
 
-        <div className="org__cta">
-          <span className="org__switch-hint">
-            {openTonight
-              ? "Goes live on the map as soon as you publish."
-              : "Saved as draft until you switch Open tonight on."}
-          </span>
-          <button type="submit" className="org__btn" disabled={submitting}>
-            {submitting
-              ? "Saving..."
-              : openTonight
-                ? "Publish event"
-                : "Save draft"}
-          </button>
-          {editingEventId && (
-            <button
-              type="button"
-              className="org__btn org__btn--secondary"
-              disabled={duplicating}
-              onClick={handleDuplicate}
-            >
-              {duplicating ? "Duplicating..." : "Duplicate for next week"}
-            </button>
+        <div className="org-bar">
+          {error && (
+            <div className="org-status org-status--error" role="alert">
+              {error}
+            </div>
           )}
-          {editingEventId && wasOriginallyOpen && !confirmClose && (
-            <button
-              type="button"
-              className="org__btn org__btn--secondary"
-              onClick={() => setConfirmClose(true)}
-            >
-              Close event
-            </button>
+
+          {savedEvent && (
+            <div className="org-status org-status--ok" role="status">
+              Saved <strong>{savedEvent.title}</strong> ({savedEvent.status}) · ID <code>{savedEvent.id}</code>
+            </div>
           )}
-          {confirmClose && (
-            <div className="org__confirm" role="alertdialog" aria-label="Confirm closing event">
-              <span className="org__switch-title">Close {title || "this event"}?</span>
-              <span className="org__switch-hint">
-                This marks the event ended and removes it from the live map.
-              </span>
-              <div className="org__row">
-                <button
-                  type="button"
-                  className="org__btn org__btn--danger"
-                  disabled={closing}
-                  onClick={handleCloseEvent}
+
+          {duplicatedEvent && (
+            <div className="org-status org-status--ok" role="status">
+              Draft created for next week: <strong>{duplicatedEvent.title}</strong> ·{" "}
+              <Link href={`/org/${venueId}/events?eventId=${encodeURIComponent(duplicatedEvent.id)}`}>Open draft</Link>
+            </div>
+          )}
+
+          {confirmUnpublish && (
+            <div className="org-confirm" role="alertdialog" aria-label="Confirm taking event off map">
+              <span className="org-confirm__title">Take this event off tonight&apos;s map?</span>
+              <span className="org-hint">Switching Open tonight off hides this event from the map and Tonight list.</span>
+              <div className="org-bar__row">
+                <Button variant="danger" size="md" disabled={submitting} onClick={submitValidated}>
+                  {submitting ? "Saving..." : "Confirm save as draft"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => {
+                    setOpenTonight(true);
+                    setConfirmUnpublish(false);
+                  }}
                 >
-                  {closing ? "Closing..." : "Confirm close event"}
-                </button>
-                <button
-                  type="button"
-                  className="org__btn org__btn--secondary"
-                  onClick={() => setConfirmClose(false)}
-                >
-                  Cancel
-                </button>
+                  Keep open
+                </Button>
               </div>
             </div>
           )}
+
+          <div className="org-bar__row">
+            <Button type="submit" variant="primary" size="lg" disabled={submitting}>
+              {submitting ? "Saving..." : openTonight ? "Publish event" : "Save draft"}
+            </Button>
+          </div>
         </div>
       </form>
     </section>

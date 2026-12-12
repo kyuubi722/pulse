@@ -61,6 +61,8 @@ Found when all five streams ran together on `main`. Do them in order, without wa
 
 16. **One browser database client.** `browserDb()` in `lib/supabase.ts` creates a new client on every call, so the map and inbox log "Multiple GoTrueClient instances". Create the client once and return the same one.
     Done when: opening `/map` and `/inbox` logs no GoTrueClient warning, and realtime updates still arrive (run `seed/realtime-check.ts`).
+17. **Sets with alerts must be deletable.** `notifications.set_id` references `sets(id)` with no `on delete` rule, so when an organizer removes an artist from a lineup after alerts went out, dev4's lineup save fails. Add `supabase/migrations/0003_notifications_cascade.sql` that recreates `notifications_set_id_fkey` with `on delete cascade`. Apply it with `npx supabase migration up` (not `db reset`, which wipes the shared database dev2 is using).
+    Done when: deleting a set that has a notification works and removes its notifications, and a test or a short SQL check proves it.
 
 ## Merge points
 

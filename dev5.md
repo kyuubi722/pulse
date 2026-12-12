@@ -47,6 +47,10 @@ Found when all five streams ran together on `main`. Do them in order, without wa
     Done when: Reset gives the same state twice in a row, the pending claim shows in the review queue, and Replay moves the dashboard numbers.
 13. **Full rehearsal.** With `npm run dev` and `npm run worker` running on the latest `main`, go through your demo script start to finish on a 390 px window. Write down every step that fails, with the page and what happened. Fix only what is in your files; send the rest to the team lead.
     Done when: you have a list of failing steps (or none), each with its owner.
+14. **Demo clock must reach the worker.** Setting the clock on `/demo` only changes `now()` inside the Next server, so the notifier worker never sees it and alerts fire on the wrong time. When the demo controls set or clear the clock, also write `DEMO_CLOCK=<iso>` (or an empty value) into `.env.local`, the way dev1's `seed/scenarios.ts` does; the worker re-reads it every tick. Write your own small helper in your files; do not edit `seed/`.
+    Done when: with `npm run worker` running, setting the clock on `/demo` changes the time the worker logs on its next tick, and clearing it goes back to live time.
+15. **Demo laptop checklist.** Add a "Before the demo" section at the top of `app/demo/DEMO_SCRIPT.md`: run `npm run db:start` and `npx tsx seed/reset.ts`; generate push keys on that laptop with `npx web-push generate-vapid-keys` and put them in `.env.local`; start `npm run dev` and `npm run worker` together; open `http://127.0.0.1:3000`, not localhost; the Spotify login needs a Spotify app Client ID in `.env.local`, and without it use the demo fallback; press Reset demo once.
+    Done when: someone who has never run the app can follow the section on a fresh laptop and reach the first demo step.
 
 ## Merge points
 

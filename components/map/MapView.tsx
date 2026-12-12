@@ -19,6 +19,25 @@ import { useRealtimeVenues } from "./useRealtimeVenues";
 import "./map.css";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
+
+function tint(m: import("maplibre-gl").Map, c: (n: string) => string) {
+  const set = (id: string, prop: Parameters<import("maplibre-gl").Map["setPaintProperty"]>[1], v: string) => { try { m.setPaintProperty(id, prop, v); } catch {} };
+  for (const l of m.getStyle().layers ?? []) {
+    const id = l.id;
+    if (l.type === "background") set(id, "background-color", c("--map-land"));
+    else if (l.type === "fill") {
+      const v = id.includes("water") ? "--map-water" : id.includes("building") ? "--map-building" : id.startsWith("landuse") || id.startsWith("landcover") ? "--map-land-2" : "--map-land";
+      set(id, "fill-color", c(v));
+      if (id.includes("building")) set(id, "fill-outline-color", c("--map-road"));
+    } else if (l.type === "line") {
+      const v = id.includes("water") ? "--map-water" : /major|motorway|casing|runway/.test(id) ? "--map-road-major" : "--map-road";
+      set(id, "line-color", c(v));
+    } else if (l.type === "symbol") {
+      set(id, "text-color", c("--map-label"));
+      set(id, "text-halo-color", c("--map-land"));
+    }
+  }
+}
 const COMPACT = 44;
 
 type Slot = { v: MapVenue; el: HTMLDivElement; marker: Marker };
@@ -82,6 +101,7 @@ export function MapView() {
         setTilesFailed(false);
         const css = getComputedStyle(el.current!);
         const c = (n: string) => css.getPropertyValue(n).trim();
+        tint(m, c);
         m.addSource("heat", { type: "geojson", data: heatGeoJson([]) });
         m.addLayer({
           id: "heat", type: "heatmap", source: "heat",

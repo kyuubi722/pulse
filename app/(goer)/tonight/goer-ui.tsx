@@ -24,16 +24,16 @@ export function Crowd({ level, source, lowConfidence = false, size = "sm" }: { l
 function MapArt() {
   return (
     <svg aria-hidden="true" className="pmap__art" viewBox="0 40 390 200" preserveAspectRatio="xMidYMid slice">
-      <rect x="0" y="0" width="390" height="300" fill="#121214" />
-      <path d="M300 -40 Q 340 60 395 80 L395 -40Z" fill="#141A16" />
-      <g fill="#17171A">
+      <rect x="0" y="0" width="390" height="300" fill="#06102A" />
+      <path d="M300 -40 Q 340 60 395 80 L395 -40Z" fill="#0A2350" />
+      <g fill="#081530">
         <rect x="8" y="70" width="50" height="40" rx="2" /><rect x="110" y="40" width="40" height="60" rx="2" /><rect x="178" y="96" width="40" height="40" rx="2" />
         <rect x="258" y="60" width="70" height="70" rx="2" /><rect x="352" y="120" width="40" height="60" rx="2" /><rect x="10" y="180" width="60" height="90" rx="2" />
         <rect x="104" y="190" width="40" height="50" rx="2" /><rect x="190" y="170" width="40" height="90" rx="2" /><rect x="330" y="190" width="50" height="40" rx="2" />
       </g>
-      <g stroke="#1C1C1F" strokeWidth="2.5" fill="none"><path d="M0 60 L390 90" /><path d="M0 230 L390 210" /><path d="M30 0 L40 300" /><path d="M200 0 L190 300" /><path d="M290 0 L280 300" /></g>
-      <g stroke="#212124" strokeWidth="6" fill="none" strokeLinecap="round"><path d="M-10 120 L120 170 L210 150 L400 230" /><path d="M70 -10 L95 260" /><path d="M240 -10 L220 300" /><path d="M340 -10 L310 300" /><path d="M0 280 L120 250 L250 270 L390 250" /></g>
-      <g stroke="#2A2A2E" strokeWidth="10" fill="none" strokeLinecap="round"><path d="M160 -10 L150 300" /></g>
+      <g stroke="#0D2244" strokeWidth="2.5" fill="none"><path d="M0 60 L390 90" /><path d="M0 230 L390 210" /><path d="M30 0 L40 300" /><path d="M200 0 L190 300" /><path d="M290 0 L280 300" /></g>
+      <g stroke="#10294F" strokeWidth="6" fill="none" strokeLinecap="round"><path d="M-10 120 L120 170 L210 150 L400 230" /><path d="M70 -10 L95 260" /><path d="M240 -10 L220 300" /><path d="M340 -10 L310 300" /><path d="M0 280 L120 250 L250 270 L390 250" /></g>
+      <g stroke="#17407A" strokeWidth="10" fill="none" strokeLinecap="round"><path d="M160 -10 L150 300" /></g>
     </svg>
   );
 }

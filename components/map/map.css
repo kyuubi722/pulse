@@ -142,7 +142,7 @@
   height: 40px;
   padding: 0 14px 0 12px;
   border-radius: 20px;
-  background: var(--fg);
+  background: var(--primary);
   color: var(--fg-on-light);
   font-size: var(--text-body);
 }
@@ -162,7 +162,7 @@
   width: 10px;
   height: 10px;
   margin-top: -6px;
-  background: var(--fg);
+  background: var(--primary);
 }
 
 /* ---------- Bottom panel and venue sheet ---------- */

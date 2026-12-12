@@ -1,39 +1,51 @@
 /* Pulse v2 tokens, collected from assets/design/*.dc.html (version 2). Every screen uses these variables. */
 :root {
-  /* Surfaces */
-  --bg: #0C0C0D;
-  --surface: #19191B; /* sheets, cards, tab bar, map pins */
-  --surface-2: #232325; /* chips, inputs, secondary buttons, role pill, thumbnails */
-  --surface-press: #19191B; /* list row pressed */
-  --line: rgba(242, 239, 234, 0.08); /* row dividers, tab bar top border */
-  --line-strong: #3A3936; /* empty level bars, outlined buttons */
+  /* Surfaces: deep navy (design/cyber) */
+  --bg: #040A18;
+  --surface: #0A1530; /* sheets, cards, tab bar, map pins */
+  --surface-2: #112347; /* chips, inputs, secondary buttons, role pill, thumbnails */
+  --surface-press: #0A1530; /* list row pressed */
+  --line: rgba(0, 229, 255, 0.12); /* row dividers, tab bar top border */
+  --line-strong: #1D3A6B; /* empty level bars, outlined buttons */
 
   /* Text */
-  --fg: #F2EFEA;
-  --fg-muted: #A6A29B; /* secondary text, meta, labels */
-  --fg-subtle: #8A8680; /* inactive tabs, chevrons, no-data bars */
-  --fg-on-light: #0C0C0D; /* text on --fg buttons */
+  --fg: #E4F6FF;
+  --fg-muted: #8EB2D6; /* secondary text, meta, labels */
+  --fg-subtle: #5F84AC; /* inactive tabs, chevrons, no-data bars */
+  --fg-on-light: #031022; /* text on light buttons */
 
-  /* Accents */
-  --accent: #7EE0A8; /* live, on now, on stage, open */
-  --accent-soft: rgba(126, 224, 168, 0.12);
-  --link: #8FB3FF; /* links, info, "sources disagree" */
-  --link-soft: rgba(143, 179, 255, 0.16);
-  --link-faint: rgba(143, 179, 255, 0.12); /* DEMO_MODE tag */
-  --ember: #FF9A1F; /* selection, caret, unread dot */
-  --ember-soft: rgba(255, 154, 31, 0.10);
-  --danger: #FF7A52;
-  --danger-soft: rgba(255, 122, 82, 0.12); /* error messages */
-  --scrim: rgba(12, 12, 13, 0.35); /* behind sheets */
-  --track: #2C2C2F; /* progress track on Live stage */
+  /* Accents: neon cyan, light blue, magenta */
+  --primary: #7DE3FF; /* primary buttons, selected chips */
+  --accent: #00F0FF; /* live, on now, on stage, open */
+  --accent-soft: rgba(0, 240, 255, 0.12);
+  --link: #7AA7FF; /* links, info, "sources disagree" */
+  --link-soft: rgba(122, 167, 255, 0.16);
+  --link-faint: rgba(122, 167, 255, 0.12); /* DEMO_MODE tag */
+  --ember: #FF2BD6; /* selection, caret, unread dot */
+  --ember-soft: rgba(255, 43, 214, 0.12);
+  --danger: #FF4D6D;
+  --danger-soft: rgba(255, 77, 109, 0.12); /* error messages */
+  --scrim: rgba(4, 10, 24, 0.55); /* behind sheets */
+  --track: #16294F; /* progress track on Live stage */
+  --glow: 0 0 16px rgba(0, 240, 255, 0.35);
+  --glow-soft: 0 0 10px rgba(125, 227, 255, 0.25);
 
-  /* Crowd levels (fixed) */
-  --level-quiet: #B3A7A2;
-  --level-warming: #FF7A52;
-  --level-busy: #FF9A1F;
-  --level-packed: #FFE066;
-  --level-unknown: #8A8680;
-  --level-disagree: #8FB3FF;
+  /* Crowd levels: quiet is cool, the rest stay warm so the heat still reads */
+  --level-quiet: #8FA8C4;
+  --level-warming: #FF6B4A;
+  --level-busy: #FFA31A;
+  --level-packed: #FFE14D;
+  --level-unknown: #5F84AC;
+  --level-disagree: #7AA7FF;
+
+  /* Map tint (components/map/MapView.tsx) */
+  --map-land: #040A18;
+  --map-land-2: #06102A;
+  --map-water: #0A2350;
+  --map-building: #081530;
+  --map-road: #0B1E3E;
+  --map-road-major: #12336A;
+  --map-label: #4F7BAA;
 
   /* Type: one family; titles are Archivo 700 with tight tracking; numbers use tabular figures */
   --font-sans: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -61,12 +73,12 @@
   --bg-elevated: var(--surface);
   --bg-card: var(--surface);
   --bg-hover: var(--surface-2);
-  --bg-glass: rgba(12, 12, 13, 0.6);
+  --bg-glass: rgba(4, 10, 24, 0.6);
   --fg-secondary: var(--fg-muted);
   --muted: var(--fg-muted);
   --border: var(--line);
   --border-strong: var(--line-strong);
-  --accent-hover: #96E8BA;
+  --accent-hover: #5CF6FF;
   --accent-fg: var(--fg-on-light);
   --success: var(--accent);
   --warning: var(--level-packed);
@@ -122,11 +134,11 @@
   --safe-right: env(safe-area-inset-right, 0px);
 
   /* Elevation */
-  --shadow-float: 0 6px 20px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.5); /* pins, floating buttons */
-  --shadow-sheet: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 6px 20px rgba(0, 6, 20, 0.7), 0 0 0 1px rgba(0, 229, 255, 0.10); /* pins, floating buttons */
+  --shadow-sheet: 0 -8px 24px rgba(0, 6, 20, 0.6), 0 -1px 0 rgba(0, 229, 255, 0.18);
   --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.6);
   --shadow-md: var(--shadow-float);
-  --ring-live: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); /* avatar of an artist on stage */
+  --ring-live: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent), 0 0 14px 4px rgba(0, 240, 255, 0.45); /* avatar of an artist on stage */
   --z-header: 30;
   --z-nav: 40;
   --z-modal: 50;
@@ -153,7 +165,12 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100dvh;
-  background: var(--bg);
+  background:
+    linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(120% 60% at 50% -10%, rgba(0, 120, 255, 0.18), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: var(--text-body);
@@ -252,6 +269,8 @@ textarea {
 
 /* Wordmark as in WebShare.dc.html: Archivo 700, 70% width, 0.02em tracking */
 .pulse-brand {
+  color: var(--accent);
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
   display: inline-flex;
   align-items: center;
   min-height: var(--control);
@@ -262,7 +281,6 @@ textarea {
   font-stretch: 70%;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--fg);
 }
 
 .pulse-mark {
@@ -377,7 +395,8 @@ textarea {
 }
 
 .pulse-nav-link[data-active="true"] {
-  color: var(--fg);
+  color: var(--accent);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
   font-weight: 700;
 }
 
@@ -485,8 +504,9 @@ textarea {
 }
 
 .pulse-btn--primary {
-  background: var(--fg);
+  background: var(--primary);
   color: var(--fg-on-light);
+  box-shadow: var(--glow-soft);
 }
 
 .pulse-btn--secondary {
@@ -545,7 +565,8 @@ textarea {
 .ui-chip[aria-pressed="true"],
 .ui-chip[aria-checked="true"],
 .ui-chip[data-on="true"] {
-  background: var(--fg);
+  background: var(--primary);
+  box-shadow: var(--glow-soft);
   color: var(--fg-on-light);
 }
 
@@ -654,6 +675,7 @@ textarea.ui-input {
   height: 8px;
   border-radius: 4px;
   background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
 }
 
 /* Letter avatar: 32, 44 or 60 px; ring when on stage */

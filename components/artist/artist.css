@@ -75,7 +75,7 @@ a.inbox__item:active { background: var(--surface-press); }
 .profile { --profile-section: var(--text-section-lg); display: flex; flex-direction: column; }
 .profile .ui-title { margin-bottom: calc(var(--space-6) + var(--space-1)); }
 .profile__name { display: flex; gap: 14px; align-items: flex-end; }
-.profile__avatar { width: 64px; height: 64px; border-radius: 32px; background: var(--fg); color: var(--fg-on-light); flex: none; display: flex; align-items: center; justify-content: center; font-size: 25px; font-weight: 700; }
+.profile__avatar { width: 64px; height: 64px; border-radius: 32px; background: var(--primary); color: var(--fg-on-light); flex: none; display: flex; align-items: center; justify-content: center; font-size: 25px; font-weight: 700; }
 .profile__field { flex: 1; min-width: 0; }
 .profile__name .pulse-btn { flex: none; }
 .profile__msg { margin: 14px 0 0; font-size: var(--text-ui); line-height: 1.45; color: var(--fg-muted); }

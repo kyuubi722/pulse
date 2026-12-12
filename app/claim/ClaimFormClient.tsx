@@ -38,6 +38,7 @@ export function ClaimFormClient({
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [inviteUrl, setInviteUrl] = useState("");
 
   if (claim?.status === "pending") {
     return (
@@ -63,11 +64,30 @@ export function ClaimFormClient({
         </div>
         {claim.reviewNote ? <p style={{ margin: 0, color: "var(--fg-secondary)" }}>{claim.reviewNote}</p> : null}
         {claim.venueId ? (
-          <div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
             <Link href={`/org/${claim.venueId}`} className="pulse-btn pulse-btn--primary pulse-btn--md">
               Open organizer area
             </Link>
+            <Button
+              variant="secondary"
+              onClick={async () => {
+                const res = await fetch("/api/claims/invite", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "create", venueId: claim.venueId }),
+                });
+                const data = (await res.json()) as { ok: boolean; inviteUrl?: string };
+                if (data.ok && data.inviteUrl) setInviteUrl(data.inviteUrl);
+              }}
+            >
+              Invite manager
+            </Button>
           </div>
+        ) : null}
+        {inviteUrl ? (
+          <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>
+            Invite link: <code>{inviteUrl}</code>
+          </p>
         ) : null}
       </Card>
     );

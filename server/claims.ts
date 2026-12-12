@@ -260,3 +260,113 @@ export function resetMemoryClaimsForTest() {
   memoryClaims.length = 0;
   memorySeq = 1;
 }
+
+// --- Manager Invites & Memberships (Task 6) ---
+import { hasRole } from "@/lib/auth";
+import { fxVenues } from "@/server/_fixtures";
+import type { Role } from "@/lib/types";
+
+export interface VenueMembership {
+  venueId: string;
+  venueName: string;
+  role: Exclude<Role, "goer">;
+}
+
+interface MemoryInvite {
+  token: string;
+  venueId: string;
+  createdBy: string;
+  acceptedBy?: string;
+}
+
+const memoryInvites: MemoryInvite[] = [];
+const memoryMemberships: { venueId: string; userId: string; role: Exclude<Role, "goer"> }[] = [];
+
+export async function createManagerInvite(
+  userId: string,
+  venueId: string
+): Promise<{ ok: boolean; token?: string; inviteUrl?: string; reason?: string }> {
+  if (!userId || !venueId) return { ok: false, reason: "invalid_input" };
+  const allowed = await hasRole(userId, venueId, ["owner"]);
+  if (!allowed) return { ok: false, reason: "forbidden" };
+
+  const token = `inv-${crypto.randomUUID().slice(0, 12)}`;
+  memoryInvites.push({ token, venueId, createdBy: userId });
+  return { ok: true, token, inviteUrl: `/claim/invite?token=${token}` };
+}
+
+export async function acceptManagerInvite(
+  userId: string,
+  token: string
+): Promise<{ ok: boolean; venueId?: string; reason?: string }> {
+  if (!userId || !token) return { ok: false, reason: "invalid_input" };
+  const invite = memoryInvites.find((i) => i.token === token);
+  if (!invite) return { ok: false, reason: "not_found" };
+  if (invite.acceptedBy && invite.acceptedBy !== userId) {
+    return { ok: false, reason: "already_used" };
+  }
+
+  invite.acceptedBy = userId;
+
+  if (hasDb()) {
+    const { error } = await serverDb()
+      .from("venue_members")
+      .upsert({ venue_id: invite.venueId, user_id: userId, role: "manager" }, { onConflict: "venue_id,user_id" });
+    if (error) return { ok: false, reason: error.message };
+  } else {
+    const existing = memoryMemberships.find(
+      (m) => m.venueId === invite.venueId && m.userId === userId
+    );
+    if (!existing) {
+      memoryMemberships.push({ venueId: invite.venueId, userId, role: "manager" });
+    }
+  }
+
+  return { ok: true, venueId: invite.venueId };
+}
+
+export async function getUserMemberships(userId: string): Promise<VenueMembership[]> {
+  if (!userId) return [];
+
+  if (!hasDb()) {
+    const fromMem = memoryMemberships
+      .filter((m) => m.userId === userId)
+      .map((m) => ({
+        venueId: m.venueId,
+        venueName: fxVenues.find((v) => v.id === m.venueId)?.name ?? m.venueId,
+        role: m.role,
+      }));
+    const fromApprovedClaims = memoryClaims
+      .filter((c) => c.userId === userId && c.status === "approved" && c.venueId)
+      .map((c) => ({
+        venueId: c.venueId!,
+        venueName: c.newVenue?.name ?? fxVenues.find((v) => v.id === c.venueId)?.name ?? c.venueId!,
+        role: "owner" as const,
+      }));
+    const merged = new Map<string, VenueMembership>();
+    for (const item of [...fromApprovedClaims, ...fromMem]) {
+      if (!merged.has(item.venueId)) merged.set(item.venueId, item);
+    }
+    return Array.from(merged.values());
+  }
+
+  const { data, error } = await serverDb()
+    .from("venue_members")
+    .select("venue_id, role, venues(name)")
+    .eq("user_id", userId);
+
+  if (error || !data) return [];
+  return data.map((row: { venue_id: string; role: string; venues?: { name?: string } | { name?: string }[] | null }) => {
+    const venueObj = Array.isArray(row.venues) ? row.venues[0] : row.venues;
+    return {
+      venueId: row.venue_id,
+      venueName: venueObj?.name ?? row.venue_id,
+      role: row.role as Exclude<Role, "goer">,
+    };
+  });
+}
+
+export function resetMemoryInvitesForTest() {
+  memoryInvites.length = 0;
+  memoryMemberships.length = 0;
+}

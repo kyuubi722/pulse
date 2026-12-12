@@ -66,3 +66,34 @@ describe("server/claims", () => {
     expect(mine?.reviewNote).toBe("Not listed on page");
   });
 });
+
+describe("manager invites", () => {
+  beforeEach(() => {
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    vi.stubEnv("DEMO_MODE", "true");
+  });
+
+  afterEach(async () => {
+    const { resetMemoryClaimsForTest, resetMemoryInvitesForTest } = await import("@/server/claims");
+    resetMemoryClaimsForTest();
+    resetMemoryInvitesForTest();
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("creates and accepts a manager invite and exposes membership", async () => {
+    const { createManagerInvite, acceptManagerInvite, getUserMemberships } = await import("@/server/claims");
+
+    const inv = await createManagerInvite("owner-1", "v1");
+    expect(inv.ok).toBe(true);
+    expect(inv.token).toBeTruthy();
+
+    const acc = await acceptManagerInvite("mgr-1", inv.token!);
+    expect(acc.ok).toBe(true);
+    expect(acc.venueId).toBe("v1");
+
+    const memberships = await getUserMemberships("mgr-1");
+    expect(memberships.some((m) => m.venueId === "v1" && m.role === "manager")).toBe(true);
+    expect(memberships.some((m) => m.venueId === "v2")).toBe(false);
+  });
+});

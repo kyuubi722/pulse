@@ -84,7 +84,7 @@ export interface AppNotification {
 
 export interface ReportResult {
   ok: boolean;
-  reason?: "outside_venue" | "too_soon" | "no_event";
+  reason?: "outside_venue" | "too_soon" | "no_event" | "invalid_level";
 }
 
 export interface GoingResult {

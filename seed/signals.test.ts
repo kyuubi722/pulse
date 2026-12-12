@@ -38,3 +38,14 @@ describe("planSignals", () => {
     expect([...out.going, ...out.statuses, ...out.reports].every((r) => Date.parse(r.at) <= NOW)).toBe(true);
   });
 });
+
+describe("planSignals after midnight", () => {
+  it("treats an event that started yesterday and is still running as tonight", () => {
+    const after = Date.parse("2026-12-13T00:30:00+02:00");
+    const out = planSignals([{ ...ev("e2", "v2"), endsAt: "2026-12-13T04:00:00+02:00" }], cap, after, [{ goingShare: 0.5, status: "busy" }]);
+    expect(out.statuses).toHaveLength(1);
+  });
+  it("uses the given plans", () => {
+    expect(planSignals([ev("e2", "v2")], cap, NOW, [{ goingShare: 0 }])).toEqual({ going: [], statuses: [], reports: [] });
+  });
+});

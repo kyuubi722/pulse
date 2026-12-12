@@ -45,3 +45,22 @@
 .event__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 4px; font-size: 14px; font-weight: 600; background: var(--p-fg); color: var(--p-bg) !important; border: 1.5px solid var(--p-fg); cursor: pointer; }
 .btn--ghost { background: transparent; color: var(--p-fg) !important; border-color: var(--p-outline); }
+/* map screen */
+.mapview { position: relative; padding: 0; height: calc(100vh - 110px); min-height: 480px; overflow: hidden; }
+.mapview__map { position: absolute; inset: 0; }
+.mapview__top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.mapview__top > * { pointer-events: auto; }
+.mapview__h { font-size: 28px; text-shadow: 0 1px 6px var(--p-bg); }
+.mapview .chip { background: var(--p-bg); }
+.mapview .chip[aria-pressed="true"] { background: var(--p-fg); }
+.mapview__msg { position: absolute; top: 64px; left: 12px; right: 12px; margin: 0; padding: 10px 12px; background: var(--p-bg); border-radius: 4px; }
+.pin { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.pin span { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--p-bg); box-shadow: 0 0 0 2px var(--p-fg); background: var(--p-quiet); }
+.pin--quiet span { background: var(--p-quiet); } .pin--warming span { background: var(--p-warming); }
+.pin--busy span { background: var(--p-busy); } .pin--packed span { background: var(--p-packed); }
+.pin--none span { background: var(--p-bg); border: 2px dashed var(--p-outline); box-shadow: none; }
+.pin--low span { box-shadow: 0 0 0 2px var(--p-fg), 0 0 0 5px var(--p-bg), 0 0 0 7px var(--p-warming); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--p-panel); border-radius: 20px 20px 0 0; padding: 20px 20px 24px; z-index: 2; }
+.sheet__x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; background: none; border: 0; color: var(--p-fg); font-size: 26px; cursor: pointer; }
+.chip--sm { min-height: 44px; margin: 4px 6px 0 0; padding: 0 10px; }
+.going { display: flex; align-items: center; gap: 12px; margin-top: 8px; }

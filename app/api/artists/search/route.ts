@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { normalizeName } from "@/lib/names";
 import { createPendingArtist, searchArtists } from "@/server/artists";
 
 export async function GET(req: Request) {
@@ -7,6 +8,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { name } = await req.json();
-  return NextResponse.json(await createPendingArtist(String(name ?? "")));
+  const b = await req.json().catch(() => null);
+  const name = typeof b?.name === "string" ? b.name : "";
+  if (!normalizeName(name)) return NextResponse.json({ error: "name is required" }, { status: 400 }); // empty or symbols only
+  return NextResponse.json(await createPendingArtist(name));
 }

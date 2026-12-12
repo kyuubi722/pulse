@@ -74,28 +74,28 @@ Venues are FICTIVE: names and street addresses are invented; coordinates are onl
 | e3 | v13 | Minimal Hours @ Lac Verde | 2026-12-12T22:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia |
 | e4 | v18 | Pop Fest After @ Sunet & Lumină | 2026-12-12T20:00 | ticketed | 16 | Fundației 3, The Motans, Vunk, Dorian Popa |
 | e5 | v5 | Indie Basement @ Terasa Meridian | 2026-12-12T21:00 | free | - | Smiley, Mira, Fundației 3 |
-| e6 | v10 | Drill & Bass @ Pivnița Veche | 2026-12-13T22:00 | ticketed | 18 | Puya, Mobtrap, Deliric, Swisher |
-| e7 | v15 | Sunday Chill @ Moșilor Social | 2026-12-13T20:00 | free | - | Rhadoo, Vlad Caia, Praslea |
-| e8 | v2 | Trap Night @ Subsol 44 | 2026-12-13T21:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike, Puya |
+| e6 | v10 | Drill & Bass @ Pivnița Veche | 2026-12-12T22:00 | ticketed | 18 | Puya, Mobtrap, Deliric, Swisher |
+| e7 | v15 | Sunday Chill @ Moșilor Social | 2026-12-12T20:00 | free | - | Rhadoo, Vlad Caia, Praslea |
+| e8 | v2 | Trap Night @ Subsol 44 | 2026-12-12T21:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike, Puya |
 | e9 | v7 | Boom Bap Sessions @ Sala Lunii | 2026-12-13T22:00 | free | 16 | Guess Who, LilCagula, Parazitii |
-| e10 | v12 | Minimal Hours @ Hangar Floreasca | 2026-12-14T20:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia, Praslea |
-| e11 | v17 | Pop Fest After @ Turbina | 2026-12-14T21:00 | ticketed | 16 | Mira, Fundației 3, The Motans |
-| e12 | v4 | Indie Basement @ Atelier Lume | 2026-12-14T22:00 | free | - | Subcarpați, Smiley, Mira, Fundației 3 |
+| e10 | v12 | Minimal Hours @ Hangar Floreasca | 2026-12-13T20:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia, Praslea |
+| e11 | v17 | Pop Fest After @ Turbina | 2026-12-13T21:00 | ticketed | 16 | Mira, Fundației 3, The Motans |
+| e12 | v4 | Indie Basement @ Atelier Lume | 2026-12-13T22:00 | free | - | Subcarpați, Smiley, Mira, Fundației 3 |
 | e13 | v9 | Drill & Bass @ Vatra Roșie | 2026-12-14T20:00 | ticketed | 18 | Puya, Mobtrap, Deliric |
-| e14 | v14 | Sunday Chill @ Cafeneaua Bis | 2026-12-15T21:00 | free | - | Rhadoo, Vlad Caia, Praslea, Raresh |
-| e15 | v1 | Trap Night @ Club Ritmo | 2026-12-15T22:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike |
-| e16 | v6 | Boom Bap Sessions @ Fabrica Zero | 2026-12-15T20:00 | free | 16 | Guess Who, LilCagula, Parazitii, Killa Fonic |
+| e14 | v14 | Sunday Chill @ Cafeneaua Bis | 2026-12-14T21:00 | free | - | Rhadoo, Vlad Caia, Praslea, Raresh |
+| e15 | v1 | Trap Night @ Club Ritmo | 2026-12-14T22:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike |
+| e16 | v6 | Boom Bap Sessions @ Fabrica Zero | 2026-12-14T20:00 | free | 16 | Guess Who, LilCagula, Parazitii, Killa Fonic |
 | e17 | v11 | Minimal Hours @ Neon Alley | 2026-12-15T21:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia |
-| e18 | v16 | Pop Fest After @ Rooftop 17 | 2026-12-16T22:00 | ticketed | 16 | Smiley, Mira, Fundației 3, The Motans |
-| e19 | v3 | Indie Basement @ Depoul Nord | 2026-12-16T20:00 | free | - | Irina Rimes, Subcarpați, Smiley |
-| e20 | v8 | Drill & Bass @ Bunker 9 | 2026-12-16T21:00 | ticketed | 18 | Puya, Mobtrap, Deliric, Swisher |
+| e18 | v16 | Pop Fest After @ Rooftop 17 | 2026-12-15T22:00 | ticketed | 16 | Smiley, Mira, Fundației 3, The Motans |
+| e19 | v3 | Indie Basement @ Depoul Nord | 2026-12-15T20:00 | free | - | Irina Rimes, Subcarpați, Smiley |
+| e20 | v8 | Drill & Bass @ Bunker 9 | 2026-12-15T21:00 | ticketed | 18 | Puya, Mobtrap, Deliric, Swisher |
 | e21 | v13 | Sunday Chill @ Lac Verde | 2026-12-16T22:00 | free | - | Rhadoo, Vlad Caia, Praslea |
-| e22 | v18 | Trap Night @ Sunet & Lumină | 2026-12-17T20:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike, Puya |
-| e23 | v5 | Boom Bap Sessions @ Terasa Meridian | 2026-12-17T21:00 | free | 16 | Guess Who, LilCagula, Parazitii |
-| e24 | v10 | Minimal Hours @ Pivnița Veche | 2026-12-17T22:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia, Praslea |
+| e22 | v18 | Trap Night @ Sunet & Lumină | 2026-12-16T20:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike, Puya |
+| e23 | v5 | Boom Bap Sessions @ Terasa Meridian | 2026-12-16T21:00 | free | 16 | Guess Who, LilCagula, Parazitii |
+| e24 | v10 | Minimal Hours @ Pivnița Veche | 2026-12-16T22:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia, Praslea |
 | e25 | v15 | Pop Fest After @ Moșilor Social | 2026-12-17T20:00 | ticketed | 16 | Subcarpați, Smiley, Mira |
-| e26 | v2 | Indie Basement @ Subsol 44 | 2026-12-18T21:00 | free | - | Connect-R, Irina Rimes, Subcarpați, Smiley |
-| e27 | v7 | Drill & Bass @ Sala Lunii | 2026-12-18T22:00 | ticketed | 18 | Puya, Mobtrap, Deliric |
-| e28 | v12 | Sunday Chill @ Hangar Floreasca | 2026-12-18T20:00 | free | - | Rhadoo, Vlad Caia, Praslea, Raresh |
+| e26 | v2 | Indie Basement @ Subsol 44 | 2026-12-17T21:00 | free | - | Connect-R, Irina Rimes, Subcarpați, Smiley |
+| e27 | v7 | Drill & Bass @ Sala Lunii | 2026-12-17T22:00 | ticketed | 18 | Puya, Mobtrap, Deliric |
+| e28 | v12 | Sunday Chill @ Hangar Floreasca | 2026-12-17T20:00 | free | - | Rhadoo, Vlad Caia, Praslea, Raresh |
 | e29 | v17 | Trap Night @ Turbina | 2026-12-18T21:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike |
-| e30 | v4 | Boom Bap Sessions @ Atelier Lume | 2026-12-19T22:00 | free | 16 | Guess Who, LilCagula, Parazitii, Killa Fonic |
+| e30 | v4 | Boom Bap Sessions @ Atelier Lume | 2026-12-18T22:00 | free | 16 | Guess Who, LilCagula, Parazitii, Killa Fonic |

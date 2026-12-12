@@ -45,6 +45,7 @@ export default async function Page({
 
   return (
     <EventBuilderForm
+      key={existing?.event.id ?? "new"}
       venueId={venue.id}
       venueName={venue.name}
       defaultCapacity={venue.capacity}

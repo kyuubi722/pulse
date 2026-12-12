@@ -9,6 +9,7 @@ export interface LineupDraftRow {
   artistPending?: boolean;
   startTime: string; // HH:MM
   endTime: string; // HH:MM
+  status?: SetRow["status"];
 }
 
 export interface EventFormInput {
@@ -161,7 +162,7 @@ export function buildEventPayload(
       artistId: row.artistId,
       startsAt: win.startsAt,
       endsAt: win.endsAt,
-      status: "scheduled",
+      status: row.status ?? "scheduled",
     };
   });
 
@@ -190,7 +191,15 @@ export function findNearMatches(query: string, candidates: Artist[]): Artist[] {
 
 export function eventToFormInput(
   event: EventRow,
-  sets: { id: string; artistId: string; artistName: string; artistPending?: boolean; startsAt: string; endsAt: string }[],
+  sets: {
+    id: string;
+    artistId: string;
+    artistName: string;
+    artistPending?: boolean;
+    startsAt: string;
+    endsAt: string;
+    status?: SetRow["status"];
+  }[],
   capacity: number,
 ): EventFormInput {
   return {
@@ -213,6 +222,7 @@ export function eventToFormInput(
       artistPending: s.artistPending,
       startTime: bucharestHHMM(s.startsAt),
       endTime: bucharestHHMM(s.endsAt),
+      status: s.status,
     })),
   };
 }

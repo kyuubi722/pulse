@@ -6,6 +6,9 @@ import type { InboxItem } from "@/server/follows";
 import { kindLabel, when } from "./labels";
 import "./artist.css";
 
+let realtime: ReturnType<typeof browserDb> | null = null;
+const realtimeDb = () => (realtime ??= browserDb());
+
 function Row({ n, unread, nowMs }: { n: InboxItem; unread: boolean; nowMs: number }) {
   const inner = (
     <>
@@ -42,7 +45,7 @@ export function InboxList({ userId, nowMs }: { userId: string; nowMs: number }) 
 
   useEffect(() => {
     void load();
-    const db = browserDb();
+    const db = realtimeDb();
     const ch = db.channel(`inbox-${userId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => void load())
       .subscribe();

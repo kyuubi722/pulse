@@ -133,3 +133,14 @@ export async function markNotificationsRead(userId: string, ids?: string[]): Pro
   if (error) throw new Error(`notifications: ${error.message}`);
   return data?.length ?? 0;
 }
+
+// One row per browser (endpoint is the key); a browser that signs in as someone else moves to that user.
+export async function savePushSubscription(userId: string, sub: { endpoint: string; p256dh: string; auth: string }): Promise<void> {
+  const { error } = await serverDb().from("push_subscriptions").upsert({ user_id: userId, endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth }, { onConflict: "endpoint" });
+  if (error) throw new Error(`push_subscriptions: ${error.message}`);
+}
+
+export async function deletePushSubscription(userId: string, endpoint: string): Promise<void> {
+  const { error } = await serverDb().from("push_subscriptions").delete().eq("user_id", userId).eq("endpoint", endpoint);
+  if (error) throw new Error(`push_subscriptions: ${error.message}`);
+}

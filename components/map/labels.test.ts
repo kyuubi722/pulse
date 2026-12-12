@@ -12,3 +12,12 @@ describe("labels", () => {
     expect(sourceLabel(null)).toBe("");
   });
 });
+
+import { reportMessage } from "./labels";
+describe("reportMessage", () => {
+  it("has a clear message for every refusal reason", () => {
+    const msgs = ["outside_venue", "too_soon", "no_event", undefined].map(reportMessage);
+    expect(new Set(msgs).size).toBe(4);
+    expect(reportMessage("too_soon")).toMatch(/already reported/);
+  });
+});

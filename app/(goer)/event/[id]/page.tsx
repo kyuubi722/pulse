@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { getEventPage } from "@/server/venues";
 import { levelLabel, sourceLabel } from "@/components/map/labels";
 import "@/components/map/map.css";
+import { ReportCrowd } from "./ReportCrowd";
+import { now } from "@/lib/time";
 import { GoingButton } from "./GoingButton";
 import { ShareButton } from "./ShareButton";
 import { TicketLink } from "./TicketLink";
@@ -13,6 +15,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const d = await getEventPage(id);
   if (!d) notFound();
   const { event: e } = d;
+  const nowMs = now().getTime();
+  const live = Date.parse(e.startsAt) <= nowMs && nowMs <= Date.parse(e.endsAt);
   const upNext = d.sets.find((s) => s.status === "scheduled");
 
   return (
@@ -33,6 +37,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           {upNext && <span className="badge">Up next: {upNext.artistName} {hhmm(upNext.startsAt)}</span>}
         </p>
       )}
+
+      {live && <ReportCrowd venueId={d.venueId} />}
 
       <h2 className="event__h">Lineup</h2>
       {d.sets.length === 0 && <p className="state">Lineup not posted yet.</p>}

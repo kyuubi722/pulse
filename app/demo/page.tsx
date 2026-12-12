@@ -1,10 +1,25 @@
 // OWNER: dev5. Replay (reports, going, venue status), clock control, reset. Only works with DEMO_MODE on.
+import { DEMO_MODE } from "@/lib/config";
+import { now } from "@/lib/time";
 import { Badge, Button, Card, LevelBadge, LowConfidenceBadge, Skeleton, SourceBadge } from "@/components/ui";
+import { DemoControls } from "./DemoControls";
+
+export const dynamic = "force-dynamic";
 
 export default function Page() {
   return (
     <section style={{ display: "grid", gap: "var(--space-4)" }}>
       <h1 style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Demo controls</h1>
+
+      {DEMO_MODE ? (
+        <DemoControls initialNow={now().toISOString()} />
+      ) : (
+        <Card>
+          <p style={{ margin: 0, color: "var(--muted)" }}>
+            Demo controls are disabled because <code>DEMO_MODE</code> is off.
+          </p>
+        </Card>
+      )}
 
       <Card>
         <h2 style={{ marginTop: 0, fontSize: "var(--text-lg)" }}>UI components scratch</h2>

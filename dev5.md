@@ -52,6 +52,9 @@ Found when all five streams ran together on `main`. Do them in order, without wa
 15. **Demo laptop checklist.** Add a "Before the demo" section at the top of `app/demo/DEMO_SCRIPT.md`: run `npm run db:start` and `npx tsx seed/reset.ts`; generate push keys on that laptop with `npx web-push generate-vapid-keys` and put them in `.env.local`; start `npm run dev` and `npm run worker` together; open `http://127.0.0.1:3000`, not localhost; the Spotify login needs a Spotify app Client ID in `.env.local`, and without it use the demo fallback; press Reset demo once.
     Done when: someone who has never run the app can follow the section on a fresh laptop and reach the first demo step.
 
+16. **Reset must keep the demo clock (do this first, it breaks the demo).** Since your last push, Reset demo writes an empty `DEMO_CLOCK=` to `.env.local`, so the app falls back to real time. Before the night starts that makes every venue Quiet and nothing is on stage, which is what judges would see right after a reset. Reset should set the clock to the demo's default time (`2026-12-12T23:45:00+02:00`, the peak of the seeded night; put it in one constant in your files) and write that to `.env.local`, not an empty value. Clearing the clock should stay a separate, deliberate button ("Use real time").
+    Done when: after Reset, `.env.local` holds the default `DEMO_CLOCK`, `/map` shows the seeded levels (Sunet & Lumină and Lac Verde Packed), and a test covers it.
+
 ## Merge points
 
 Hour 8: tokens, shell, UI components. Hour 16: demo controls and auth. Hour 22: claim, invites, switcher, demo script.

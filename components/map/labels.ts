@@ -1,4 +1,4 @@
-import type { Level, Source } from "@/lib/types";
+import type { EventRow, Level, MapVenue, Source } from "@/lib/types";
 
 export const GENRES = ["ro_urban", "hip_hop", "trap", "pop", "techno", "house", "indie", "minimal"];
 
@@ -37,4 +37,20 @@ export function reportMessage(reason: string | undefined): string {
     case "no_event": return "There's no event on at this venue right now, so there's nothing to report.";
     default: return "That report didn't go through. Try again.";
   }
+}
+
+// Screen-reader name of a map pin: venue, level or no data, where it comes from (or that sources disagree), trend.
+export function pinLabel(v: Pick<MapVenue, "name" | "level" | "source" | "trend" | "lowConfidence">, selected = false): string {
+  const parts = [v.name, v.level ? levelLabel[v.level] : "Not enough data yet"];
+  if (v.level && v.lowConfidence) parts.push("sources disagree");
+  else if (v.source) parts.push(sourceLabel(v.source));
+  if (v.level && v.trend === "up") parts.push("getting busier");
+  if (v.level && v.trend === "down") parts.push("getting quieter");
+  if (selected) parts.push("selected");
+  return parts.join(", ");
+}
+
+// Event row in the map's venue sheet: "Ticketed · 16+ · 212 going".
+export function eventMeta(e: Pick<EventRow, "entry" | "minAge">, going: number): string {
+  return [e.entry === "free" ? "Free" : "Ticketed", e.minAge ? `${e.minAge}+` : null, `${going} going`].filter(Boolean).join(" · ");
 }

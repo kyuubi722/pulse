@@ -37,3 +37,10 @@ export function nearby(venues: MapVenue[], v: MapVenue, meters = 600): MapVenue[
     return Math.hypot(dx, dy) <= meters;
   });
 }
+
+// First listed event per venue with its details, for the venue sheet's event row.
+export function eventItemByVenue(items: EventListItem[]): Map<string, EventListItem> {
+  const m = new Map<string, EventListItem>();
+  for (const i of items) if (!m.has(i.venueId)) m.set(i.venueId, i);
+  return m;
+}

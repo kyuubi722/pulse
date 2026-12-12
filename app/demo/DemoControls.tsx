@@ -65,7 +65,7 @@ export function DemoControls({ initialNow }: { initialNow: string }) {
           disabled={busy}
           onClick={() => void callDemo({ action: "clock", clock: null })}
         >
-          Live time
+          Use real time
         </Button>
       </div>
 

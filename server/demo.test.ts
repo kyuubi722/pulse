@@ -28,7 +28,7 @@ describe("server/demo", () => {
     writeFileSync(envPath, "DEMO_MODE=true\nDEMO_CLOCK=\n", "utf8");
 
     try {
-      const { setDemoClock, replayHeroEvent, resetDemo } = await import("@/server/demo");
+      const { DEFAULT_DEMO_CLOCK, setDemoClock, replayHeroEvent, resetDemo } = await import("@/server/demo");
 
       const clockRes = await setDemoClock("2026-12-12T23:30:00+02:00", envPath);
       expect(clockRes.ok).toBe(true);
@@ -45,7 +45,8 @@ describe("server/demo", () => {
 
       const resetRes = await resetDemo(envPath);
       expect(resetRes.ok).toBe(true);
-      expect(readFileSync(envPath, "utf8")).toMatch(/^DEMO_CLOCK=$/m);
+      expect(resetRes.now).toBe(new Date(DEFAULT_DEMO_CLOCK).toISOString());
+      expect(readFileSync(envPath, "utf8")).toContain(`DEMO_CLOCK=${DEFAULT_DEMO_CLOCK}`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -12,6 +12,8 @@ export interface DemoActionResult {
   error?: string;
 }
 
+export const DEFAULT_DEMO_CLOCK = "2026-12-12T23:45:00+02:00";
+
 const HERO_EVENT_ID = "e1";
 const HERO_VENUE_ID = "v1";
 
@@ -100,8 +102,8 @@ export async function resetDemo(envPath = ".env.local"): Promise<DemoActionResul
     return { ok: false, now: now().toISOString(), error: "demo_mode_off" };
   }
 
-  setNow(null);
-  writeDemoClockEnv(null, envPath);
+  setNow(DEFAULT_DEMO_CLOCK);
+  writeDemoClockEnv(DEFAULT_DEMO_CLOCK, envPath);
   const current = now();
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {

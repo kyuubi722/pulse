@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getEventPage } from "@/server/venues";
 import { levelLabel, sourceLabel } from "@/components/map/labels";
 import "@/components/map/map.css";
+import { GoingButton } from "./GoingButton";
 import { ShareButton } from "./ShareButton";
 import { TicketLink } from "./TicketLink";
 
@@ -24,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {d.source && <span className="card__src"> · {sourceLabel(d.source)}</span>}
       </p>
       {d.lowConfidence && <p className="state">Sources disagree, so treat this level with care.</p>}
-      <p className="card__line">{d.goingCount} going</p>
+      <GoingButton eventId={e.id} initialCount={d.goingCount} />
 
       {(d.nowPlaying || upNext) && (
         <p className="card__line">

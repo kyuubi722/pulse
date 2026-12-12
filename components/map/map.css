@@ -63,3 +63,4 @@
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--p-panel); border-radius: 20px 20px 0 0; padding: 20px 20px 24px; z-index: 2; }
 .sheet__x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; background: none; border: 0; color: var(--p-fg); font-size: 26px; cursor: pointer; }
 .chip--sm { min-height: 44px; margin: 4px 6px 0 0; padding: 0 10px; }
+.going { display: flex; align-items: center; gap: 12px; margin-top: 8px; }

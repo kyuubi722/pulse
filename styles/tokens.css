@@ -148,7 +148,10 @@ textarea {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--fg);
+  gap: 8px;
 }
+
+.pulse-mark { flex: none; }
 
 .pulse-role {
   position: relative;

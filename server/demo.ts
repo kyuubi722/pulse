@@ -2,6 +2,7 @@
 import { DEMO_MODE } from "@/lib/config";
 import { serverDb } from "@/lib/supabase";
 import { now, setNow } from "@/lib/time";
+import { requestClaim } from "@/server/claims";
 
 export interface DemoActionResult {
   ok: boolean;
@@ -87,10 +88,18 @@ export async function resetDemo(): Promise<DemoActionResult> {
   const current = now();
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    await requestClaim("demo-claimant", "v2", {
+      contactName: "Ana Popescu",
+      contactRole: "Booking Manager",
+      contactEmail: "ana@venue2.ro",
+      contactPhone: "+40 722 000 111",
+      evidenceUrl: "https://example.com/venue2/team",
+      note: "Seeded pending claim for demo loop",
+    });
     return {
       ok: true,
       now: current.toISOString(),
-      message: "Demo clock reset. Supabase not configured, so database rows were not cleared.",
+      message: "Demo clock reset and sample pending claim queued.",
     };
   }
 
@@ -104,9 +113,19 @@ export async function resetDemo(): Promise<DemoActionResult> {
   const { error: statusErr } = await db.from("venue_status").delete().eq("by_user", "demo-replay-org");
   if (statusErr) return { ok: false, now: current.toISOString(), error: statusErr.message };
 
+  await db.from("claims").delete().eq("user_id", "demo-claimant");
+  await requestClaim("demo-claimant", "v2", {
+    contactName: "Ana Popescu",
+    contactRole: "Booking Manager",
+    contactEmail: "ana@venue2.ro",
+    contactPhone: "+40 722 000 111",
+    evidenceUrl: "https://example.com/venue2/team",
+    note: "Seeded pending claim for demo loop",
+  });
+
   return {
     ok: true,
     now: current.toISOString(),
-    message: "Demo clock and replay rows reset.",
+    message: "Demo clock, replay rows, and pending claim reset.",
   };
 }

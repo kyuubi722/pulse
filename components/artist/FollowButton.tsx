@@ -1,0 +1,30 @@
+"use client";
+import { useState } from "react";
+
+export function FollowButton({ artistId, artistName, initialFollowing }: { artistId: string; artistName: string; initialFollowing: boolean }) {
+  const [following, setFollowing] = useState(initialFollowing);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function toggle() {
+    setBusy(true); setError(false);
+    try {
+      const r = await fetch("/api/follow", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ artistId, follow: !following }) });
+      if (!r.ok || !(await r.json()).ok) throw new Error();
+      setFollowing(!following);
+    } catch { setError(true); }
+    setBusy(false);
+  }
+
+  const first = artistName.split(" ")[0];
+  return (
+    <div className="artist__follow">
+      <button type="button" className={following ? "artist__btn artist__btn--ghost" : "artist__btn"} aria-pressed={following} disabled={busy} onClick={toggle}>
+        {following ? "Following" : "Follow"}
+      </button>
+      <span className="artist__hint" aria-live="polite">
+        {error ? "Could not update. Try again." : following ? `You'll get an alert when ${first} is on.` : `We'll tell you when ${first} is on.`}
+      </span>
+    </div>
+  );
+}

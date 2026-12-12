@@ -1,0 +1,103 @@
+/* Design hex values from assets/design/ArtistPublic.dc.html live ONLY in this block; swap for dev5's tokens in one edit. */
+.artist, .fstrip, .inbox, .profile {
+  --a-bg: #0b0a09;
+  --a-fg: #f2eee6;
+  --a-soft: #cfc8be;
+  --a-muted: #a8a096;
+  --a-line: #3a3530;
+  --a-outline: #7a7168;
+  --a-quiet: #b3a7a2;
+  --a-warming: #ff7a52;
+  --a-busy: #ff9a1f;
+  --a-packed: #ffe066;
+  --a-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --a-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+.artist { background: var(--a-bg); color: var(--a-fg); min-height: 100vh; padding: 12px 20px 34px; display: flex; flex-direction: column; font-family: "IBM Plex Sans", system-ui, sans-serif; max-width: 430px; margin: 0 auto; }
+.artist a { color: var(--a-fg); }
+.artist button { font: inherit; }
+.artist button:focus-visible, .artist a:focus-visible { outline: 2px solid var(--a-fg); outline-offset: 2px; }
+.artist__back { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+.artist__name { margin: 14px 0 0; font-family: var(--a-display); font-weight: 800; text-transform: uppercase; letter-spacing: .005em; font-size: 84px; line-height: .9; overflow-wrap: anywhere; }
+.artist__tags { font-family: var(--a-mono); font-size: 13px; color: var(--a-soft); margin-top: 12px; }
+.artist__follow { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.artist__hint { font-size: 14px; color: var(--a-soft); }
+.artist__btn { box-sizing: border-box; width: 100%; min-height: 52px; border-radius: 4px; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; cursor: pointer; border: none; background: var(--a-fg); color: var(--a-bg); padding: 0 16px; }
+.artist__btn--ghost { border: 1.5px solid var(--a-outline); background: transparent; color: var(--a-fg); }
+.artist__btn:disabled { opacity: .6; cursor: default; }
+.artist__section { margin-top: 20px; display: flex; flex-direction: column; }
+.artist__section + .artist__section { margin-top: 14px; }
+.artist__h { margin: 0; font-family: var(--a-mono); font-weight: 400; font-size: 12px; color: var(--a-muted); }
+.artist__gig { display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--a-line); text-decoration: none; }
+.artist__gig-main { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.artist__venue { font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; font-size: 24px; }
+.artist__time { font-family: var(--a-mono); font-size: 12px; color: var(--a-soft); }
+.artist__level { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: var(--a-mono); font-size: 14px; font-weight: 500; }
+.artist__src { font-size: 11px; font-weight: 400; color: var(--a-muted); }
+.artist__level--quiet { color: var(--a-quiet); } .artist__level--warming { color: var(--a-warming); }
+.artist__level--busy { color: var(--a-busy); } .artist__level--packed { color: var(--a-packed); }
+.artist__level--none { color: var(--a-muted); font-size: 12px; }
+.artist__upcoming { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--a-line); text-decoration: none; }
+.artist__date { font-family: var(--a-mono); font-size: 13px; color: var(--a-soft); width: 92px; flex: none; }
+.artist__upvenue { font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; font-size: 22px; flex: 1; }
+.artist__state { font-size: 14px; color: var(--a-muted); margin: 10px 0 0; }
+.artist__live { font-family: var(--a-mono); font-size: 11px; color: var(--a-bg); background: var(--a-fg); border-radius: 3px; padding: 1px 5px; margin-left: 6px; }
+.artist__share { margin-top: auto; padding-top: 24px; }
+/* FollowedTonightStrip, mounted by dev2 on /tonight; rows copy the ArtistPublic "tonight" rows. */
+.fstrip { display: flex; flex-direction: column; margin-top: 12px; color: var(--a-fg); }
+.fstrip__h { margin: 0; font-family: var(--a-mono); font-weight: 400; font-size: 12px; color: var(--a-muted); }
+.fstrip__list { list-style: none; margin: 0; padding: 0; }
+.fstrip__row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--a-line); text-decoration: none; color: var(--a-fg); }
+.fstrip__main { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.fstrip__name { font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; font-size: 22px; }
+.fstrip__where { font-family: var(--a-mono); font-size: 12px; color: var(--a-soft); }
+.fstrip__live { font-family: var(--a-mono); font-size: 11px; color: var(--a-bg); background: var(--a-fg); border-radius: 3px; padding: 1px 5px; }
+/* Inbox, ported from assets/design/ArtistInbox.dc.html. */
+.inbox { background: var(--a-bg); color: var(--a-fg); min-height: 100vh; padding: 12px 20px 34px; font-family: "IBM Plex Sans", system-ui, sans-serif; max-width: 430px; margin: 0 auto; }
+.inbox a { color: var(--a-fg); text-decoration: none; }
+.inbox button { font: inherit; }
+.inbox a:focus-visible, .inbox button:focus-visible { outline: 2px solid var(--a-fg); outline-offset: 2px; }
+.inbox__title { margin: 20px 0 0; font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; font-size: 40px; }
+.inbox__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.inbox__new { margin-top: 24px; }
+.inbox__item { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--a-line); }
+.inbox__list > li:first-child > .inbox__item { border-top: 1px solid var(--a-line); }
+.inbox__dot { width: 8px; height: 8px; border-radius: 4px; background: var(--a-packed); margin-top: 7px; flex: none; }
+.inbox__dot--read { background: transparent; }
+.inbox__text { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.inbox__head { margin: 0; font-weight: 700; font-size: 16px; line-height: 1.4; }
+.inbox__body { margin: 0; font-size: 15px; line-height: 1.45; color: var(--a-soft); }
+.inbox__item--read .inbox__head { font-weight: 500; }
+.inbox__time { font-family: var(--a-mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--a-muted); margin-top: 3px; white-space: nowrap; }
+.inbox__h { margin: 28px 0 0; font-family: var(--a-mono); font-variant-numeric: tabular-nums; font-weight: 400; font-size: 12px; color: var(--a-muted); padding-bottom: 6px; }
+.inbox__state { font-size: 15px; line-height: 1.45; color: var(--a-soft); margin: 24px 0 0; }
+.inbox__state a { text-decoration: underline; }
+.inbox__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Profile (no design): ArtistPublic header and buttons, ArtistInbox list rows. */
+.profile { background: var(--a-bg); color: var(--a-fg); min-height: 100vh; padding: 12px 20px 34px; font-family: "IBM Plex Sans", system-ui, sans-serif; max-width: 430px; margin: 0 auto; display: flex; flex-direction: column; }
+.profile a { color: var(--a-fg); text-decoration: none; }
+.profile button, .profile input { font: inherit; }
+.profile a:focus-visible, .profile button:focus-visible, .profile input:focus-visible { outline: 2px solid var(--a-fg); outline-offset: 2px; }
+.profile__title { margin: 20px 0 0; font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; font-size: 40px; }
+.profile__name { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.profile__label { font-family: var(--a-mono); font-size: 12px; color: var(--a-muted); }
+.profile__namerow { display: flex; gap: 8px; }
+.profile__input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border-radius: 4px; border: 1.5px solid var(--a-outline); background: transparent; color: var(--a-fg); font-size: 16px; }
+.profile__save { min-height: 48px; padding: 0 16px; border-radius: 4px; font-weight: 600; font-size: 15px; border: 1.5px solid var(--a-outline); background: transparent; color: var(--a-fg); cursor: pointer; }
+.profile__save:disabled { opacity: .5; cursor: default; }
+.profile__msg { font-size: 14px; line-height: 1.45; color: var(--a-soft); margin: 14px 0 0; }
+.profile__msg--alert { color: var(--a-packed); }
+.profile__h { margin: 24px 0 0; font-family: var(--a-mono); font-weight: 400; font-size: 12px; color: var(--a-muted); padding-bottom: 6px; }
+.profile__list { list-style: none; margin: 0; padding: 0; }
+.profile__row { display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid var(--a-line); }
+.profile__list > li:first-child .profile__row { border-top: 1px solid var(--a-line); }
+.profile__rank { font-family: var(--a-mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--a-soft); width: 22px; flex: none; }
+.profile__artist { flex: 1; font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; font-size: 22px; min-height: 44px; display: flex; align-items: center; }
+.profile__follow { min-height: 44px; min-width: 104px; padding: 0 14px; border-radius: 4px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; background: var(--a-fg); color: var(--a-bg); }
+.profile__follow[aria-pressed="true"] { border: 1.5px solid var(--a-outline); background: transparent; color: var(--a-fg); }
+.profile__follow:disabled { opacity: .6; cursor: default; }
+.profile__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.profile__gig { display: flex; flex-direction: column; gap: 4px; justify-content: center; min-height: 60px; border-bottom: 1px solid var(--a-line); }
+.profile__gigname { font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; font-size: 20px; }
+.profile__gigsub { font-family: var(--a-mono); font-size: 12px; color: var(--a-soft); }

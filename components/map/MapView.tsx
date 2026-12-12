@@ -150,9 +150,9 @@ export function MapView() {
         <h1 className="sr">Live map</h1>
         <div className="mapview__row">
           <div className="mapview__search">
-            <label className="sr" htmlFor="map-q">Search venues or DJs</label>
+            <label className="sr" htmlFor="map-q">Search venues or artists</label>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4-4" /></svg>
-            <input id="map-q" type="search" placeholder="Venue or DJ" value={q} onChange={(e) => { setQ(e.target.value); setSel(null); }} />
+            <input id="map-q" type="search" placeholder="Venue or artist" value={q} onChange={(e) => { setQ(e.target.value); setSel(null); }} />
           </div>
           <button type="button" className="chip" aria-pressed={now} onClick={() => { setNow(!now); setSel(null); }}>Happening now</button>
         </div>
@@ -163,7 +163,7 @@ export function MapView() {
       {error && <p className="state mapview__msg" role="alert">Could not load venues. Try again in a moment.</p>}
       {!error && !venues && <p className="state mapview__msg">Loading venues…</p>}
       {venues && shown.length === 0 && (needle
-        ? <p className="state mapview__msg">No venue or DJ matches &ldquo;{q.trim()}&rdquo;.</p>
+        ? <p className="state mapview__msg">No venue or artist matches &ldquo;{q.trim()}&rdquo;.</p>
         : <p className="state mapview__msg">Nothing happening right now. Turn off the filter to see tonight&apos;s venues.</p>)}
       {s && (
         <div className="sheet" role="dialog" aria-label={s.name}>
@@ -195,7 +195,7 @@ export function MapView() {
           </button>
           <div className="mapview__handle" aria-hidden="true" />
           {followed.length > 0 && <>
-            <h2 className="mapview__h2">followed artists tonight</h2>
+            <h2 className="mapview__h2">artists tonight</h2>
             {followed.slice(0, 2).map((g) => (
               <Link key={g.artistId} className="mapview__dj" href={`/artist/${g.artistId}`}>
                 <span className="mapview__djname">{g.artistName}</span>

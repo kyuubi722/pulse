@@ -5,4 +5,5 @@ export { Badge, LevelBadge, SourceBadge, LowConfidenceBadge, type BadgeProps } f
 export { Skeleton, type SkeletonProps } from "./Skeleton";
 export { Icon, type IconName } from "./Icon";
 export { LevelBars, LevelLine, LEVEL_LABEL, SOURCE_LABEL } from "./Level";
+export { venuePhoto, artistPhoto } from "./photos";
 export { ScreenTitle, SectionHeader, Chip, Tag, Avatar, SearchField, RowChevron } from "./parts";

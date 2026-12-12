@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FollowedTonight } from "@/server/follows";
-import { Avatar, SectionHeader } from "@/components/ui";
+import { Avatar, SectionHeader, artistPhoto } from "@/components/ui";
 import { hhmm } from "./labels";
 import "./fstrip.css";
 
@@ -27,7 +27,7 @@ export function FollowedTonightStrip() {
         {items.map((g) => (
           <li key={g.artistId} className="fstrip__item">
             <Link href={`/event/${g.eventId}`} className="fstrip__link press">
-              <Avatar name={g.artistName} size={60} live={g.live} />
+              <Avatar name={g.artistName} size={60} live={g.live} photo={artistPhoto(g.artistId)} />
               <span className="fstrip__name">{g.artistName}</span>
               {g.live ? <span className="fstrip__when fstrip__when--live">On stage</span> : <span className="fstrip__when">{hhmm(g.startsAt)}</span>}
               <span className="fstrip__where">{g.venueName}</span>

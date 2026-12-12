@@ -670,6 +670,8 @@ textarea.ui-input {
   overflow: hidden;
 }
 
+.ui-avatar__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
 .ui-avatar--live {
   box-shadow: var(--ring-live);
 }
@@ -722,6 +724,8 @@ textarea.ui-input {
   background: var(--surface-2);
   overflow: hidden;
 }
+
+.ui-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Cards and sheets */
 .ui-card {

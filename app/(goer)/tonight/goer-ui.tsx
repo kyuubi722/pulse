@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Level, SetRow, Source } from "@/lib/types";
-import { Icon, LEVEL_LABEL, LevelBars, LevelLine } from "@/components/ui";
+import { Avatar, Icon, LEVEL_LABEL, LevelBars, LevelLine, artistPhoto } from "@/components/ui";
 import { hhmm, startsIn } from "./format";
 
 export { hhmm, startsIn } from "./format";
@@ -38,10 +38,10 @@ function MapArt() {
   );
 }
 
-export function PlaceMap({ name, level, lowConfidence = false, action }: { name: string; level: Level | null; lowConfidence?: boolean; action?: ReactNode }) {
+export function PlaceMap({ name, level, lowConfidence = false, action, photo }: { name: string; level: Level | null; lowConfidence?: boolean; action?: ReactNode; photo?: string }) {
   return (
     <div className="pmap">
-      <MapArt />
+      {photo ? <img src={photo} alt="" className="pmap__art pmap__photo" /> : <MapArt />}
       <div className="pmap__bar">
         <Link href="/map" aria-label="Back to map" className="pmap__btn press"><Icon name="back" size={20} /></Link>
         {action}
@@ -114,6 +114,7 @@ export function LineupRow({ set }: { set: NamedSet }) {
   const live = set.status === "live";
   return (
     <Link href={`/artist/${set.artistId}`} className="lrow">
+      <Avatar name={set.artistName} size={32} photo={artistPhoto(set.artistId)} />
       <span className="lrow__time">{hhmm(set.startsAt)}–{hhmm(set.endsAt)}</span>
       <span className={live ? "lrow__name lrow__name--live" : "lrow__name"}>{set.artistName}</span>
       {live ? <span className="lrow__live">On now</span> : <span className="lrow__chev"><Icon name="chevronRight" size={18} /></span>}

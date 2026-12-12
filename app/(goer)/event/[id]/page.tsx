@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventPage } from "@/server/venues";
 import { now } from "@/lib/time";
-import { Icon } from "@/components/ui";
+import { Icon, venuePhoto } from "@/components/ui";
 import "../../goer.css";
 import { LineupRow, NowNext, PlaceLevel, PlaceMap, PlaceSection } from "../../tonight/goer-ui";
 import { entryLine, hhmm, shortTitle, weekday } from "../../tonight/format";
@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <GoingProvider eventId={e.id} initialCount={d.goingCount}>
       <div className="place">
-        <PlaceMap name={d.venueName} level={d.level} lowConfidence={d.lowConfidence} action={<ShareButton title={e.title} />} />
+        <PlaceMap photo={venuePhoto(d.venueId)} name={d.venueName} level={d.level} lowConfidence={d.lowConfidence} action={<ShareButton title={e.title} />} />
         <div className="psheet">
           <div className="psheet__head">
             <h1 className="ui-title">{title}</h1>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getVenuePage, getVenueWeek } from "@/server/venues";
 import { now } from "@/lib/time";
-import { Icon, Tag } from "@/components/ui";
+import { Icon, Tag, venuePhoto } from "@/components/ui";
 import "../../goer.css";
 import { LineupRow, PlaceLevel, PlaceMap, PlaceSection } from "../../tonight/goer-ui";
 import { dayLabel, shortTitle, whenLabel } from "../../tonight/format";
@@ -16,7 +16,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <div className="place">
-      <PlaceMap name={v.name} level={v.level} lowConfidence={v.lowConfidence} />
+      <PlaceMap photo={venuePhoto(id)} name={v.name} level={v.level} lowConfidence={v.lowConfidence} />
       <div className="psheet">
         <div className="psheet__head">
           <h1 className="ui-title">{v.name}</h1>

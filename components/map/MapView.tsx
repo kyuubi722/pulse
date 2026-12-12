@@ -9,6 +9,7 @@ import type { FollowedTonight } from "@/server/follows";
 import { hhmm } from "@/components/artist/labels";
 import { Icon } from "@/components/ui/Icon";
 import { Avatar, Chip, RowChevron, SearchField, SectionHeader } from "@/components/ui/parts";
+import { artistPhoto } from "@/components/ui/photos";
 import { levelLabel } from "./labels";
 import { BUCHAREST, eventItemByVenue, heatGeoJson, isHappeningNow, nearby } from "./mapData";
 import { Pin } from "./Pin";
@@ -174,7 +175,7 @@ export function MapView() {
                 </div>
                 {followed.slice(0, 2).map((g) => (
                   <Link key={g.artistId} className="ui-row mapview__dj" href={`/artist/${g.artistId}`}>
-                    <Avatar name={g.artistName} />
+                    <Avatar name={g.artistName} photo={artistPhoto(g.artistId)} />
                     <span className="ui-row__main">
                       <span className="mapview__djname">{g.artistName}</span>
                       <span className="mapview__djwhen">

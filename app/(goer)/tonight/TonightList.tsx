@@ -5,7 +5,7 @@ import type { EventListItem } from "@/lib/types";
 import { GENRES, discoverQuery, type TonightFilters } from "@/components/map/labels";
 import { FollowedTonightStrip } from "@/components/artist/FollowedTonightStrip";
 import { useRealtimeVenues } from "@/components/map/useRealtimeVenues";
-import { Chip, Icon, ScreenTitle, SearchField, SectionHeader } from "@/components/ui";
+import { Chip, Icon, ScreenTitle, SearchField, SectionHeader, venuePhoto } from "@/components/ui";
 import { Crowd } from "./goer-ui";
 import { entryLine, shortTitle, startLabel } from "./format";
 import "../goer.css";
@@ -35,7 +35,7 @@ const lowConfidence = (i: EventListItem) => (i as EventListItem & { lowConfidenc
 function EventRow({ i, nowMs }: { i: EventListItem; nowMs: number }) {
   return (
     <Link href={`/event/${i.event.id}`} className="trow">
-      <span className="ui-thumb" aria-hidden="true" />
+      <span className="ui-thumb" aria-hidden="true">{venuePhoto(i.venueId) && <img src={venuePhoto(i.venueId)} alt="" loading="lazy" />}</span>
       <span className="trow__main">
         <span className="trow__head">
           <span className="trow__title">{shortTitle(i.event.title, i.venueName)}</span>

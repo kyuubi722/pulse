@@ -37,12 +37,12 @@ export function Tag({ tone = "default", children }: { tone?: "default" | "accent
 }
 
 // Letter avatar for artists and people (no photos in the app's data for most rows).
-export function Avatar({ name, size = 44, live = false }: { name: string; size?: 32 | 44 | 60; live?: boolean }) {
+export function Avatar({ name, size = 44, live = false, photo }: { name: string; size?: 32 | 44 | 60; live?: boolean; photo?: string }) {
   const letter = name.trim().charAt(0) || "?";
   const font = size === 60 ? 22 : size === 44 ? 17 : 13;
   return (
     <span aria-hidden="true" className={live ? "ui-avatar ui-avatar--live" : "ui-avatar"} style={{ width: size, height: size, fontSize: font }}>
-      {letter}
+      {photo ? <img src={photo} alt="" className="ui-avatar__img" loading="lazy" /> : letter}
     </span>
   );
 }

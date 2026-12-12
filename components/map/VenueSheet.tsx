@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { EventListItem, MapVenue } from "@/lib/types";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { LevelLine } from "@/components/ui/Level";
+import { venuePhoto } from "@/components/ui/photos";
 import { eventMeta } from "./labels";
 import { isHappeningNow } from "./mapData";
 
@@ -24,6 +25,7 @@ export function VenueSheet({ v, item, close, onPick }: { v: MapVenue; item?: Eve
   return (
     <section className="mapview__card vsheet" role="dialog" aria-label={v.name}>
       <div className="mapview__handle" aria-hidden="true" />
+      {venuePhoto(v.venueId) && <img src={venuePhoto(v.venueId)} alt="" className="vsheet__photo" />}
       {isHappeningNow(v) && <span className="vsheet__live ui-live">Live now</span>}
       <h2 className="vsheet__name">{v.name}</h2>
       <LevelLine level={v.level} source={v.source} lowConfidence={v.lowConfidence} className="vsheet__level" />

@@ -62,7 +62,10 @@ export function RoleSwitcher() {
   return (
     <span className="pulse-role">
       <span aria-hidden="true" className="pulse-role-text">
-        <span className="pulse-role-k">Viewing as</span> {roleLabel}
+        <span className="pulse-role-avatar">{roleLabel.charAt(0)}</span>
+        <span>
+          <span className="pulse-role-k">Viewing as</span> <span className="pulse-role-v">{roleLabel}</span>
+        </span>
         <Icon name="chevronDown" size={16} />
       </span>
       <select

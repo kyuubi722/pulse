@@ -1,17 +1,11 @@
 "use client";
 
-// OWNER: dev5. Port the app frame (header, bottom nav) from /assets/design/.
+// App frame: logo header with the "Viewing as" pill, and the tab bar (fan tabs, or organizer tabs on /org/[venueId]).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RoleSwitcher } from "@/components/shell/RoleSwitcher";
 import { Icon } from "@/components/ui/Icon";
-
-const NAV_ITEMS = [
-  { href: "/map", label: "Map", icon: "map" },
-  { href: "/tonight", label: "Tonight", icon: "tonight" },
-  { href: "/inbox", label: "Inbox", icon: "bell" },
-  { href: "/profile", label: "Profile", icon: "user" },
-] as const;
+import { isActive, navItems } from "./nav";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -31,8 +25,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <main className="pulse-main">{children}</main>
       <nav className="pulse-nav" aria-label="Primary navigation">
-        {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        {navItems(pathname).map((item) => {
+          const active = isActive(item, pathname);
           return (
             <Link
               key={item.href}
@@ -41,7 +35,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               data-active={active ? "true" : "false"}
               aria-current={active ? "page" : undefined}
             >
-              <Icon name={item.icon} size={20} />
+              <Icon name={item.icon} size={22} strokeWidth={active ? 2 : 1.8} />
               <span>{item.label}</span>
             </Link>
           );

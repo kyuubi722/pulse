@@ -8,9 +8,8 @@ import artists from "./artists.json";
 import events from "./events.json";
 import sets from "./sets.json";
 
-process.loadEnvFile(".env.local");
 
-async function main() {
+export async function loadSeed() {
   const db = serverDb();
   const shift = dayShiftMs(bucharestDay(now()));
   const sh = (iso: string) => shiftIso(iso, shift);
@@ -25,4 +24,7 @@ async function main() {
   console.log(`loaded ${venues.length} venues, ${artists.length} artists, ${events.length} events, ${sets.length} sets (shift ${shift / 86_400_000} days)`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+if (process.argv[1]?.endsWith("load.ts")) {
+  process.loadEnvFile(".env.local");
+  loadSeed().catch((e) => { console.error(e); process.exit(1); });
+}

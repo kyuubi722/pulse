@@ -8,10 +8,10 @@ export const HERO_VENUE = "v1";
 const MIN = 60_000;
 
 type Ev = { id: string; venueId: string; startsAt: string; endsAt: string };
-type Plan = { goingShare: number; status?: "quiet" | "busy" | "packed"; reports?: "quiet" | "busy" | "packed" };
+export type Plan = { goingShare: number; status?: "quiet" | "busy" | "packed"; reports?: "quiet" | "busy" | "packed" };
 // One plan per tonight event (sorted by id), so the map always shows: venue-only, low confidence, guests-only packed, no data,
 // going-only, both agreeing, and guests-only busy. The hero venue is handled separately.
-const PLANS: Plan[] = [
+export const PLANS: Plan[] = [
   { goingShare: 0.9, status: "busy" }, // venue only
   { goingShare: 0.5, status: "packed", reports: "quiet" }, // venue and guests disagree by two levels: low confidence
   { goingShare: 0.5, reports: "packed" }, // guests only, packed
@@ -21,16 +21,17 @@ const PLANS: Plan[] = [
   { goingShare: 0.4, reports: "busy" }, // guests only, busy
 ];
 
-export function planSignals(events: Ev[], capacity: Record<string, number>, nowMs: number) {
+export function planSignals(events: Ev[], capacity: Record<string, number>, nowMs: number, plans: Plan[] = PLANS) {
   const going: { event_id: string; user_id: string; at: string }[] = [];
   const statuses: { event_id: string; level: string; at: string; by_user: string }[] = [];
   const reports: { venue_id: string; user_id: string; level: string; at: string }[] = [];
   const today = bucharestDay(new Date(nowMs));
   let tonight = 0;
   for (const e of [...events].sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }))) {
-    const isTonight = bucharestDay(new Date(e.startsAt)) === today;
+    // tonight: starts today, or started earlier and is still running (so a clock after midnight still counts)
+    const isTonight = bucharestDay(new Date(e.startsAt)) === today || (Date.parse(e.startsAt) <= nowMs && nowMs <= Date.parse(e.endsAt));
     // the hero venue only gets a few going taps, so it reads quiet until the demo adds reports
-    const plan = e.venueId === HERO_VENUE ? { goingShare: 0.2 } : isTonight ? PLANS[tonight++ % PLANS.length] : { goingShare: 0.2 };
+    const plan = e.venueId === HERO_VENUE ? { goingShare: 0.2 } : isTonight ? plans[tonight++ % plans.length] : { goingShare: 0.2 };
     // going share is of capacity after the 0.5 show rate, so 0.9 here lands near "busy" and 1.3 near "packed"
     const n = Math.round((capacity[e.venueId] ?? 100) * plan.goingShare * 0.6);
     for (let i = 0; i < n; i++) going.push({ event_id: e.id, user_id: `sim-${e.id}-${i}`, at: new Date(nowMs - (i % 600) * MIN).toISOString() });
@@ -41,14 +42,13 @@ export function planSignals(events: Ev[], capacity: Record<string, number>, nowM
   return { going, statuses, reports };
 }
 
-async function main() {
-  process.loadEnvFile(".env.local");
+export async function applySignals(plans: Plan[] = PLANS) {
   const db = serverDb();
   const must = <T>(r: { data: T | null; error: { message: string } | null }) => { if (r.error) throw new Error(r.error.message); return r.data as T; };
   const events = must(await db.from("events").select("id, venue_id, starts_at, ends_at").eq("status", "open"))
     .map((e: { id: string; venue_id: string; starts_at: string; ends_at: string }) => ({ id: e.id, venueId: e.venue_id, startsAt: e.starts_at, endsAt: e.ends_at }));
   const venues = must(await db.from("venues").select("id, capacity")) as { id: string; capacity: number }[];
-  const rows = planSignals(events, Object.fromEntries(venues.map((v) => [v.id, v.capacity])), now().getTime());
+  const rows = planSignals(events, Object.fromEntries(venues.map((v) => [v.id, v.capacity])), now().getTime(), plans);
   // rerunnable: drop earlier scripted rows first
   must(await db.from("going").delete().like("user_id", "sim-%"));
   must(await db.from("reports").delete().like("user_id", "sim-%"));
@@ -59,4 +59,7 @@ async function main() {
   console.log(`signals: ${rows.going.length} going, ${rows.statuses.length} statuses, ${rows.reports.length} reports`);
 }
 
-if (process.argv[1]?.endsWith("signals.ts")) main().catch((e) => { console.error(e); process.exit(1); });
+if (process.argv[1]?.endsWith("signals.ts")) {
+  process.loadEnvFile(".env.local");
+  applySignals().catch((e) => { console.error(e); process.exit(1); });
+}

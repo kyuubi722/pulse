@@ -525,3 +525,29 @@
     animation: none;
   }
 }
+
+.org__venue-status {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 1);
+  padding: calc(var(--space) * 1.5) 0;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+}
+
+.org__chip--quiet[aria-pressed="true"] {
+  background: var(--level-quiet);
+  border-color: var(--level-quiet);
+  color: var(--bg);
+}
+
+.org__chip--busy[aria-pressed="true"] {
+  background: var(--level-busy);
+  border-color: var(--level-busy);
+  color: var(--bg);
+}
+
+.org__chip--packed[aria-pressed="true"] {
+  background: var(--level-packed);
+  border-color: var(--level-packed);
+  color: var(--bg);
+}

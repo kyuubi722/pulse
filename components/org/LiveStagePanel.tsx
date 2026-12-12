@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { EventRow } from "@/lib/types";
+import type { CrowdLevel, EventRow, StatusResult } from "@/lib/types";
 import type { LiveSetView } from "@/server/events";
 import { defaultEventDate, resolveSetWindow } from "./eventForm";
 import "./org.css";
@@ -13,6 +13,7 @@ interface Props {
   venueName: string;
   event: EventRow | null;
   initialSets: LiveSetView[];
+  initialVenueStatus: CrowdLevel | null;
   demoMode: boolean;
 }
 
@@ -25,8 +26,10 @@ const hhmm = (iso: string) =>
 
 const HHMM_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-export function LiveStagePanel({ venueId, venueName, event, initialSets, demoMode }: Props) {
+export function LiveStagePanel({ venueId, venueName, event, initialSets, initialVenueStatus, demoMode }: Props) {
   const [sets, setSets] = useState<LiveSetView[]>(initialSets);
+  const [venueStatus, setVenueStatus] = useState<CrowdLevel | null>(initialVenueStatus);
+  const [savingStatus, setSavingStatus] = useState<CrowdLevel | null>(null);
   const [timeEdits, setTimeEdits] = useState<Record<string, { start: string; end: string }>>(() =>
     Object.fromEntries(initialSets.map((s) => [s.id, { start: hhmm(s.startsAt), end: hhmm(s.endsAt) }])),
   );
@@ -44,6 +47,32 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, demoMod
 
   const liveSet = sets.find((s) => s.status === "live");
   const upNext = sets.find((s) => s.status === "scheduled");
+
+  const updateVenueStatus = async (level: CrowdLevel) => {
+    if (!event) return;
+    setError(null);
+    setMessage(null);
+    setSavingStatus(level);
+    try {
+      const res = await fetch("/api/status", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ eventId: event.id, level }),
+      });
+      const data = (await res.json().catch(() => null)) as (StatusResult & { error?: string }) | null;
+      if (!res.ok || !data?.ok) {
+        if (data?.reason === "event_not_open") throw new Error("Open the event before setting Venue says.");
+        if (data?.reason === "not_allowed") throw new Error("You do not have permission for this venue.");
+        throw new Error(data?.error ?? `Could not set venue status (${res.status})`);
+      }
+      setVenueStatus(level);
+      setMessage(`Venue says: ${level[0].toUpperCase()}${level.slice(1)}`);
+    } catch (err) {
+      setError((err as Error).message || "Could not set venue status.");
+    } finally {
+      setSavingStatus(null);
+    }
+  };
 
   const putOnStage = async (targetSetId: string, recordUndo = true) => {
     setError(null);
@@ -206,6 +235,29 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, demoMod
               {message}
             </div>
           )}
+
+          <div className="org__venue-status">
+            <span className="org__label">venue says (optional)</span>
+            <span className="org__switch-hint">
+              {event.status === "open"
+                ? "Shown on the map labelled “Venue says”."
+                : "Event is not open yet — switch Open tonight on to set Venue says."}
+            </span>
+            <div className="org__chips" role="group" aria-label="Venue says crowd level">
+              {(["quiet", "busy", "packed"] as const).map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  className={`org__chip org__chip--${level}`}
+                  aria-pressed={venueStatus === level}
+                  disabled={event.status !== "open" || savingStatus !== null}
+                  onClick={() => updateVenueStatus(level)}
+                >
+                  {savingStatus === level ? "..." : level[0].toUpperCase() + level.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="org__lineup">
             <span className="org__lineup-head">

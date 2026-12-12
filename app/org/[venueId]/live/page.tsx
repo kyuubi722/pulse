@@ -15,6 +15,7 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
       venueName={state.venue.name}
       event={state.event}
       initialSets={state.sets}
+      initialVenueStatus={state.currentVenueStatus}
       demoMode={DEMO_MODE}
     />
   );

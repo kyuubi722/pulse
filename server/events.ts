@@ -2,7 +2,7 @@
 import { hasRole } from "@/lib/auth";
 import { serverDb } from "@/lib/supabase";
 import { now } from "@/lib/time";
-import type { EventRow, SetRow, Venue } from "@/lib/types";
+import type { CrowdLevel, EventRow, SetRow, Venue } from "@/lib/types";
 import { fxArtists, fxEvents, fxSets, fxVenues } from "./_fixtures";
 
 export class ForbiddenError extends Error {}
@@ -16,6 +16,7 @@ export interface VenueLiveState {
   venue: Pick<Venue, "id" | "name" | "capacity">;
   event: EventRow | null;
   sets: LiveSetView[];
+  currentVenueStatus: CrowdLevel | null;
 }
 
 function isValidHttpUrl(raw: string): boolean {
@@ -300,10 +301,17 @@ export async function getVenueLiveState(venueId: string): Promise<VenueLiveState
       const event = pickActiveVenueEvent(mappedEvents, nowMs);
 
       let sets: LiveSetView[] = [];
+      let currentVenueStatus: CrowdLevel | null = null;
       if (event) {
-        const [{ data: sRows }, { data: aRows }] = await Promise.all([
+        const [{ data: sRows }, { data: aRows }, { data: stRows }] = await Promise.all([
           db.from("sets").select("*").eq("event_id", event.id).order("starts_at", { ascending: true }),
           db.from("artists").select("id, name"),
+          db
+            .from("venue_status")
+            .select("level")
+            .eq("event_id", event.id)
+            .order("at", { ascending: false })
+            .limit(1),
         ]);
         const artistNameById = new Map(((aRows ?? []) as { id: string; name: string }[]).map((a) => [a.id, a.name]));
         sets = ((sRows ?? []) as Record<string, unknown>[]).map((s) => ({
@@ -315,11 +323,14 @@ export async function getVenueLiveState(venueId: string): Promise<VenueLiveState
           status: s.status as SetRow["status"],
           artistName: artistNameById.get(s.artist_id as string) ?? "Unknown artist",
         }));
+        const latestLevel = ((stRows ?? []) as { level: CrowdLevel }[])[0]?.level;
+        if (latestLevel) currentVenueStatus = latestLevel;
       }
       return {
         venue: { id: vRow.id as string, name: vRow.name as string, capacity: vRow.capacity as number },
         event,
         sets,
+        currentVenueStatus,
       };
     }
   } catch {
@@ -343,5 +354,6 @@ export async function getVenueLiveState(venueId: string): Promise<VenueLiveState
     venue: { id: fxVenue.id, name: fxVenue.name, capacity: fxVenue.capacity },
     event,
     sets,
+    currentVenueStatus: null,
   };
 }

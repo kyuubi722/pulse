@@ -6,6 +6,17 @@ const dbState = {
   upsertedSets: [] as object[],
   deletedSetIds: [] as string[],
   existingSets: [] as { id: string }[],
+  setRow: {
+    id: "s2",
+    event_id: "ev-1",
+    artist_id: "a2",
+    starts_at: "2026-12-12T23:30:00+02:00",
+    ends_at: "2026-12-13T01:00:00+02:00",
+    status: "scheduled",
+  } as Record<string, unknown> | null,
+  eventVenueRow: { venue_id: "v1" } as { venue_id: string } | null,
+  setUpdates: [] as { patch: object; filters: Record<string, unknown> }[],
+  followerCount: 12,
 };
 
 const authState = { allowed: true };
@@ -24,12 +35,20 @@ vi.mock("@/lib/supabase", () => ({
             dbState.upsertedEvents.push(row);
             return { error: null };
           },
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: dbState.eventVenueRow, error: null }),
+            }),
+          }),
         };
       }
       if (table === "sets") {
         return {
-          select: () => ({
-            eq: async () => ({ data: dbState.existingSets, error: null }),
+          select: (cols?: string) => ({
+            eq: () =>
+              cols?.includes("artist_id")
+                ? { maybeSingle: async () => ({ data: dbState.setRow, error: null }) }
+                : Promise.resolve({ data: dbState.existingSets, error: null }),
           }),
           delete: () => ({
             in: async (_col: string, ids: string[]) => {
@@ -41,6 +60,28 @@ vi.mock("@/lib/supabase", () => ({
             dbState.upsertedSets.push(...rows);
             return { error: null };
           },
+          update: (patch: object) => {
+            const filters: Record<string, unknown> = {};
+            const chain: Record<string, unknown> = {};
+            for (const op of ["eq", "neq"]) {
+              chain[op] = (col: string, val: unknown) => {
+                filters[`${op}:${col}`] = val;
+                return chain;
+              };
+            }
+            chain.then = (resolve: (v: { error: null }) => void) => {
+              dbState.setUpdates.push({ patch, filters });
+              resolve({ error: null });
+            };
+            return chain;
+          },
+        };
+      }
+      if (table === "follows") {
+        return {
+          select: () => ({
+            eq: async () => ({ count: dbState.followerCount, error: null }),
+          }),
         };
       }
       throw new Error(`unexpected table ${table}`);
@@ -49,7 +90,17 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 import { POST as eventsPost } from "@/app/api/events/route";
-import { BadEventError, ForbiddenError, upsertEvent, validateUpsertEvent } from "./events";
+import { POST as setsLivePost } from "@/app/api/sets/live/route";
+import { POST as setsTimePost } from "@/app/api/sets/time/route";
+import {
+  BadEventError,
+  ForbiddenError,
+  pickActiveVenueEvent,
+  setNowOnStage,
+  updateSetTime,
+  upsertEvent,
+  validateUpsertEvent,
+} from "./events";
 
 const sampleEvent = (overrides: Partial<EventRow> = {}): EventRow => ({
   id: "ev-1",
@@ -82,6 +133,17 @@ beforeEach(() => {
   dbState.upsertedSets = [];
   dbState.deletedSetIds = [];
   dbState.existingSets = [];
+  dbState.setUpdates = [];
+  dbState.followerCount = 12;
+  dbState.setRow = {
+    id: "s2",
+    event_id: "ev-1",
+    artist_id: "a2",
+    starts_at: "2026-12-12T23:30:00+02:00",
+    ends_at: "2026-12-13T01:00:00+02:00",
+    status: "scheduled",
+  };
+  dbState.eventVenueRow = { venue_id: "v1" };
 });
 
 describe("validateUpsertEvent", () => {
@@ -111,9 +173,46 @@ describe("upsertEvent", () => {
   });
 });
 
-describe("POST /api/events", () => {
-  const req = (body: unknown) =>
-    new Request("http://x/api/events", {
+describe("setNowOnStage & updateSetTime", () => {
+  it("marks previous live set done and target set live", async () => {
+    await setNowOnStage("u1", "s2");
+    expect(dbState.setUpdates).toEqual([
+      {
+        patch: { status: "done" },
+        filters: { "eq:event_id": "ev-1", "eq:status": "live", "neq:id": "s2" },
+      },
+      {
+        patch: { status: "live" },
+        filters: { "eq:id": "s2" },
+      },
+    ]);
+  });
+
+  it("rejects unauthorized role on setNowOnStage", async () => {
+    authState.allowed = false;
+    await expect(setNowOnStage("u1", "s2")).rejects.toThrow(ForbiddenError);
+  });
+
+  it("updates one set time row and returns follower count", async () => {
+    dbState.followerCount = 7;
+    const res = await updateSetTime("u1", "s2", "2026-12-13T00:00:00+02:00", "2026-12-13T01:30:00+02:00");
+    expect(res.followerCount).toBe(7);
+    expect(res.set.startsAt).toBe("2026-12-13T00:00:00+02:00");
+    expect(dbState.setUpdates).toHaveLength(1);
+    expect(dbState.setUpdates[0].filters).toEqual({ "eq:id": "s2" });
+  });
+
+  it("picks tonight's live/soonest open event before future open events", () => {
+    const tonight = sampleEvent({ id: "e1", startsAt: "2026-12-12T22:00:00+02:00", endsAt: "2026-12-13T05:00:00+02:00" });
+    const future = sampleEvent({ id: "e15", startsAt: "2026-12-14T22:00:00+02:00", endsAt: "2026-12-15T05:00:00+02:00" });
+    expect(pickActiveVenueEvent([future, tonight], Date.parse("2026-12-12T16:00:00+02:00"))?.id).toBe("e1");
+    expect(pickActiveVenueEvent([future, tonight], Date.parse("2026-12-12T23:30:00+02:00"))?.id).toBe("e1");
+  });
+});
+
+describe("API routes /api/events, /api/sets/live, /api/sets/time", () => {
+  const req = (url: string, body: unknown) =>
+    new Request(`http://x${url}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: typeof body === "string" ? body : JSON.stringify(body),
@@ -121,13 +220,36 @@ describe("POST /api/events", () => {
 
   it("returns 403 outside DEMO_MODE when user has no role", async () => {
     authState.allowed = false;
-    const res = await eventsPost(req({ event: sampleEvent(), sets: sampleSets }));
-    expect(res.status).toBe(403);
+    expect((await eventsPost(req("/api/events", { event: sampleEvent(), sets: sampleSets }))).status).toBe(403);
+    expect((await setsLivePost(req("/api/sets/live", { setId: "s2" }))).status).toBe(403);
+    expect(
+      (
+        await setsTimePost(
+          req("/api/sets/time", {
+            setId: "s2",
+            startsAt: "2026-12-13T00:00:00+02:00",
+            endsAt: "2026-12-13T01:30:00+02:00",
+          }),
+        )
+      ).status,
+    ).toBe(403);
   });
 
-  it("returns 400 on bad input and 200 on valid save", async () => {
-    expect((await eventsPost(req("{bad json"))).status).toBe(400);
-    expect((await eventsPost(req({ event: sampleEvent({ ticketUrl: "ftp://no" }), sets: sampleSets }))).status).toBe(400);
-    expect((await eventsPost(req({ event: sampleEvent(), sets: sampleSets }))).status).toBe(200);
+  it("returns 400 on bad input and 200 on valid calls", async () => {
+    expect((await eventsPost(req("/api/events", "{bad json"))).status).toBe(400);
+    expect((await eventsPost(req("/api/events", { event: sampleEvent({ ticketUrl: "ftp://no" }), sets: sampleSets }))).status).toBe(400);
+    expect((await eventsPost(req("/api/events", { event: sampleEvent(), sets: sampleSets }))).status).toBe(200);
+    expect((await setsLivePost(req("/api/sets/live", "{}"))).status).toBe(400);
+    expect((await setsLivePost(req("/api/sets/live", { setId: "s2" }))).status).toBe(200);
+    expect((await setsTimePost(req("/api/sets/time", { setId: "s2", startsAt: "bad", endsAt: "bad" }))).status).toBe(400);
+    const timeRes = await setsTimePost(
+      req("/api/sets/time", {
+        setId: "s2",
+        startsAt: "2026-12-13T00:00:00+02:00",
+        endsAt: "2026-12-13T01:30:00+02:00",
+      }),
+    );
+    expect(timeRes.status).toBe(200);
+    expect(await timeRes.json()).toMatchObject({ ok: true, followerCount: 12 });
   });
 });

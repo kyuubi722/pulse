@@ -412,3 +412,116 @@
   border: 1.5px solid var(--fg);
   color: var(--fg);
 }
+
+/* Live stage hero & undo toast ported from OrgStageUndo.dc.html */
+.org__stage-hero {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+}
+
+.org__stage-now {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 1);
+  padding: calc(var(--space) * 2) 0 calc(var(--space) * 2.5);
+}
+
+.org__stage-artist {
+  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: calc(var(--space) * 8);
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+
+.org__stage-until {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--fg) 80%, var(--bg));
+}
+
+.org__stage-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 64px;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, var(--bg));
+}
+
+.org__stage-next-name {
+  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.org__set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space) * 1);
+}
+
+.org__set-artist {
+  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.org__badge--live {
+  border-color: var(--level-busy);
+  color: var(--level-busy);
+}
+
+.org__badge--done {
+  border-color: color-mix(in srgb, var(--fg) 30%, var(--bg));
+  color: var(--muted);
+}
+
+.org__toast {
+  position: relative;
+  border-radius: calc(var(--radius) / 3);
+  background: color-mix(in srgb, var(--fg) 10%, var(--bg));
+  overflow: hidden;
+}
+
+.org__toast-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space) * 1.5);
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 1.5);
+}
+
+.org__toast-bar {
+  height: 3px;
+  background: color-mix(in srgb, var(--fg) 20%, var(--bg));
+}
+
+.org__toast-fill {
+  width: 100%;
+  height: 3px;
+  background: var(--fg);
+  transform-origin: left;
+  animation: org-cd 5s linear forwards;
+}
+
+@keyframes org-cd {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .org__toast-fill {
+    animation: none;
+  }
+}

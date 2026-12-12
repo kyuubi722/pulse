@@ -1,10 +1,22 @@
 // OWNER: dev4. Event builder, Open tonight, Now on stage. Write checks go through lib/auth hasRole.
 import { hasRole } from "@/lib/auth";
 import { serverDb } from "@/lib/supabase";
-import type { EventRow, SetRow } from "@/lib/types";
+import { now } from "@/lib/time";
+import type { EventRow, SetRow, Venue } from "@/lib/types";
+import { fxArtists, fxEvents, fxSets, fxVenues } from "./_fixtures";
 
 export class ForbiddenError extends Error {}
 export class BadEventError extends Error {}
+
+export interface LiveSetView extends SetRow {
+  artistName: string;
+}
+
+export interface VenueLiveState {
+  venue: Pick<Venue, "id" | "name" | "capacity">;
+  event: EventRow | null;
+  sets: LiveSetView[];
+}
 
 function isValidHttpUrl(raw: string): boolean {
   try {
@@ -145,4 +157,191 @@ export async function upsertEvent(userId: string, event: EventRow, sets: SetRow[
   return cleanEvent;
 }
 
-export async function setNowOnStage(_userId: string, _setId: string): Promise<void> {}
+async function getSetWithVenue(setId: string): Promise<{ set: SetRow; venueId: string }> {
+  const db = serverDb();
+  const { data: setRow, error: setErr } = await db
+    .from("sets")
+    .select("id, event_id, artist_id, starts_at, ends_at, status")
+    .eq("id", setId)
+    .maybeSingle();
+  if (setErr) throw new Error(`sets: ${setErr.message}`);
+  if (!setRow) throw new BadEventError("set not found");
+
+  const { data: evRow, error: evErr } = await db
+    .from("events")
+    .select("venue_id")
+    .eq("id", setRow.event_id as string)
+    .maybeSingle();
+  if (evErr) throw new Error(`events: ${evErr.message}`);
+  if (!evRow) throw new BadEventError("event not found");
+
+  return {
+    set: {
+      id: setRow.id as string,
+      eventId: setRow.event_id as string,
+      artistId: setRow.artist_id as string,
+      startsAt: setRow.starts_at as string,
+      endsAt: setRow.ends_at as string,
+      status: setRow.status as SetRow["status"],
+    },
+    venueId: evRow.venue_id as string,
+  };
+}
+
+export async function setNowOnStage(userId: string, setId: string): Promise<void> {
+  if (typeof setId !== "string" || !setId.trim()) {
+    throw new BadEventError("setId is required");
+  }
+  const { set, venueId } = await getSetWithVenue(setId.trim());
+  const allowed = await hasRole(userId, venueId, ["owner", "manager"]);
+  if (!allowed) {
+    throw new ForbiddenError("You do not have permission to change stage status for this venue.");
+  }
+
+  const db = serverDb();
+  const { error: doneErr } = await db
+    .from("sets")
+    .update({ status: "done" })
+    .eq("event_id", set.eventId)
+    .eq("status", "live")
+    .neq("id", set.id);
+  if (doneErr) throw new Error(`sets: ${doneErr.message}`);
+
+  const { error: liveErr } = await db
+    .from("sets")
+    .update({ status: "live" })
+    .eq("id", set.id);
+  if (liveErr) throw new Error(`sets: ${liveErr.message}`);
+}
+
+export async function updateSetTime(
+  userId: string,
+  setId: string,
+  startsAt: string,
+  endsAt: string,
+): Promise<{ set: SetRow; followerCount: number }> {
+  if (typeof setId !== "string" || !setId.trim()) throw new BadEventError("setId is required");
+  const startMs = Date.parse(startsAt);
+  const endMs = Date.parse(endsAt);
+  if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
+    throw new BadEventError("endsAt must be after startsAt");
+  }
+
+  const { set, venueId } = await getSetWithVenue(setId.trim());
+  const allowed = await hasRole(userId, venueId, ["owner", "manager"]);
+  if (!allowed) {
+    throw new ForbiddenError("You do not have permission to edit set times for this venue.");
+  }
+
+  const db = serverDb();
+  const { error: updErr } = await db
+    .from("sets")
+    .update({ starts_at: startsAt, ends_at: endsAt })
+    .eq("id", set.id);
+  if (updErr) throw new Error(`sets: ${updErr.message}`);
+
+  const { count, error: followErr } = await db
+    .from("follows")
+    .select("user_id", { count: "exact", head: true })
+    .eq("artist_id", set.artistId);
+  if (followErr) throw new Error(`follows: ${followErr.message}`);
+
+  return {
+    set: { ...set, startsAt, endsAt },
+    followerCount: count ?? 0,
+  };
+}
+
+export function pickActiveVenueEvent(events: EventRow[], nowMs: number): EventRow | null {
+  if (events.length === 0) return null;
+  const open = events.filter((e) => e.status === "open");
+  const liveNow = open
+    .filter((e) => Date.parse(e.startsAt) <= nowMs && nowMs <= Date.parse(e.endsAt))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  if (liveNow[0]) return liveNow[0];
+
+  const upcomingOpen = open
+    .filter((e) => Date.parse(e.endsAt) >= nowMs)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  if (upcomingOpen[0]) return upcomingOpen[0];
+
+  const latestOpen = [...open].sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+  if (latestOpen[0]) return latestOpen[0];
+
+  return [...events].sort((a, b) => b.startsAt.localeCompare(a.startsAt))[0] ?? null;
+}
+
+export async function getVenueLiveState(venueId: string): Promise<VenueLiveState | null> {
+  const nowMs = now().getTime();
+  try {
+    const db = serverDb();
+    const { data: vRow, error: vErr } = await db
+      .from("venues")
+      .select("id, name, capacity")
+      .eq("id", venueId)
+      .maybeSingle();
+    if (!vErr && vRow) {
+      const { data: evRows } = await db
+        .from("events")
+        .select("*")
+        .eq("venue_id", venueId);
+      const mappedEvents: EventRow[] = ((evRows ?? []) as Record<string, unknown>[]).map((picked) => ({
+        id: picked.id as string,
+        venueId: picked.venue_id as string,
+        title: picked.title as string,
+        startsAt: picked.starts_at as string,
+        endsAt: picked.ends_at as string,
+        status: picked.status as EventRow["status"],
+        entry: picked.entry as EventRow["entry"],
+        minAge: (picked.min_age as number | null) ?? undefined,
+        ticketUrl: (picked.ticket_url as string | null) ?? undefined,
+        description: (picked.description as string | null) ?? undefined,
+      }));
+      const event = pickActiveVenueEvent(mappedEvents, nowMs);
+
+      let sets: LiveSetView[] = [];
+      if (event) {
+        const [{ data: sRows }, { data: aRows }] = await Promise.all([
+          db.from("sets").select("*").eq("event_id", event.id).order("starts_at", { ascending: true }),
+          db.from("artists").select("id, name"),
+        ]);
+        const artistNameById = new Map(((aRows ?? []) as { id: string; name: string }[]).map((a) => [a.id, a.name]));
+        sets = ((sRows ?? []) as Record<string, unknown>[]).map((s) => ({
+          id: s.id as string,
+          eventId: s.event_id as string,
+          artistId: s.artist_id as string,
+          startsAt: s.starts_at as string,
+          endsAt: s.ends_at as string,
+          status: s.status as SetRow["status"],
+          artistName: artistNameById.get(s.artist_id as string) ?? "Unknown artist",
+        }));
+      }
+      return {
+        venue: { id: vRow.id as string, name: vRow.name as string, capacity: vRow.capacity as number },
+        event,
+        sets,
+      };
+    }
+  } catch {
+    // Fall through to fixtures when local Supabase is offline.
+  }
+
+  const fxVenue = fxVenues.find((v) => v.id === venueId);
+  if (!fxVenue) return null;
+  const event = pickActiveVenueEvent(
+    fxEvents.filter((e) => e.venueId === venueId),
+    nowMs,
+  );
+  const artistNameById = new Map(fxArtists.map((a) => [a.id, a.name]));
+  const sets: LiveSetView[] = event
+    ? fxSets
+        .filter((s) => s.eventId === event.id)
+        .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+        .map((s) => ({ ...s, artistName: artistNameById.get(s.artistId) ?? "Unknown artist" }))
+    : [];
+  return {
+    venue: { id: fxVenue.id, name: fxVenue.name, capacity: fxVenue.capacity },
+    event,
+    sets,
+  };
+}

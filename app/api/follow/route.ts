@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { getUserId } from "@/lib/auth";
 import { setFollow } from "@/server/follows";
+import { parseFollowBody } from "./parse";
 
 // Body: { artistId } or { artistIds: [...] } (Follow all on the profile page), plus follow: true | false.
 export async function POST(req: Request) {
-  const { artistId, artistIds, follow } = await req.json();
+  const body = parseFollowBody(await req.json().catch(() => null));
+  if (!body) return NextResponse.json({ ok: false, error: "artistId or artistIds required" }, { status: 400 });
   const userId = await getUserId();
-  for (const id of artistIds ?? [artistId]) await setFollow(userId, id, Boolean(follow));
+  for (const id of body.artistIds) await setFollow(userId, id, body.follow);
   return NextResponse.json({ ok: true });
 }

@@ -3,6 +3,7 @@
 // OWNER: dev5. Goer plus one entry per venue the user belongs to; in DEMO_MODE it can impersonate any role.
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 
 interface Membership {
   venueId: string;
@@ -57,10 +58,13 @@ export function RoleSwitcher() {
 
   const roleLabel = currentValue === "goer" ? "goer" : currentValue === "admin" ? "reviewer" : "organizer";
 
-  // Looks like the design's "viewing as goer ▾" text; the native select sits on top, invisible, so it stays a real control.
+  // The native select sits on top, invisible, so it stays a real control.
   return (
     <span className="pulse-role">
-      <span aria-hidden="true">viewing as {roleLabel} ▾</span>
+      <span aria-hidden="true" className="pulse-role-text">
+        <span className="pulse-role-k">Viewing as</span> {roleLabel}
+        <Icon name="chevronDown" size={16} />
+      </span>
       <select
         aria-label={`Switch role, now ${roleLabel}`}
         className="pulse-role-select"

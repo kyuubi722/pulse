@@ -21,7 +21,7 @@ export function FollowedTonightStrip() {
   if (items.length === 0) return null;
   return (
     <section className="fstrip" aria-label="Artists you follow, playing tonight">
-      <h2 className="fstrip__h">you follow · tonight</h2>
+      <h2 className="fstrip__h">Your artists tonight</h2>
       <ul className="fstrip__list">
         {items.map((g) => (
           <li key={g.artistId}>
@@ -30,7 +30,7 @@ export function FollowedTonightStrip() {
                 <span className="fstrip__name">{g.artistName}</span>
                 <span className="fstrip__where">{g.venueName} · {hhmm(g.startsAt)}–{hhmm(g.endsAt)}</span>
               </span>
-              {g.live && <span className="fstrip__live">on now</span>}
+              {g.live && <span className="fstrip__live">On now</span>}
             </Link>
           </li>
         ))}

@@ -1,17 +1,19 @@
 "use client";
 import { useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 
 export function FollowButton({ artistId, artistName, initialFollowing }: { artistId: string; artistName: string; initialFollowing: boolean }) {
   const [following, setFollowing] = useState(initialFollowing);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [clicked, setClicked] = useState(false);
 
   async function toggle() {
     setBusy(true); setError(false);
     try {
       const r = await fetch("/api/follow", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ artistId, follow: !following }) });
       if (!r.ok || !(await r.json()).ok) throw new Error();
-      setFollowing(!following);
+      setFollowing(!following); setClicked(true);
     } catch { setError(true); }
     setBusy(false);
   }
@@ -20,7 +22,7 @@ export function FollowButton({ artistId, artistName, initialFollowing }: { artis
   return (
     <div className="artist__follow">
       <button type="button" className={following ? "artist__btn artist__btn--ghost" : "artist__btn"} aria-pressed={following} disabled={busy} onClick={toggle}>
-        {following ? "Following" : "Follow"}
+        {following ? <><Icon name="check" size={18} draw={clicked} />Following</> : "Follow"}
       </button>
       <span className="artist__hint" aria-live="polite">
         {error ? "Could not update. Try again." : following ? `You'll get an alert when ${first} is on.` : `We'll tell you when ${first} is on.`}

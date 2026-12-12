@@ -26,15 +26,33 @@ Each `.dc.html` is one screen. The markup and inline styles are the design; igno
 
 dev5 also builds `styles/tokens.css` and `components/ui/` from the colours, type and spacing used across these files, and pushes them first.
 
-## The design is older than the final scope: read this
+## Skip what is no longer in scope
 
-The screens were drawn before we dropped door scanning and check-in. Where a screen disagrees with `APP.md` and `RULES.md`, those two win.
+The screens were drawn before we dropped door scanning and check-in. Where a screen disagrees with `APP.md` and `RULES.md`, those two win. Do not build, port or link to any of these:
 
-- `OrgScanner.dc.html` (door scanner): **do not build.** Pulse never scans at the door.
-- Check-in screens: reuse only the location-check states for **Report crowd** (inside the venue, tap Quiet, Busy or Packed). It is not a check-in and has no "Verified" state.
-- Words like "Verified", "Estimated" or "est. inside" become the crowd level plus its source label: Venue says, Guests say or People going.
-- Counts on `OrgDashboard` and `OrgSummary` become demand counters: people going, followers notified, ticket-link clicks.
+- `OrgScanner.dc.html` (door scanner). Pulse never scans at the door.
+- The Check-in idea itself: no "check in" button, no "Verified" or "Checked in" state, no "already in" screen. `CheckInAlready.dc.html` is skipped. From the other three, take only the location-check look (too far, no permission, accepted) for Report crowd, where the guest taps Quiet, Busy or Packed.
+- Any element that shows scans, entries, "est. inside", "Estimated" or "Verified". Replace it with the crowd level plus its source label (Venue says, Guests say or People going), or leave it out.
+- On `OrgDashboard` and `OrgSummary`: scan counts and entries per interval. Keep only people going, followers notified and ticket-link clicks.
+- `ConceptA`, `ConceptB`, `OrgSummary` and `ArtistHome` are alternatives or extras: do not build them.
 
-## Not designed yet (build with the shared components, keep the same look)
+If a screen mixes valid and removed elements, build the screen and leave the removed parts out.
 
-Profile page with the taste list and Follow buttons (dev3), ticket info block on the event page (dev2), ticket fields and the artist picker in the event builder (dev4), claim form and `/admin/claims` review queue (dev5), and the For you toggle (dev2).
+## No screen for your task? Build it from the other screens
+
+Some screens were never designed (listed below). Do not wait for the designers and do not invent a new style:
+
+1. Find the closest existing screen for the same kind of thing (a list, a form, a card, a sheet, a toggle) and copy its layout, spacing, type sizes, colours, corner radii, button styles and wording tone.
+2. Use the shared components in `components/ui/` and the variables in `styles/tokens.css`. No hard-coded colours or sizes.
+3. Keep it mobile-first at 390 px wide, with touch targets of at least 44 px and real `<button>`, `<a>` and `<label>` elements.
+4. Say in your PR which screens you based it on, so the designers can review later.
+
+| To build | Base it on |
+| --- | --- |
+| Profile page with taste list and Follow buttons (dev3) | `ArtistPublic` header and Follow button, `ArtistInbox` list rows |
+| Ticket info block on the event page (dev2) | the info rows and chips on `Venue` |
+| For you toggle and Matches your taste badge (dev2) | the filter chips on `GoerList` |
+| Ticket fields and artist picker in the event builder (dev4) | the form fields and rows on `OrgEvent` and `OrgSetTimes` |
+| Claim form (dev5) | the form fields on `OrgEvent` |
+| `/admin/claims` review queue (dev5) | list rows on `ArtistInbox`, buttons from `OrgStageUndo` |
+| Demo controls page (dev5) | `RoleSwitch` for layout, plain buttons |

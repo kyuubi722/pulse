@@ -6,6 +6,8 @@ Five developers. Your tasks are linear: do them in order. Nothing below waits on
 
 Scope: Pulse is the single source of truth for what is on tonight for young adults (lineups, now playing, ticket info, follows, alerts). We never scan, validate or enforce anything at a club. The crowd level is a buzz indicator from "Venue says", "Guests say" and "People going", always labelled with its source.
 
+> **Design:** screens are in `assets/design/`; see its `README.md` for which belong to you. Skip anything out of scope listed there. If a screen you need was not designed, build it from the closest existing screens and shared components as that README describes; do not wait for designers.
+
 ## You own
 
 `supabase/`, `seed/`, `lib/heat/`, `lib/supabase.ts`, `server/map.ts`, `server/discover.ts`, `server/reports.ts`, `server/artists.ts`, `lib/names.ts`, `app/api/map-venues/`, `app/api/discover/`, `app/api/reports/`, `app/api/artists/`.

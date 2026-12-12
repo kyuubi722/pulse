@@ -77,9 +77,14 @@ const ms = (t: string) => Date.parse(t);
 export async function loadDiscoverData(userId?: string): Promise<DiscoverData> {
   const db = serverDb();
   const get = async (table: string, cols = "*", fn?: (q: any) => any): Promise<Row[]> => { // eslint-disable-line @typescript-eslint/no-explicit-any
-    const { data, error } = await (fn ? fn(db.from(table).select(cols)) : db.from(table).select(cols));
-    if (error) throw new Error(`${table}: ${error.message}`);
-    return data ?? [];
+    const all: Row[] = [];
+    for (let from = 0; ; from += 1000) { // Supabase caps a response at 1000 rows; page until a short page
+      const base = db.from(table).select(cols);
+      const { data, error } = await (fn ? fn(base) : base).range(from, from + 999);
+      if (error) throw new Error(`${table}: ${error.message}`);
+      all.push(...(data ?? []));
+      if ((data?.length ?? 0) < 1000) return all;
+    }
   };
   const sinceMs = now().getTime() - 3 * 60 * 60 * 1000; // heat windows are at most 2 h
   const since = new Date(sinceMs).toISOString();

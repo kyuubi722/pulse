@@ -3,18 +3,23 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { browserDb } from "@/lib/supabase";
 import type { InboxItem } from "@/server/follows";
-import { kindLabel, when } from "./labels";
+import { Icon } from "@/components/ui/Icon";
+import { SectionHeader } from "@/components/ui/parts";
+import { kindIcon, kindLabel, when } from "./labels";
 import "./artist.css";
 
 function Row({ n, unread, nowMs }: { n: InboxItem; unread: boolean; nowMs: number }) {
   const inner = (
     <>
-      <span className={unread ? "inbox__dot" : "inbox__dot inbox__dot--read"} role="img" aria-label={unread ? "Unread" : "Read"} />
+      <span className="inbox__badge">
+        <span className="inbox__icon" aria-hidden="true"><Icon name={kindIcon[n.kind]} size={19} /></span>
+        {unread && <span className="inbox__dot" aria-hidden="true" />}
+      </span>
       <span className="inbox__text">
-        <span className="inbox__head">{kindLabel[n.kind]}</span>
+        <span className="sr">{unread ? "Unread. " : ""}{kindLabel[n.kind]}: </span>
         <span className="inbox__body">{n.body}</span>
       </span>
-      <time className="inbox__time" dateTime={n.createdAt}>{when(n.createdAt, nowMs)}</time>
+      <time className="inbox__time num" dateTime={n.createdAt}>{when(n.createdAt, nowMs)}</time>
     </>
   );
   const cls = unread ? "inbox__item" : "inbox__item inbox__item--read";
@@ -66,16 +71,16 @@ export function InboxList({ userId, nowMs }: { userId: string; nowMs: number }) 
   const newer = items.filter(isNew);
   const earlier = items.filter((n) => !isNew(n));
   return (
-    <div aria-live="polite">
+    <div className="inbox__groups" aria-live="polite">
       {newer.length > 0 && (
         <>
-          <h2 className="sr">Newest</h2>
-          <ul className="inbox__list inbox__new">{newer.map((n) => <li key={n.id} className={arrived.current.has(n.id) ? "inbox__arrive" : undefined}><Row n={n} unread nowMs={nowMs} /></li>)}</ul>
+          <SectionHeader title="New" />
+          <ul className="inbox__list">{newer.map((n) => <li key={n.id} className={arrived.current.has(n.id) ? "inbox__arrive" : undefined}><Row n={n} unread nowMs={nowMs} /></li>)}</ul>
         </>
       )}
       {earlier.length > 0 && (
         <>
-          <h2 className="inbox__h">Earlier</h2>
+          <SectionHeader title="Earlier" />
           <ul className="inbox__list">{earlier.map((n) => <li key={n.id}><Row n={n} unread={false} nowMs={nowMs} /></li>)}</ul>
         </>
       )}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 
 type State = "checking" | "unsupported" | "ios_home" | "off" | "on" | "denied" | "busy" | "error";
 
@@ -67,17 +68,26 @@ export function PushButton({ vapidKey }: { vapidKey: string }) {
   }
 
   if (!vapidKey || state === "checking" || state === "unsupported") return null;
-  if (state === "ios_home") return <p className="inbox__state">On iPhone, add Pulse to your Home Screen (Share, then Add to Home Screen) to get push alerts. Your inbox works either way.</p>;
-  if (state === "denied") return <p className="inbox__state">Alerts are blocked for this site. Allow notifications in your browser settings to get push alerts.</p>;
+  if (state === "ios_home") return <Panel>On iPhone, add Pulse to your Home Screen (Share, then Add to Home Screen) to get push alerts. Your inbox works either way.</Panel>;
+  if (state === "denied") return <Panel>Alerts are blocked for this site. Allow notifications in your browser settings to get push alerts.</Panel>;
   const on = state === "on";
   return (
-    <div className="inbox__actions">
-      <button type="button" className={on ? "artist__btn artist__btn--ghost" : "artist__btn"} aria-pressed={on} disabled={state === "busy"} onClick={on ? turnOff : turnOn}>
-        {state === "busy" ? "One moment…" : on ? "Alerts are on · Turn off" : "Turn on alerts"}
-      </button>
-      <span className="artist__hint" role={state === "error" ? "alert" : undefined}>
+    <Panel on={on}>
+      <span className="inbox__pushhint" role={state === "error" ? "alert" : undefined}>
         {state === "error" ? "Could not turn on alerts. Try again." : on ? "We'll push an alert when an artist you follow is added, about to start, or on stage." : "Get a push alert when an artist you follow is added to a lineup, about to start, or on stage."}
       </span>
+      <button type="button" className={on ? "pulse-btn pulse-btn--secondary pulse-btn--md" : "pulse-btn pulse-btn--primary pulse-btn--md"} aria-pressed={on} disabled={state === "busy"} onClick={on ? turnOff : turnOn}>
+        {state === "busy" ? "One moment…" : on ? "Alerts are on · Turn off" : "Turn on alerts"}
+      </button>
+    </Panel>
+  );
+}
+
+function Panel({ on = false, children }: { on?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="inbox__push">
+      <span className={on ? "inbox__icon inbox__icon--on" : "inbox__icon"} aria-hidden="true"><Icon name="bell" size={19} /></span>
+      <div className="inbox__pushmain">{typeof children === "string" ? <p className="inbox__pushhint">{children}</p> : children}</div>
     </div>
   );
 }

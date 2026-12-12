@@ -27,3 +27,19 @@ export const when = (iso: string, nowMs: number) =>
 
 // Length of the longest word in a name: sizes the artist heading so no word has to break.
 export const longestWord = (name: string) => Math.max(1, ...name.trim().split(/\s+/).map((w) => [...w].length));
+
+// "hip_hop", "trap" -> "Hip hop · Trap" (Artist.dc.html); ro_urban is an import marker, not a genre.
+export const genreLine = (tags: string[]) =>
+  tags.filter((t) => t !== "ro_urban").map((t) => { const s = t.replace(/_/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); }).join(" · ");
+
+export const kindIcon: Record<"lineup_added" | "starting_soon" | "on_stage", "plus" | "clock" | "mic"> = {
+  lineup_added: "plus",
+  starting_soon: "clock",
+  on_stage: "mic",
+};
+
+// "Trap Night @ Club Ritmo" at Club Ritmo -> "Trap Night", so a row can read "Club Ritmo · Trap Night" without repeating the venue.
+export const titleAtVenue = (title: string, venueName: string) => {
+  const suffix = ` @ ${venueName}`;
+  return title.endsWith(suffix) && title.length > suffix.length ? title.slice(0, -suffix.length) : title;
+};

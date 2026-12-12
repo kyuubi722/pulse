@@ -12,7 +12,7 @@ export function sourceLabel(source: Source): string {
 const TZ = "Europe/Bucharest";
 export const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
 export const shortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: TZ }).replace(",", "").toLowerCase();
+  new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: TZ }).replace(",", "");
 export const tagLine = (tags: string[]) => tags.filter((t) => t !== "ro_urban").map((t) => t.replace(/_/g, " ")).join(" / ");
 
 export const kindLabel: Record<"lineup_added" | "starting_soon" | "on_stage", string> = {

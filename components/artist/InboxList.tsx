@@ -71,7 +71,7 @@ export function InboxList({ userId, nowMs }: { userId: string; nowMs: number }) 
       )}
       {earlier.length > 0 && (
         <>
-          <h2 className="inbox__h">earlier</h2>
+          <h2 className="inbox__h">Earlier</h2>
           <ul className="inbox__list">{earlier.map((n) => <li key={n.id}><Row n={n} unread={false} nowMs={nowMs} /></li>)}</ul>
         </>
       )}

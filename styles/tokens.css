@@ -398,3 +398,39 @@ textarea {
 ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--fg); }
 
 ::placeholder { color: var(--muted); opacity: 1; }
+
+/* Motion (design branch): motion explains feedback, state and arrival. One focal moment: the map flame when a level changes. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --dur-press: 100ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 380ms;
+  --dur-focal: 720ms;
+}
+
+.pulse-btn, .gbtn, .artist__btn, .profile__follow, .chip, .org__btn, .org__chip, .org__cta-link {
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease, transform var(--dur-press) ease;
+}
+.pulse-btn:active:not(:disabled), .gbtn:active:not(:disabled), .artist__btn:active:not(:disabled),
+.profile__follow:active:not(:disabled), .chip:active, .org__btn:active:not(:disabled), .org__chip:active, .org__cta-link:active {
+  transform: scale(0.97);
+}
+
+.pulse-nav-link .icon { transition: color var(--dur-fast) ease, transform var(--dur-base) var(--ease-out); }
+.pulse-nav-link[data-active="true"] .icon { transform: translateY(-1px); }
+
+@keyframes pulse-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.icon[data-draw] path { stroke-dasharray: 24; animation: pulse-draw var(--dur-base) var(--ease-out) both; }
+
+@keyframes pulse-tick { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.pulse-tick { display: inline-block; animation: pulse-tick var(--dur-fast) var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-btn:active:not(:disabled), .gbtn:active:not(:disabled), .artist__btn:active:not(:disabled),
+  .profile__follow:active:not(:disabled), .chip:active, .org__btn:active:not(:disabled), .org__chip:active, .org__cta-link:active { transform: none; }
+  .pulse-nav-link[data-active="true"] .icon { transform: none; }
+  .icon[data-draw] path { animation: none; }
+  @keyframes pulse-tick { from { opacity: 0; } to { opacity: 1; } }
+}

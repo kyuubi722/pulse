@@ -32,11 +32,12 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
+export function Icon({ name, size = 20, className, draw }: { name: IconName; size?: number; className?: string; draw?: boolean }) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
+      data-draw={draw ? "" : undefined}
       className={className ? `icon ${className}` : "icon"}
       width={size}
       height={size}

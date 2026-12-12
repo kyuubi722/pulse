@@ -195,7 +195,7 @@ export function MapView() {
           </button>
           <div className="mapview__handle" aria-hidden="true" />
           {followed.length > 0 && <>
-            <h2 className="mapview__h2">followed djs tonight</h2>
+            <h2 className="mapview__h2">followed artists tonight</h2>
             {followed.slice(0, 2).map((g) => (
               <Link key={g.artistId} className="mapview__dj" href={`/artist/${g.artistId}`}>
                 <span className="mapview__djname">{g.artistName}</span>

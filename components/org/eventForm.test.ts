@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import type { Artist } from "@/lib/types";
+import {
+  bucharestOffset,
+  buildEventPayload,
+  findNearMatches,
+  resolveEventWindow,
+  resolveSetWindow,
+  validateEventForm,
+  type EventFormInput,
+} from "./eventForm";
+
+const baseInput = (): EventFormInput => ({
+  venueId: "v1",
+  title: "Friday Late",
+  date: "2026-12-12",
+  doorsTime: "22:00",
+  endsTime: "05:00",
+  capacity: "500",
+  description: "Romanian urban all night",
+  entry: "ticketed",
+  minAge: "18",
+  ticketUrl: "https://example.com/tickets",
+  openTonight: true,
+  sets: [
+    { id: "s1", artistId: "a1", artistName: "CandyBoy", startTime: "23:30", endTime: "01:00" },
+  ],
+});
+
+describe("eventForm date/time helpers", () => {
+  it("resolves Europe/Bucharest winter (+02:00) and summer (+03:00) offsets", () => {
+    expect(bucharestOffset("2026-12-12")).toBe("+02:00");
+    expect(bucharestOffset("2026-07-12")).toBe("+03:00");
+  });
+
+  it("wraps overnight event and set times across midnight", () => {
+    expect(resolveEventWindow("2026-12-12", "22:00", "05:00")).toEqual({
+      startsAt: "2026-12-12T22:00:00+02:00",
+      endsAt: "2026-12-13T05:00:00+02:00",
+    });
+    expect(resolveSetWindow("2026-12-12", "22:00", "23:30", "01:00")).toEqual({
+      startsAt: "2026-12-12T23:30:00+02:00",
+      endsAt: "2026-12-13T01:00:00+02:00",
+    });
+    expect(resolveSetWindow("2026-12-12", "22:00", "01:00", "02:30")).toEqual({
+      startsAt: "2026-12-13T01:00:00+02:00",
+      endsAt: "2026-12-13T02:30:00+02:00",
+    });
+  });
+});
+
+describe("validateEventForm", () => {
+  it("accepts a valid form", () => {
+    expect(validateEventForm(baseInput())).toBeNull();
+  });
+
+  it("rejects non-integer minimum age and non-http ticket URLs", () => {
+    expect(validateEventForm({ ...baseInput(), minAge: "18.5" })).toMatch(/whole number/i);
+    expect(validateEventForm({ ...baseInput(), minAge: "-1" })).toMatch(/whole number/i);
+    expect(validateEventForm({ ...baseInput(), ticketUrl: "ftp://bad.example" })).toMatch(/http/i);
+    expect(validateEventForm({ ...baseInput(), ticketUrl: "not a url" })).toMatch(/http/i);
+  });
+
+  it("requires an artist picked from search (no free-text)", () => {
+    const form = baseInput();
+    form.sets[0].artistId = "";
+    expect(validateEventForm(form)).toMatch(/pick or add an artist/i);
+  });
+});
+
+describe("buildEventPayload", () => {
+  it("maps Open tonight to status open/draft and omits blank optional fields", () => {
+    const open = buildEventPayload(baseInput(), "ev-1");
+    expect(open.event).toMatchObject({
+      id: "ev-1",
+      venueId: "v1",
+      title: "Friday Late",
+      status: "open",
+      entry: "ticketed",
+      minAge: 18,
+      ticketUrl: "https://example.com/tickets",
+    });
+    expect(open.sets).toHaveLength(1);
+    expect(open.sets[0]).toMatchObject({
+      id: "s1",
+      eventId: "ev-1",
+      artistId: "a1",
+      status: "scheduled",
+    });
+
+    const draft = buildEventPayload(
+      { ...baseInput(), openTonight: false, minAge: "", ticketUrl: "", description: "" },
+      "ev-2",
+    );
+    expect(draft.event.status).toBe("draft");
+    expect(draft.event.minAge).toBeUndefined();
+    expect(draft.event.ticketUrl).toBeUndefined();
+    expect(draft.event.description).toBeUndefined();
+  });
+});
+
+describe("findNearMatches", () => {
+  const pool: Artist[] = [
+    { id: "a1", name: "CandyBoy", tags: ["ro_urban"] },
+    { id: "a2", name: "Vlad Rusu", tags: ["ro_urban"] },
+    { id: "a3", name: "MARA K", tags: ["electronic"] },
+  ];
+
+  it("finds close typo and spacing matches for 'Did you mean ...?'", () => {
+    expect(findNearMatches("candy boy", pool).map((a) => a.name)).toEqual(["CandyBoy"]);
+    expect(findNearMatches("candyboi", pool).map((a) => a.name)).toEqual(["CandyBoy"]);
+    expect(findNearMatches("", pool)).toEqual([]);
+  });
+});

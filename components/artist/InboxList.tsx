@@ -27,6 +27,8 @@ export function InboxList({ userId, nowMs }: { userId: string; nowMs: number }) 
   const [items, setItems] = useState<InboxItem[] | null>(null);
   const [error, setError] = useState(false);
   const fresh = useRef(new Set<string>());
+  const known = useRef<Set<string> | null>(null);
+  const arrived = useRef(new Set<string>());
 
   const load = useCallback(async () => {
     try {
@@ -35,6 +37,8 @@ export function InboxList({ userId, nowMs }: { userId: string; nowMs: number }) 
       const d: InboxItem[] = await r.json();
       const unread = d.filter((n) => !n.readAt).map((n) => n.id);
       unread.forEach((id) => fresh.current.add(id));
+      if (known.current) d.forEach((n) => { if (!known.current!.has(n.id)) arrived.current.add(n.id); });
+      known.current = new Set(d.map((n) => n.id));
       setItems(d); setError(false);
       if (unread.length) await fetch("/api/notifications", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids: unread }) });
     } catch { setError(true); }
@@ -66,7 +70,7 @@ export function InboxList({ userId, nowMs }: { userId: string; nowMs: number }) 
       {newer.length > 0 && (
         <>
           <h2 className="sr">Newest</h2>
-          <ul className="inbox__list inbox__new">{newer.map((n) => <li key={n.id}><Row n={n} unread nowMs={nowMs} /></li>)}</ul>
+          <ul className="inbox__list inbox__new">{newer.map((n) => <li key={n.id} className={arrived.current.has(n.id) ? "inbox__arrive" : undefined}><Row n={n} unread nowMs={nowMs} /></li>)}</ul>
         </>
       )}
       {earlier.length > 0 && (

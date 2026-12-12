@@ -29,6 +29,7 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
   const [msg, setMsg] = useState<{ text: string; alert?: boolean } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [tonight, setTonight] = useState<EventListItem[] | null>(null);
+  const justFollowed = useRef(new Set<string>());
   const handled = useRef(false);
 
   const load = useCallback(async () => {
@@ -91,6 +92,7 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
     try {
       const r = await fetch("/api/follow", { method: "POST", headers: json, body: JSON.stringify({ artistIds, follow: on }) });
       if (!r.ok) throw new Error();
+      if (on) artistIds.forEach((id) => justFollowed.current.add(id));
       setProfile((p) => p && { ...p, taste: p.taste.map((t) => (artistIds.includes(t.artist.id) ? { ...t, following: on } : t)) });
     } catch { setMsg({ text: "Could not update follows. Try again.", alert: true }); }
     setBusy(null);
@@ -143,7 +145,7 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
                   <span className="profile__rank">{t.rank}</span>
                   <Link href={`/artist/${t.artist.id}`} className="profile__artist">{t.artist.name}</Link>
                   <button type="button" className="profile__follow" aria-pressed={t.following} aria-label={`${t.following ? "Unfollow" : "Follow"} ${t.artist.name}`} disabled={busy !== null} onClick={() => follow([t.artist.id], !t.following, t.artist.id)}>
-                    {t.following ? <><Icon name="check" size={16} />Following</> : "Follow"}
+                    {t.following ? <><Icon name="check" size={16} draw={justFollowed.current.has(t.artist.id)} />Following</> : "Follow"}
                   </button>
                 </span>
               </li>

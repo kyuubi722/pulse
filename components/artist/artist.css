@@ -25,6 +25,8 @@
 .artist__hint { font-size: 14px; color: var(--a-soft); }
 .artist__btn { box-sizing: border-box; width: 100%; min-height: 52px; border-radius: 4px; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; cursor: pointer; border: none; background: var(--a-fg); color: var(--a-bg); padding: 0 16px; }
 .artist__btn--ghost { border: 1.5px solid var(--a-outline); background: transparent; color: var(--a-fg); }
+.artist__btn { gap: 8px; }
+.artist__btn .icon { color: var(--accent); }
 .artist__btn:disabled { opacity: .6; cursor: default; }
 .artist__section { margin-top: 32px; display: flex; flex-direction: column; }
 .artist__section + .artist__section { margin-top: 28px; }
@@ -105,3 +107,17 @@
 .profile__gig { display: flex; flex-direction: column; gap: 4px; justify-content: center; min-height: 60px; border-bottom: 1px solid var(--a-line); }
 .profile__gigname { font-weight: var(--role-name-weight); font-size: var(--role-name-size); line-height: 1.25; }
 .profile__gigsub { font-size: 13px; color: var(--a-soft); font-variant-numeric: tabular-nums; }
+
+/* Inbox: alerts that arrive while the page is open slide in and glow once; the first load does not animate. */
+@keyframes inbox-arrive {
+  from { opacity: 0; transform: translateY(-8px); background-color: color-mix(in srgb, var(--accent) 14%, transparent); }
+  45% { opacity: 1; transform: none; background-color: color-mix(in srgb, var(--accent) 14%, transparent); }
+  to { background-color: transparent; }
+}
+.inbox__arrive { border-radius: 6px; animation: inbox-arrive 1400ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes inbox-arrive {
+    from { background-color: color-mix(in srgb, var(--accent) 14%, transparent); }
+    to { background-color: transparent; }
+  }
+}

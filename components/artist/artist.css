@@ -1,5 +1,5 @@
 /* Design hex values from assets/design/ArtistPublic.dc.html live ONLY in this block; swap for dev5's tokens in one edit. */
-.artist, .fstrip {
+.artist, .fstrip, .inbox {
   --a-bg: #0b0a09;
   --a-fg: #f2eee6;
   --a-soft: #cfc8be;
@@ -52,3 +52,25 @@
 .fstrip__name { font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; font-size: 22px; }
 .fstrip__where { font-family: var(--a-mono); font-size: 12px; color: var(--a-soft); }
 .fstrip__live { font-family: var(--a-mono); font-size: 11px; color: var(--a-bg); background: var(--a-fg); border-radius: 3px; padding: 1px 5px; }
+/* Inbox, ported from assets/design/ArtistInbox.dc.html. */
+.inbox { background: var(--a-bg); color: var(--a-fg); min-height: 100vh; padding: 12px 20px 34px; font-family: "IBM Plex Sans", system-ui, sans-serif; max-width: 430px; margin: 0 auto; }
+.inbox a { color: var(--a-fg); text-decoration: none; }
+.inbox button { font: inherit; }
+.inbox a:focus-visible, .inbox button:focus-visible { outline: 2px solid var(--a-fg); outline-offset: 2px; }
+.inbox__title { margin: 20px 0 0; font-family: var(--a-display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; font-size: 40px; }
+.inbox__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.inbox__new { margin-top: 24px; }
+.inbox__item { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--a-line); }
+.inbox__list > li:first-child > .inbox__item { border-top: 1px solid var(--a-line); }
+.inbox__dot { width: 8px; height: 8px; border-radius: 4px; background: var(--a-packed); margin-top: 7px; flex: none; }
+.inbox__dot--read { background: transparent; }
+.inbox__text { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.inbox__head { margin: 0; font-weight: 700; font-size: 16px; line-height: 1.4; }
+.inbox__body { margin: 0; font-size: 15px; line-height: 1.45; color: var(--a-soft); }
+.inbox__item--read .inbox__head { font-weight: 500; }
+.inbox__time { font-family: var(--a-mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--a-muted); margin-top: 3px; white-space: nowrap; }
+.inbox__h { margin: 28px 0 0; font-family: var(--a-mono); font-variant-numeric: tabular-nums; font-weight: 400; font-size: 12px; color: var(--a-muted); padding-bottom: 6px; }
+.inbox__state { font-size: 15px; line-height: 1.45; color: var(--a-soft); margin: 24px 0 0; }
+.inbox__state a { text-decoration: underline; }
+.inbox__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

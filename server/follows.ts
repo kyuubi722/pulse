@@ -102,6 +102,34 @@ export async function listFollowedTonight(userId: string): Promise<FollowedTonig
   const [data, followed] = await Promise.all([loadDiscoverData(), listFollowedIds(userId)]);
   return buildFollowedTonight(data, followed, now().getTime());
 }
-export async function listNotifications(_userId: string): Promise<AppNotification[]> {
-  return [];
+type NotificationRow = { id: number | string; user_id: string; kind: AppNotification["kind"]; set_id: string; body: string; created_at: string; read_at: string | null };
+const toNotification = (r: NotificationRow): AppNotification => ({ id: String(r.id), userId: r.user_id, kind: r.kind, setId: r.set_id, body: r.body, createdAt: r.created_at, readAt: r.read_at ?? undefined });
+export const INBOX_LIMIT = 100;
+
+export async function listNotifications(userId: string): Promise<AppNotification[]> {
+  const { data, error } = await serverDb().from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(INBOX_LIMIT);
+  if (error) throw new Error(`notifications: ${error.message}`);
+  return (data as NotificationRow[]).map(toNotification);
+}
+
+export type InboxItem = AppNotification & { eventId?: string };
+
+// The inbox rows plus each set's event id, so a row can open its event page.
+export async function listInbox(userId: string): Promise<InboxItem[]> {
+  const items = await listNotifications(userId);
+  const setIds = [...new Set(items.map((n) => n.setId))];
+  if (setIds.length === 0) return items;
+  const { data, error } = await serverDb().from("sets").select("id, event_id").in("id", setIds);
+  if (error) throw new Error(`sets: ${error.message}`);
+  const eventOf = new Map((data ?? []).map((r: { id: string; event_id: string }) => [r.id, r.event_id]));
+  return items.map((n) => ({ ...n, eventId: eventOf.get(n.setId) }));
+}
+
+// Marks the user's unread notifications read (only the given ids when ids is set). Returns how many changed.
+export async function markNotificationsRead(userId: string, ids?: string[]): Promise<number> {
+  let q = serverDb().from("notifications").update({ read_at: now().toISOString() }).eq("user_id", userId).is("read_at", null);
+  if (ids) q = q.in("id", ids);
+  const { data, error } = await q.select("id");
+  if (error) throw new Error(`notifications: ${error.message}`);
+  return data?.length ?? 0;
 }

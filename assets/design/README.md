@@ -1,58 +1,37 @@
-# Design handoff
+# Pulse design, version 2
 
-Source: the "Pulse app design" canvas (https://claude.ai/artifact/Atix7dTHqPGtdiwUnWpfTg). Frames are 390 x 844 (phone) unless noted. Read only: designers change these files, devs never do.
+These are the screens from the team's design canvas, "Pulse app design" (https://claude.ai/artifact/Atix7dTHqPGtdiwUnWpfTg), copied on 2026-12-12. Each `.dc.html` file is one phone screen (390 x 844) exported from the canvas; `canvas.json` is the canvas layout. Read them as the spec: layout, colours, type, spacing and wording come from their inline styles. Ignore their `<script type="text/x-dc">` blocks and treat `{{...}}` as places for real data.
 
-Each `.dc.html` is one screen. The markup and inline styles are the design; ignore the `<script type="text/x-dc">` block and `{{holes}}` (the canvas runtime). Port the markup to React, keep the class names and values, turn text into props and repeated rows into data.
+The first design set is kept in `v1/` with its own README.
 
-## Which screen goes to which dev
+## Screens and where they go in the app
 
-| File | Screen | Dev | Route |
-| --- | --- | --- | --- |
-| `Main.dc.html` | Map home | dev2 | `/map` |
-| `GoerList.dc.html` | Alive now list | dev2 | `/tonight` |
-| `Venue.dc.html` | Venue sheet | dev2 | `/venue/[id]`, event page |
-| `VenueNoData.dc.html` | Venue, not enough data | dev2 | state of the above |
-| `CheckIn.dc.html`, `CheckInOk`, `CheckInAlready`, `CheckInPermission` | Location check states | dev2 | Report crowd flow (see note) |
-| `WebShare.dc.html` | Shared link, web | dev2 | event share page |
-| `ArtistPublic.dc.html` | Artist page | dev3 | `/artist/[id]` |
-| `ArtistInbox.dc.html` | Alerts inbox | dev3 | `/inbox` |
-| `OrgEvent.dc.html` | Event builder | dev4 | `/org/[venueId]/events` |
-| `OrgSetTimes.dc.html` | Edit set times | dev4 | `/org/[venueId]/events` |
-| `OrgStageUndo.dc.html` | On stage + undo | dev4 | `/org/[venueId]/live` |
-| `OrgDashboard.dc.html` | Live dashboard | dev4 | `/org/[venueId]` |
-| `RoleSwitch.dc.html` | Role switcher | dev5 | header switcher |
-| `RecapCard.dc.html`, `ArtistRecap.dc.html` | Recap card | dev5 | stretch only |
-| `ConceptA`, `ConceptB`, `OrgSummary`, `ArtistHome` | Alternatives and extras | nobody | do not build |
+| File | Screen | Route |
+| --- | --- | --- |
+| `Main.dc.html` | Map home | `/map` |
+| `MapVenue.dc.html` | Map with a venue sheet open | `/map` (pin tapped) |
+| `Tonight.dc.html` | Tonight list | `/tonight` |
+| `Event.dc.html` | Event page | `/event/[id]` |
+| `Venue.dc.html`, `VenueNoData.dc.html` | Venue page, and its "not enough data" state | `/venue/[id]` |
+| `ReportCrowd.dc.html` | Report crowd: choose a level | event page |
+| `ReportSent`, `ReportTooSoon`, `ReportTooFar`, `ReportNoEvent`, `ReportNoPermission` | Report crowd results: sent, too soon, outside the venue, nothing on, no location permission | event page |
+| `WebShare.dc.html` | Shared link | event page shared |
+| `Artist.dc.html` | Artist page | `/artist/[id]` |
+| `Inbox.dc.html` | Fan inbox | `/inbox` |
+| `Profile.dc.html` | Profile and Spotify taste | `/profile` |
+| `ArtistMe.dc.html`, `ArtistInbox.dc.html` | Artist's own view and inbox | not built yet |
+| `OrgDashboard.dc.html` | Organizer dashboard | `/org/[venueId]` |
+| `OrgEvent.dc.html`, `OrgLineup.dc.html` | Event builder and lineup | `/org/[venueId]/events` |
+| `OrgLive.dc.html`, `OrgLiveUndo.dc.html` | Live stage, and its undo state | `/org/[venueId]/live` |
+| `OrgClosed.dc.html` | Night closed | `/org/[venueId]/live` after closing |
+| `Claim.dc.html`, `ClaimSent.dc.html` | Claim a venue, and claim sent | `/claim` |
+| `AdminClaims.dc.html` | Review claims | `/admin/claims` |
+| `RoleSwitch.dc.html` | Role switcher | header |
+| `Demo.dc.html` | Demo controls | `/demo` |
+| `ConceptA.dc.html`, `ConceptB.dc.html` | Earlier concept explorations | reference only |
 
-dev5 also builds `styles/tokens.css` and `components/ui/` from the colours, type and spacing used across these files, and pushes them first.
+## Rules when building from these
 
-## Skip what is no longer in scope
-
-The screens were drawn before we dropped door scanning and check-in. Where a screen disagrees with `APP.md` and `RULES.md`, those two win. Do not build, port or link to any of these:
-
-- `OrgScanner.dc.html` (door scanner). Pulse never scans at the door.
-- The Check-in idea itself: no "check in" button, no "Verified" or "Checked in" state, no "already in" screen. `CheckInAlready.dc.html` is skipped. From the other three, take only the location-check look (too far, no permission, accepted) for Report crowd, where the guest taps Quiet, Busy or Packed.
-- Any element that shows scans, entries, "est. inside", "Estimated" or "Verified". Replace it with the crowd level plus its source label (Venue says, Guests say or People going), or leave it out.
-- On `OrgDashboard` and `OrgSummary`: scan counts and entries per interval. Keep only people going, followers notified and ticket-link clicks.
-- `ConceptA`, `ConceptB`, `OrgSummary` and `ArtistHome` are alternatives or extras: do not build them.
-
-If a screen mixes valid and removed elements, build the screen and leave the removed parts out.
-
-## No screen for your task? Build it from the other screens
-
-Some screens were never designed (listed below). Do not wait for the designers and do not invent a new style:
-
-1. Find the closest existing screen for the same kind of thing (a list, a form, a card, a sheet, a toggle) and copy its layout, spacing, type sizes, colours, corner radii, button styles and wording tone.
-2. Use the shared components in `components/ui/` and the variables in `styles/tokens.css`. No hard-coded colours or sizes.
-3. Keep it mobile-first at 390 px wide, with touch targets of at least 44 px and real `<button>`, `<a>` and `<label>` elements.
-4. Say in your PR which screens you based it on, so the designers can review later.
-
-| To build | Base it on |
-| --- | --- |
-| Profile page with taste list and Follow buttons (dev3) | `ArtistPublic` header and Follow button, `ArtistInbox` list rows |
-| Ticket info block on the event page (dev2) | the info rows and chips on `Venue` |
-| For you toggle and Matches your taste badge (dev2) | the filter chips on `GoerList` |
-| Ticket fields and artist picker in the event builder (dev4) | the form fields and rows on `OrgEvent` and `OrgSetTimes` |
-| Claim form (dev5) | the form fields on `OrgEvent` |
-| `/admin/claims` review queue (dev5) | list rows on `ArtistInbox`, buttons from `OrgStageUndo` |
-| Demo controls page (dev5) | `RoleSwitch` for layout, plain buttons |
+- Keep every behaviour, route and label the app has today (see `APP.md`). The designs change how things look, not what they do. If a screen shows something the app does not do, write it down and ask before building it.
+- Pulse never scans tickets, checks people in or counts a door. If a screen shows "Verified", "Estimated", "est. inside", scans or check-in wording, use the crowd level and its source label instead (Venue says, Guests say, People going).
+- Keep it accessible: 44 px touch targets, 4.5:1 text contrast, real buttons and links, labels on icon buttons.

@@ -28,3 +28,13 @@ export function discoverQuery(f: TonightFilters): string {
   if (f.q?.trim()) p.set("q", f.q.trim());
   return p.toString();
 }
+
+// What a guest reads when a crowd report is not accepted.
+export function reportMessage(reason: string | undefined): string {
+  switch (reason) {
+    case "outside_venue": return "You're not at the venue yet. Reports work within about 150 m of it. Your location wasn't saved.";
+    case "too_soon": return "You already reported for this venue recently. You can report again in a while.";
+    case "no_event": return "There's no event on at this venue right now, so there's nothing to report.";
+    default: return "That report didn't go through. Try again.";
+  }
+}

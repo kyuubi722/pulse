@@ -60,3 +60,65 @@ describe("sameHostUrl", () => {
     expect(sameHostUrl(req, "/profile").toString()).toBe("http://127.0.0.1:3000/profile");
   });
 });
+
+import { fetchTopArtists, fixtureTopArtists, matchTopArtists, parseTopArtists } from "./spotify";
+import type { Artist } from "@/lib/types";
+
+describe("matchTopArtists", () => {
+  const A = (id: string, name: string, tags = ["ro_urban"], extra: Partial<Artist> = {}): Artist => ({ id, name, tags, ...extra });
+  const artists = [
+    A("a1", "Killa Fonic", ["ro_urban", "trap"], { spotifyId: "sp-kf" }),
+    A("a2", "Candy Boy"),
+    A("a3", "Vlad Rusu", ["techno"]),
+    A("p1", "Candyboy", [], { pending: true }),
+    ...Array.from({ length: 12 }, (_, i) => A(`x${i}`, `Extra ${i}`)),
+  ];
+  it("matches by spotify id first, then by normalized name, in Spotify order", () => {
+    const out = matchTopArtists([{ id: "other", name: "candy-boy" }, { id: "sp-kf", name: "Renamed On Spotify" }], artists);
+    expect(out.map((m) => [m.artist.id, m.rank])).toEqual([["a2", 1], ["a1", 2]]);
+  });
+  it("keeps only ro_urban, skips unknown names and duplicates, never matches pending artists by name", () => {
+    const out = matchTopArtists([{ id: "1", name: "Vlad Rusu" }, { id: "2", name: "Nobody" }, { id: "3", name: "CandyBoy" }, { id: "4", name: "Candy Boy" }], artists);
+    expect(out.map((m) => m.artist.id)).toEqual(["a2"]);
+  });
+  it("caps at 10 with ranks 1..10", () => {
+    const out = matchTopArtists(Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, name: `Extra ${i}` })), artists);
+    expect(out).toHaveLength(10);
+    expect(out.map((m) => m.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+  it("the demo fixture parses to its 8 items", () => {
+    expect(fixtureTopArtists()).toHaveLength(8);
+  });
+});
+
+describe("parseTopArtists", () => {
+  it("keeps id and name only, drops bad items and ignores genres", () => {
+    expect(parseTopArtists({ items: [{ id: "1", name: "A", genres: ["x"], popularity: 3 }, { id: 2, name: "B" }, null, { id: "3" }] })).toEqual([{ id: "1", name: "A" }]);
+    for (const j of [null, {}, { items: "x" }, "str"]) expect(parseTopArtists(j)).toEqual([]);
+  });
+});
+
+describe("fetchTopArtists", () => {
+  const cfg = { clientId: "cid", redirectUri: "http://127.0.0.1:3000/api/spotify/callback" };
+  const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+  it("exchanges the code with the verifier, then calls top artists exactly once with the token", async () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    const f = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      return calls.length === 1 ? ok({ access_token: "TOKEN", token_type: "Bearer" }) : ok({ items: [{ id: "s1", name: "Rashid" }] });
+    }) as typeof fetch;
+    expect(await fetchTopArtists(cfg, "CODE", "VERIFIER", f)).toEqual([{ id: "s1", name: "Rashid" }]);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].url).toBe("https://accounts.spotify.com/api/token");
+    expect(Object.fromEntries(new URLSearchParams(String(calls[0].init?.body)))).toEqual({ grant_type: "authorization_code", code: "CODE", redirect_uri: cfg.redirectUri, client_id: "cid", code_verifier: "VERIFIER" });
+    expect(calls[1].url).toBe("https://api.spotify.com/v1/me/top/artists?time_range=medium_term&limit=50");
+    expect((calls[1].init?.headers as Record<string, string>).authorization).toBe("Bearer TOKEN");
+  });
+  it("throws when the token exchange or the top call fails", async () => {
+    const bad = (async () => new Response("no", { status: 400 })) as unknown as typeof fetch;
+    await expect(fetchTopArtists(cfg, "C", "V", bad)).rejects.toThrow("spotify token: 400");
+    let n = 0;
+    const topFails = (async () => (++n === 1 ? ok({ access_token: "T" }) : new Response("", { status: 403 }))) as unknown as typeof fetch;
+    await expect(fetchTopArtists(cfg, "C", "V", topFails)).rejects.toThrow("spotify top artists: 403");
+  });
+});

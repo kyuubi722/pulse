@@ -2,7 +2,7 @@
 import type { AppNotification, Artist, EventListItem, SetRow } from "@/lib/types";
 import { now } from "@/lib/time";
 import { bucharestDay, buildList, loadDiscoverData, type DiscoverData } from "./discover";
-import { fxArtists } from "./_fixtures";
+import { serverDb } from "@/lib/supabase";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const UPCOMING_DAYS = 14;
@@ -46,13 +46,62 @@ export async function getArtistGigs(artistId: string): Promise<ArtistGigs> {
   return buildArtistGigs(await loadDiscoverData(), artistId, now().getTime());
 }
 
+export interface FollowedTonight {
+  artistId: string;
+  artistName: string;
+  eventId: string;
+  venueName: string;
+  startsAt: string;
+  endsAt: string;
+  live: boolean;
+}
+
+// Pure: followed artists with a set tonight that is not over yet, one entry per artist (their live set, else the next one); live first, then soonest.
+export function buildFollowedTonight(data: DiscoverData, followed: string[], nowMs: number): FollowedTonight[] {
+  const out: FollowedTonight[] = [];
+  for (const artistId of new Set(followed)) {
+    const tonight = buildArtistGigs(data, artistId, nowMs).tonight;
+    const gig = tonight.find((g) => g.set.status === "live") ?? tonight[0];
+    const artist = data.artists.find((a) => a.id === artistId);
+    if (!gig || !artist) continue;
+    out.push({ artistId, artistName: artist.name, eventId: gig.eventId, venueName: gig.venueName, startsAt: gig.set.startsAt, endsAt: gig.set.endsAt, live: gig.set.status === "live" });
+  }
+  return out.sort((a, b) => Number(b.live) - Number(a.live) || a.startsAt.localeCompare(b.startsAt));
+}
+
+type ArtistRow = { id: string; name: string; spotify_id: string | null; tags: string[]; photo_url: string | null; pending: boolean };
+const toArtist = (r: ArtistRow): Artist => ({ id: r.id, name: r.name, spotifyId: r.spotify_id ?? undefined, tags: r.tags ?? [], photoUrl: r.photo_url ?? undefined, pending: r.pending || undefined });
+
 export async function getArtist(artistId: string): Promise<Artist | null> {
-  return fxArtists.find((a) => a.id === artistId) ?? null;
+  const { data, error } = await serverDb().from("artists").select("*").eq("id", artistId).maybeSingle();
+  if (error) throw new Error(`artists: ${error.message}`);
+  return data ? toArtist(data as ArtistRow) : null;
 }
-export async function isFollowing(_userId: string, _artistId: string): Promise<boolean> {
-  return false;
+
+export async function listFollowedIds(userId: string): Promise<string[]> {
+  const { data, error } = await serverDb().from("follows").select("artist_id").eq("user_id", userId);
+  if (error) throw new Error(`follows: ${error.message}`);
+  return (data ?? []).map((r: { artist_id: string }) => r.artist_id);
 }
-export async function setFollow(_userId: string, _artistId: string, _follow: boolean): Promise<void> {}
+
+export async function isFollowing(userId: string, artistId: string): Promise<boolean> {
+  const { count, error } = await serverDb().from("follows").select("artist_id", { count: "exact", head: true }).eq("user_id", userId).eq("artist_id", artistId);
+  if (error) throw new Error(`follows: ${error.message}`);
+  return (count ?? 0) > 0;
+}
+
+export async function setFollow(userId: string, artistId: string, follow: boolean): Promise<void> {
+  const db = serverDb();
+  const { error } = follow
+    ? await db.from("follows").upsert({ user_id: userId, artist_id: artistId }, { onConflict: "user_id,artist_id", ignoreDuplicates: true })
+    : await db.from("follows").delete().eq("user_id", userId).eq("artist_id", artistId);
+  if (error) throw new Error(`follows: ${error.message}`);
+}
+
+export async function listFollowedTonight(userId: string): Promise<FollowedTonight[]> {
+  const [data, followed] = await Promise.all([loadDiscoverData(), listFollowedIds(userId)]);
+  return buildFollowedTonight(data, followed, now().getTime());
+}
 export async function listNotifications(_userId: string): Promise<AppNotification[]> {
   return [];
 }

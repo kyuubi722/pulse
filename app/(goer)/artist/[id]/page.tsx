@@ -10,11 +10,12 @@ import "@/components/artist/artist.css";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const artist = await getArtist(id);
+  const artist = await getArtist(id).catch(() => undefined);
+  if (artist === undefined) return <section className="artist"><p className="artist__state" role="alert">Could not load this artist right now. Try again in a moment.</p></section>;
   if (!artist) notFound();
   const userId = await getUserId();
   const [following, gigs] = await Promise.all([
-    isFollowing(userId, artist.id),
+    isFollowing(userId, artist.id).catch(() => false),
     getArtistGigs(artist.id).catch((): ArtistGigs | null => null),
   ]);
   const tags = tagLine(artist.tags);

@@ -31,14 +31,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <div className="vrow">
                 <span className="vrow__time">{onStage ? hhmm(onStage.startsAt) : ""}</span>
                 <span className="vrow__name">{v.nowPlaying}</span>
-                <span className="vrow__meta">now playing{onStage && <><br />until {hhmm(onStage.endsAt)}</>}</span>
+                <span className="vrow__meta">Now playing{onStage && <><br />until {hhmm(onStage.endsAt)}</>}</span>
               </div>
             )}
             {v.upNext && (
               <div className="vrow">
                 <span className="vrow__time">{next ? hhmm(next.startsAt) : ""}</span>
                 <span className="vrow__name">{v.upNext}</span>
-                <span className="vrow__meta">up next{next && <><br />{startsIn(next.startsAt, nowMs)}</>}</span>
+                <span className="vrow__meta">Up next{next && <><br />{startsIn(next.startsAt, nowMs)}</>}</span>
               </div>
             )}
           </div>
@@ -46,8 +46,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
         {v.event && (
           <div className="vblock">
-            <h2 className="vh2">lineup tonight</h2>
-            {v.sets.length === 0 && <div className="vempty">lineup not posted</div>}
+            <h2 className="vh2">Lineup tonight</h2>
+            {v.sets.length === 0 && <div className="vempty">Lineup not posted yet</div>}
             {v.sets.map((s) => (
               <Link key={s.id} href={`/artist/${s.artistId}`} className="vrow vrow--list">
                 <span className="vrow__time">{hhmm(s.startsAt)}–{hhmm(s.endsAt)}</span>
@@ -59,13 +59,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         )}
 
         <div className="vblock">
-          <h2 className="vh2">this week</h2>
-          {week.length === 0 && <div className="vempty">no events posted for this week</div>}
+          <h2 className="vh2">This week</h2>
+          {week.length === 0 && <div className="vempty">No events posted for this week</div>}
           {week.map((i) => (
             <Link key={i.event.id} href={`/event/${i.event.id}`} className="vrow vrow--list">
               <span className="vrow__time">{day(i.event.startsAt)}<br />{hhmm(i.event.startsAt)}</span>
               <span className="vrow__name">{i.headliners.join(", ") || i.event.title}</span>
-              <span className="vrow__meta">{i.event.entry === "free" ? "free" : "ticketed"}{i.event.minAge ? <><br />{i.event.minAge}+</> : null}</span>
+              <span className="vrow__meta">{i.event.entry === "free" ? "Free" : "Ticketed"}{i.event.minAge ? <><br />{i.event.minAge}+</> : null}</span>
               <Chevron />
             </Link>
           ))}

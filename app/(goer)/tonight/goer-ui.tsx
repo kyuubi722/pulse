@@ -26,11 +26,11 @@ export function Flame({ level, box = 24 }: { level: Level | null; box?: number }
         {level === null && <path d={OUTER} fill="none" stroke="#7A7168" strokeWidth="1.8" strokeDasharray="2.5 2.5" />}
         {level === "quiet" && <path d={OUTER} fill="#6E625C" />}
         {level === "warming" && <><path d={OUTER} fill="#E8502A" /><path d={INNER} fill="#FF9A1F" /></>}
-        {level === "busy" && <><path d={OUTER} fill="#FF9A1F" /><path d={INNER} fill="#FFE066" /></>}
+        {level === "busy" && <><path d={OUTER} fill="#FF9A1F" /><path d={INNER} fill="var(--level-packed)" /></>}
         {level === "packed" && <>
-          <path d={OUTER} fill="#FFE066" />
-          <path d="M6.2 9.5c.7 1.6 2.3 2.6 2.3 4.6a2.4 2.4 0 0 1-4.6.6c-.3-1.9.8-3.6 2.3-5.2z" fill="#FFE066" />
-          <path d={INNER} fill="#FFF8E1" />
+          <path d={OUTER} fill="var(--level-packed)" />
+          <path d="M6.2 9.5c.7 1.6 2.3 2.6 2.3 4.6a2.4 2.4 0 0 1-4.6.6c-.3-1.9.8-3.6 2.3-5.2z" fill="var(--level-packed)" />
+          <path d={INNER} fill="#fff8e1" />
         </>}
       </svg>
     </span>
@@ -44,7 +44,7 @@ export function LevelRow({ level, source }: { level: Level | null; source: strin
       <div className="vlevel vlevel--none">
         <Flame level={null} box={28} />
         <span className="vlevel__none">Not enough data yet</span>
-        <span className="gnote vlevel__why">no venue status, guest reports or people going yet</span>
+        <span className="gnote vlevel__why">No venue status, guest reports or people going yet</span>
       </div>
     );
   }
@@ -76,7 +76,7 @@ export function MapStrip({ pin }: { pin?: { name: string; level: Level | null } 
           <span className="gmap__dot"><Flame level={pin.level} /></span>
           <span className="gmap__label">
             <span className="gmap__name">{pin.name}</span>
-            <span className={`gmap__lv lv--${pin.level ?? "none"}`}>{pin.level ? levelLabel[pin.level] : "no data yet"}</span>
+            <span className={`gmap__lv lv--${pin.level ?? "none"}`}>{pin.level ? levelLabel[pin.level] : "No data yet"}</span>
           </span>
         </span>
       )}

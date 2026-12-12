@@ -45,7 +45,7 @@ export function ReportCrowd({ venueId, venueName }: { venueId: string; venueName
 
   return (
     <div className="gbtns">
-      <h2 className="vh2">how busy is it?</h2>
+      <h2 className="vh2">How busy is it?</h2>
       <div className="gbtns__row" role="group" aria-label="Report how busy it is">
         {LEVELS.map((l) => <button key={l.id} type="button" className="gbtn gbtn--ghost" disabled={s.kind === "sending"} onClick={() => setS({ kind: "ask", level: l.id })}>{l.label}</button>)}
       </div>

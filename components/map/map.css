@@ -1,47 +1,47 @@
-/* Design hex values live ONLY in this block; swap for dev5's tokens in one edit. */
+/* Palette from styles/tokens.css. */
 .pulse {
-  --p-bg: #0b0a09;
-  --p-panel: #171513;
-  --p-fg: #f2eee6;
-  --p-muted: #a8a096;
-  --p-line: #3a3530;
-  --p-outline: #7a7168;
-  --p-accent: #7ee0a8;
-  --p-quiet: #b3a7a2;
-  --p-warming: #ff7a52;
-  --p-busy: #ff9a1f;
-  --p-packed: #ffe066;
-  --p-soft: #cfc8be;
-  --p-core: #fff8e1;
-  --p-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --p-mono: "JetBrains Mono", ui-monospace, monospace;
+  --p-bg: var(--bg);
+  --p-panel: var(--bg-elevated);
+  --p-fg: var(--fg);
+  --p-muted: var(--muted);
+  --p-line: var(--border);
+  --p-outline: var(--border-strong);
+  --p-accent: var(--accent);
+  --p-quiet: var(--level-quiet);
+  --p-warming: var(--level-warming);
+  --p-busy: var(--level-busy);
+  --p-packed: var(--level-packed);
+  --p-soft: var(--fg-secondary);
+  --p-core: #fff8e1; /* flame core: no token */
+  --p-display: var(--font-display);
+  --p-mono: var(--font-mono);
 }
-.pulse { background: var(--p-panel); color: var(--p-fg); min-height: 100vh; padding: 20px 20px 40px; font-family: "IBM Plex Sans", system-ui, sans-serif; }
+.pulse { background: var(--p-panel); color: var(--p-fg); min-height: 100vh; padding: 20px 20px 40px; font-family: var(--font-sans); }
 .pulse a { color: inherit; text-decoration: none; }
 .pulse button, .pulse input { font: inherit; }
 .pulse button:focus-visible, .pulse a:focus-visible, .pulse input:focus-visible { outline: 2px solid var(--p-fg); outline-offset: 2px; }
 .pulse__title { margin: 0; font-family: var(--p-display); font-weight: 800; font-size: 44px; line-height: .95; }
-.pulse__sub { font-family: var(--p-mono); font-size: 12px; color: var(--p-muted); margin-top: 4px; display: block; }
+.pulse__sub { font-size: 13px; color: var(--p-soft); margin-top: 4px; display: block; }
 .chips { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
 .chip { min-height: 44px; padding: 0 14px; border-radius: 4px; font-size: 14px; font-weight: 600; white-space: nowrap; border: 1.5px solid var(--p-outline); background: transparent; color: var(--p-fg); cursor: pointer; }
 .chip[aria-pressed="true"] { border-color: var(--p-fg); background: var(--p-fg); color: var(--p-bg); }
 .search { width: 100%; min-height: 44px; margin-top: 12px; padding: 0 12px; border-radius: 4px; border: 1.5px solid var(--p-outline); background: transparent; color: var(--p-fg); }
 .cards { display: flex; flex-direction: column; margin-top: 6px; }
 .card { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; row-gap: 3px; align-items: center; padding: 10px 0; min-height: 68px; border-bottom: 1px solid var(--p-line); }
-.card__venue { font-family: var(--p-display); font-weight: 800; text-transform: uppercase; font-size: 20px; line-height: 22px; }
+.card__venue { font-family: var(--p-display); font-weight: 800; text-transform: uppercase; font-size: 32px; line-height: .95; padding-right: 44px; text-wrap: balance; }
 .card__line { font-size: 13px; line-height: 1.3; color: var(--p-muted); }
-.card__level { font-family: var(--p-mono); font-size: 12px; font-weight: 500; text-align: right; }
-.card__src { font-family: var(--p-mono); font-size: 12px; color: var(--p-muted); text-align: right; }
+.card__level { font-size: 13px; font-weight: 600; text-align: right; }
+.card__src { font-size: 13px; font-weight: 400; color: var(--p-muted); text-align: right; }
 .level--quiet { color: var(--p-quiet); } .level--warming { color: var(--p-warming); }
 .level--busy { color: var(--p-busy); } .level--packed { color: var(--p-packed); }
 .level--none { color: var(--p-muted); }
-.badge { display: inline-block; font-family: var(--p-mono); font-size: 11px; padding: 2px 6px; border-radius: 3px; margin-right: 6px; border: 1px solid var(--p-outline); }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 3px; margin-right: 6px; border: 1px solid var(--p-outline); }
 .badge--live { border-color: var(--p-accent); color: var(--p-accent); }
 .badge--taste { border-color: var(--p-packed); color: var(--p-packed); }
 .state { margin-top: 24px; color: var(--p-muted); font-size: 14px; }
 .skeleton { height: 68px; margin-top: 6px; border-radius: 4px; background: var(--p-line); opacity: .5; }
-.event__level { font-family: var(--p-mono); font-size: 14px; margin: 14px 0 4px; }
-.event__h { font-family: var(--p-display); font-weight: 800; text-transform: uppercase; font-size: 22px; margin: 22px 0 6px; }
+.event__level { font-size: 16px; font-weight: 600; margin: 12px 0 4px; }
+.event__h { font-weight: 600; font-size: var(--role-section-size); margin: 28px 0 6px; }
 .event__list { list-style: none; margin: 0; padding: 0; }
 .event__row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--p-line); font-size: 14px; }
 .event__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -62,7 +62,7 @@
 .mapview__search input::placeholder { color: var(--p-muted); }
 .mapview__top .chip { height: 48px; border-radius: 4px; font-size: 14px; font-weight: 600; background: var(--p-bg); }
 .mapview .chip[aria-pressed="true"] { background: var(--p-fg); }
-.mapview__sub { font-family: var(--p-mono); font-size: 12px; color: var(--p-muted); text-shadow: 0 0 3px var(--p-bg), 0 0 6px var(--p-bg); }
+.mapview__sub { font-size: 13px; font-weight: 500; color: var(--p-soft); text-shadow: 0 0 3px var(--p-bg), 0 0 6px var(--p-bg); }
 .mapview__msg { position: absolute; z-index: 3; top: 100px; left: 20px; right: 20px; margin: 0; padding: 10px 12px; background: var(--p-bg); border-radius: 4px; }
 /* pin: 36 px dot with a level-coloured ring and flame, name and level beside it */
 .pin { --c: var(--p-outline); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--p-fg); cursor: pointer; text-align: left; }
@@ -76,20 +76,22 @@
 .pin__txt { display: flex; flex-direction: column; gap: 1px; }
 .pin__txt[hidden] { display: none; }
 .pin__name { font-family: var(--p-display); font-weight: 800; font-size: 20px; line-height: 20px; text-transform: uppercase; text-shadow: 0 0 2px var(--p-bg), 0 0 4px var(--p-bg); white-space: nowrap; }
-.pin__lvl { font-family: var(--p-mono); font-size: 12px; line-height: 15px; color: var(--c); text-shadow: 0 0 3px var(--p-bg); white-space: nowrap; }
+.pin__lvl { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; line-height: 15px; color: var(--c); text-shadow: 0 0 3px var(--p-bg); white-space: nowrap; }
 .pin--none .pin__lvl { color: var(--p-soft); }
 /* bottom panel and venue sheet share the design's raised panel */
 .mapview__panel, .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--p-panel); border-radius: 20px 20px 0 0; box-sizing: border-box; padding: 10px 20px 20px; z-index: 2; }
 .mapview__panel { padding-bottom: 20px; display: flex; flex-direction: column; }
 .mapview__locate { position: absolute; right: 20px; bottom: calc(100% + 14px); width: 48px; height: 48px; border-radius: 24px; border: 1.5px solid var(--p-outline); background: var(--p-bg); color: var(--p-fg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.mapview__h2 { margin: 0 0 4px; font-family: var(--p-mono); font-weight: 400; font-size: 12px; color: var(--p-muted); }
+.mapview__h2 { margin: 0 0 2px; font-weight: 600; font-size: var(--role-section-size); color: var(--p-fg); }
 .mapview__dj { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--p-line); }
-.mapview__djname { font-family: var(--p-display); font-weight: 800; text-transform: uppercase; font-size: 24px; }
-.mapview__djwhen { font-family: var(--p-mono); font-size: 13px; color: var(--p-soft); white-space: nowrap; }
+.mapview__djname { font-weight: var(--role-name-weight); font-size: var(--role-name-size); }
+.mapview__djwhen { font-size: 13px; color: var(--p-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mapview__djwhen--live { color: var(--p-accent); }
 .mapview__handle { width: 36px; height: 4px; border-radius: 2px; background: var(--p-outline); margin: 0 auto 12px; }
 .mapview__all { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-weight: 600; font-size: 15px; }
 .mapview__all svg { color: var(--p-soft); }
-.sheet__x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; background: none; border: 0; color: var(--p-fg); font-size: 26px; cursor: pointer; }
+.sheet__x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--p-soft); cursor: pointer; }
+.sheet__x:hover { color: var(--p-fg); }
+.pin__trend { flex: none; }
 .chip--sm { min-height: 44px; margin: 4px 6px 0 0; padding: 0 10px; }
 .going { display: flex; align-items: center; gap: 12px; margin-top: 8px; }

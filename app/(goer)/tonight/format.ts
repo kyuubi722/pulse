@@ -6,6 +6,11 @@ export const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", {
 export const dayLabel = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: TZ }).replace(",", "");
 
+const day = (iso: string | number) => new Date(iso).toLocaleDateString("en-CA", { timeZone: TZ });
+
+// "Tonight" for an event on today's date in Bucharest, else its short date.
+export const whenLabel = (iso: string, nowMs: number) => (day(iso) === day(nowMs) ? "Tonight" : dayLabel(iso));
+
 export const weekday = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "short", timeZone: TZ });
 
 // Seeded titles repeat the venue ("Trap Night @ Club Ritmo"); the venue is shown on its own line, so drop it from the title.

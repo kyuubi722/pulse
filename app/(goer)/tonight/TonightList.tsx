@@ -32,7 +32,7 @@ export function TonightList() {
   const shown = items && (forYou ? items.filter((i) => i.tasteMatches.length > 0) : items);
 
   return (
-    <main className="pulse">
+    <section className="pulse">
       <h1 className="pulse__title">Tonight</h1>
       <span className="pulse__sub">bucharest</span>
       <input className="search" type="search" aria-label="Search venue or artist" placeholder="Search venue or artist"
@@ -69,6 +69,6 @@ export function TonightList() {
           </Link>
         ))}
       </div>
-    </main>
+    </section>
   );
 }

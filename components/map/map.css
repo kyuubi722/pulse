@@ -38,3 +38,10 @@
 .badge--taste { border-color: var(--p-packed); color: var(--p-packed); }
 .state { margin-top: 24px; color: var(--p-muted); font-size: 14px; }
 .skeleton { height: 68px; margin-top: 6px; border-radius: 4px; background: var(--p-line); opacity: .5; }
+.event__level { font-family: var(--p-mono); font-size: 14px; margin: 14px 0 4px; }
+.event__h { font-family: var(--p-display); font-weight: 800; text-transform: uppercase; font-size: 22px; margin: 22px 0 6px; }
+.event__list { list-style: none; margin: 0; padding: 0; }
+.event__row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--p-line); font-size: 14px; }
+.event__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 4px; font-size: 14px; font-weight: 600; background: var(--p-fg); color: var(--p-bg) !important; border: 1.5px solid var(--p-fg); cursor: pointer; }
+.btn--ghost { background: transparent; color: var(--p-fg) !important; border-color: var(--p-outline); }

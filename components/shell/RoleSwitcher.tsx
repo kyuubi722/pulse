@@ -55,21 +55,18 @@ export function RoleSwitcher() {
     }
   }
 
+  const roleLabel = currentValue === "goer" ? "goer" : currentValue === "admin" ? "reviewer" : "organizer";
+
+  // Looks like the design's "viewing as goer ▾" text; the native select sits on top, invisible, so it stays a real control.
   return (
-    <select
-      aria-label="Switch role"
-      value={currentValue}
-      onChange={(e) => handleChange(e.target.value)}
-      style={{
-        padding: "4px 10px",
-        borderRadius: "var(--radius-full)",
-        border: "1px solid var(--border-strong)",
-        background: "var(--bg-card)",
-        color: "var(--fg)",
-        fontSize: "var(--text-xs)",
-        fontWeight: 600,
-      }}
-    >
+    <span className="pulse-role">
+      <span aria-hidden="true">viewing as {roleLabel} ▾</span>
+      <select
+        aria-label={`Switch role, now ${roleLabel}`}
+        className="pulse-role-select"
+        value={currentValue}
+        onChange={(e) => handleChange(e.target.value)}
+      >
       <option value="goer">Goer</option>
       {state.memberships.map((m) => (
         <option key={m.venueId} value={`org:${m.venueId}`}>
@@ -86,6 +83,7 @@ export function RoleSwitcher() {
             ))
         : null}
       {state.demoMode ? <option value="admin">Demo: Reviewer</option> : null}
-    </select>
+      </select>
+    </span>
   );
 }

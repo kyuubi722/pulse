@@ -19,8 +19,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="pulse-shell">
       <header className="pulse-header">
         <Link href="/map" className="pulse-brand">
-          <span className="pulse-brand-dot" aria-hidden="true" />
-          <span>Pulse</span>
+          Pulse
         </Link>
         <RoleSwitcher />
       </header>

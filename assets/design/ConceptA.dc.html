@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept A: heat orbs map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0F}
+button{font:inherit;cursor:pointer}
+a{color:#C9A6FF}a:hover{color:#E2CCFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0A0A0F; font-family: Inter, system-ui, sans-serif; color: #F4F2FF">
+  <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; inset: 0">
+    <rect width="390" height="844" fill="#0C0C14"></rect>
+    <path d="M-20 520 C 80 470, 160 560, 250 500 S 380 430, 420 470" stroke="#16263A" stroke-width="26" fill="none"></path>
+    <g stroke="#1B1B28" stroke-width="2" fill="none">
+      <path d="M0 140 L390 210"></path><path d="M0 300 L390 260"></path><path d="M0 660 L390 600"></path>
+      <path d="M60 0 L120 844"></path><path d="M210 0 L190 844"></path><path d="M330 0 L300 844"></path>
+      <path d="M0 420 L390 380"></path><path d="M0 760 L390 740"></path>
+    </g>
+    <g stroke="#232334" stroke-width="5" fill="none"><path d="M0 360 L390 330"></path><path d="M150 0 L160 844"></path></g>
+  </svg>
+
+  <div style="position: absolute; top: 56px; left: 16px; right: 16px; display: flex; gap: 8px; align-items: center">
+    <button aria-label="Switch role, now Goer" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #3A3A52; background: #14141C; color: #F4F2FF; font-weight: 700; font-size: 13px">G</button>
+    <button style="flex: 1; height: 44px; border-radius: 22px; border: 1px solid #3A3A52; background: #14141C; color: #A09CB8; text-align: left; padding: 0 16px; font-size: 15px">Search venues or DJs</button>
+    <button style="height: 44px; border-radius: 22px; border: none; background: #B26BFF; color: #0A0A0F; padding: 0 14px; font-weight: 700; font-size: 13px">Now</button>
+  </div>
+
+  <div style="position: absolute; left: 196px; top: 236px; width: 120px; height: 120px; border-radius: 60px; background: radial-gradient(circle, rgba(255,61,139,0.55), rgba(255,61,139,0) 70%)"></div>
+  <button style="position: absolute; left: 216px; top: 280px; height: 32px; border-radius: 16px; border: 2px solid #FF3D8B; background: #0A0A0F; color: #F4F2FF; padding: 0 10px; font-weight: 700; font-size: 12px">Expirat · Packed</button>
+
+  <div style="position: absolute; left: 30px; top: 380px; width: 110px; height: 110px; border-radius: 55px; background: radial-gradient(circle, rgba(255,176,32,0.5), rgba(255,176,32,0) 70%)"></div>
+  <button style="position: absolute; left: 34px; top: 420px; height: 32px; border-radius: 16px; border: 2px solid #FFB020; background: #0A0A0F; color: #F4F2FF; padding: 0 10px; font-weight: 700; font-size: 12px">Control · Busy</button>
+
+  <div style="position: absolute; left: 240px; top: 470px; width: 80px; height: 80px; border-radius: 40px; background: radial-gradient(circle, rgba(61,200,255,0.45), rgba(61,200,255,0) 70%)"></div>
+  <button style="position: absolute; left: 236px; top: 494px; height: 32px; border-radius: 16px; border: 2px solid #3DC8FF; background: #0A0A0F; color: #F4F2FF; padding: 0 10px; font-weight: 700; font-size: 12px">Guesthouse · Warming</button>
+
+  <button style="position: absolute; left: 90px; top: 196px; height: 32px; border-radius: 16px; border: 1px dashed #6E7A99; background: #0A0A0F; color: #C3C7D6; padding: 0 10px; font-weight: 600; font-size: 12px">Quantic · Quiet</button>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #14141C; border-radius: 24px 24px 0 0; border-top: 1px solid #2A2A3A; padding: 10px 16px 34px; display: flex; flex-direction: column; gap: 14px">
+    <div style="width: 40px; height: 4px; border-radius: 2px; background: #3A3A52; align-self: center"></div>
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A09CB8">Your DJs tonight</div>
+    <div style="display: flex; gap: 10px">
+      <button style="flex: 1; min-height: 64px; border-radius: 16px; border: 1px solid #2A2A3A; background: #1E1E2A; color: #F4F2FF; text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 14px">Ioana Nox</span><span style="font-size: 12px; color: #A09CB8">Expirat · 01:00</span></button>
+      <button style="flex: 1; min-height: 64px; border-radius: 16px; border: 1px solid #2A2A3A; background: #1E1E2A; color: #F4F2FF; text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 14px">Vlad Rusu</span><span style="font-size: 12px; color: #A09CB8">Control · on now</span></button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

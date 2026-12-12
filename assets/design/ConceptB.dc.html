@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept B: live list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0F}
+button{font:inherit;cursor:pointer}
+a{color:#C9A6FF}a:hover{color:#E2CCFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0A0A0F; font-family: Inter, system-ui, sans-serif; color: #F4F2FF; display: flex; flex-direction: column">
+  <div style="height: 340px; position: relative; flex-shrink: 0">
+    <svg aria-hidden="true" width="390" height="340" viewBox="0 0 390 340" style="position: absolute; inset: 0">
+      <rect width="390" height="340" fill="#0C0C14"></rect>
+      <path d="M-20 230 C 80 190, 160 260, 250 210 S 380 160, 420 190" stroke="#16263A" stroke-width="20" fill="none"></path>
+      <g stroke="#1B1B28" stroke-width="2" fill="none"><path d="M0 110 L390 150"></path><path d="M60 0 L110 340"></path><path d="M220 0 L200 340"></path><path d="M330 0 L310 340"></path><path d="M0 290 L390 270"></path></g>
+      <circle cx="250" cy="130" r="9" fill="#FF3D8B"></circle><circle cx="250" cy="130" r="18" fill="none" stroke="#FF3D8B" stroke-opacity="0.4" stroke-width="2"></circle>
+      <circle cx="80" cy="200" r="8" fill="#FFB020"></circle>
+      <circle cx="270" cy="250" r="7" fill="#3DC8FF"></circle>
+      <circle cx="130" cy="100" r="6" fill="none" stroke="#6E7A99" stroke-width="2"></circle>
+    </svg>
+    <div style="position: absolute; top: 56px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
+      <div style="font-family: Unbounded, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.02em">pulse</div>
+      <button style="height: 44px; border-radius: 22px; border: 1px solid #3A3A52; background: #14141C; color: #F4F2FF; padding: 0 14px; font-weight: 600; font-size: 13px">Goer ▾</button>
+    </div>
+  </div>
+  <div style="flex: 1; background: #0A0A0F; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #2A2A3A">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 700">Alive now</h1>
+      <span style="font-size: 13px; color: #A09CB8">Bucharest · 23:30</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <button style="min-height: 72px; border-radius: 16px; border: 1px solid #2A2A3A; background: #14141C; color: #F4F2FF; display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left">
+        <span style="width: 8px; align-self: stretch; border-radius: 4px; background: #FF3D8B"></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px">Expirat</span><span style="font-size: 13px; color: #A09CB8">Ioana Nox on now</span></span>
+        <span style="font-weight: 700; font-size: 13px; color: #FF7FB0">Packed ↑</span>
+      </button>
+      <button style="min-height: 72px; border-radius: 16px; border: 1px solid #2A2A3A; background: #14141C; color: #F4F2FF; display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left">
+        <span style="width: 8px; align-self: stretch; border-radius: 4px; background: #FFB020"></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px">Control Club</span><span style="font-size: 13px; color: #A09CB8">Vlad Rusu on now</span></span>
+        <span style="font-weight: 700; font-size: 13px; color: #FFB020">Busy ↑</span>
+      </button>
+      <button style="min-height: 72px; border-radius: 16px; border: 1px solid #2A2A3A; background: #14141C; color: #F4F2FF; display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left">
+        <span style="width: 8px; align-self: stretch; border-radius: 4px; background: #3DC8FF"></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px">Club Guesthouse</span><span style="font-size: 13px; color: #A09CB8">MARA K at 00:30</span></span>
+        <span style="font-weight: 700; font-size: 13px; color: #3DC8FF">Warming →</span>
+      </button>
+      <button style="min-height: 72px; border-radius: 16px; border: 1px solid #2A2A3A; background: #14141C; color: #F4F2FF; display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left">
+        <span style="width: 8px; align-self: stretch; border-radius: 4px; background: #6E7A99"></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px">Quantic</span><span style="font-size: 13px; color: #A09CB8">Doors 23:00</span></span>
+        <span style="font-weight: 700; font-size: 13px; color: #C3C7D6">Quiet ↓</span>
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

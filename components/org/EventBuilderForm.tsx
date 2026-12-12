@@ -2,7 +2,7 @@
 // OWNER: dev4. Event builder UI ported from OrgEvent.dc.html and OrgSetTimes.dc.html.
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Artist, EventRow } from "@/lib/types";
 import { ArtistPicker } from "./ArtistPicker";
 import { buildEventPayload, validateEventForm, type EventFormInput, type LineupDraftRow } from "./eventForm";
@@ -18,7 +18,7 @@ interface Props {
   missingEventNotice?: boolean;
 }
 
-function emptySet(index: number): LineupDraftRow {
+function emptySet(index: number, seq = index + 1): LineupDraftRow {
   const slots = [
     ["22:00", "23:30"],
     ["23:30", "01:00"],
@@ -27,7 +27,7 @@ function emptySet(index: number): LineupDraftRow {
   ];
   const [startTime, endTime] = slots[index] ?? ["04:00", "05:30"];
   return {
-    id: `draft-s-${index + 1}-${Math.random().toString(36).slice(2, 7)}`,
+    id: `draft-s-${seq}`,
     artistId: "",
     artistName: "",
     startTime,
@@ -56,7 +56,8 @@ export function EventBuilderForm({
   const [minAge, setMinAge] = useState(initialForm?.minAge ?? "18");
   const [ticketUrl, setTicketUrl] = useState(initialForm?.ticketUrl ?? "");
   const [openTonight, setOpenTonight] = useState(initialForm?.openTonight ?? true);
-  const [sets, setSets] = useState<LineupDraftRow[]>(initialForm?.sets ?? [emptySet(0)]);
+  const [sets, setSets] = useState<LineupDraftRow[]>(initialForm?.sets ?? [emptySet(0, 1)]);
+  const nextRowSeq = useRef((initialForm?.sets.length ?? 1) + 1);
 
   const [submitting, setSubmitting] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
@@ -80,7 +81,8 @@ export function EventBuilderForm({
   };
 
   const addSet = () => {
-    setSets((prev) => [...prev, emptySet(prev.length)]);
+    const seq = nextRowSeq.current++;
+    setSets((prev) => [...prev, emptySet(prev.length, seq)]);
   };
 
   const removeSet = (idx: number) => {

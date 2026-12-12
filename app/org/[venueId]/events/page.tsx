@@ -1,4 +1,6 @@
 // OWNER: dev4. Venue, date, times, capacity, lineup with set times, entry (free or ticketed), minimum age, buy link, description, Open tonight.
+export const dynamic = "force-dynamic";
+
 import { notFound } from "next/navigation";
 import { DEMO_MODE } from "@/lib/config";
 import { serverDb } from "@/lib/supabase";

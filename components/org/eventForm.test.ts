@@ -1,9 +1,14 @@
+import React from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { setNow } from "@/lib/time";
 import type { Artist, EventRow, SetRow } from "@/lib/types";
+import { EventBuilderForm } from "./EventBuilderForm";
 import {
   bucharestOffset,
   buildDuplicateWeekPayload,
   buildEventPayload,
+  defaultEventDate,
   eventToFormInput,
   findNearMatches,
   getPickerViewMode,
@@ -209,5 +214,25 @@ describe("edit and duplicate helpers", () => {
         status: "scheduled",
       },
     ]);
+  });
+});
+
+describe("EventBuilderForm hydration determinism", () => {
+  it("renders identical HTML across passes and uses the demo clock date", () => {
+    setNow("2026-12-19T23:30:00+02:00");
+    const initialDate = defaultEventDate(new Date("2026-12-19T23:30:00+02:00"));
+    const props = {
+      venueId: "v1",
+      venueName: "Club Ritmo",
+      defaultCapacity: 500,
+      initialDate,
+      demoMode: true,
+    };
+    const first = renderToString(React.createElement(EventBuilderForm, props));
+    const second = renderToString(React.createElement(EventBuilderForm, props));
+    expect(first).toBe(second);
+    expect(first).toContain('value="2026-12-19"');
+    expect(first).toContain("draft-s-1");
+    setNow(null);
   });
 });

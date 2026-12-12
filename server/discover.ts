@@ -80,7 +80,7 @@ export function buildList(data: DiscoverData, f: DiscoverFilters, nowMs: number)
       tasteMatches: lineup.filter((a) => taste.has(a.id)).map((a) => a.name),
     });
   }
-  return out.sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt));
+  return out.sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt) || a.event.id.localeCompare(b.event.id, "en", { numeric: true }));
 }
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped Supabase rows, mapped below

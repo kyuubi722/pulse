@@ -9,13 +9,16 @@ const MIN = 60_000;
 
 type Ev = { id: string; venueId: string; startsAt: string; endsAt: string };
 type Plan = { goingShare: number; status?: "quiet" | "busy" | "packed"; reports?: "quiet" | "busy" | "packed" };
-// One plan per tonight event in turn: covers venue-only, guests-only, both (agreeing and disagreeing) and going-only.
+// One plan per tonight event (sorted by id), so the map always shows: venue-only, low confidence, guests-only packed, no data,
+// going-only, both agreeing, and guests-only busy. The hero venue is handled separately.
 const PLANS: Plan[] = [
-  { goingShare: 0.9, status: "busy" },
-  { goingShare: 0.5, reports: "packed" },
-  { goingShare: 1.3, status: "packed", reports: "packed" },
-  { goingShare: 1.4 },
-  { goingShare: 0.3, status: "packed", reports: "quiet" }, // disagree: shows low confidence
+  { goingShare: 0.9, status: "busy" }, // venue only
+  { goingShare: 0.5, status: "packed", reports: "quiet" }, // venue and guests disagree by two levels: low confidence
+  { goingShare: 0.5, reports: "packed" }, // guests only, packed
+  { goingShare: 0 }, // no data at all: "Not enough data yet"
+  { goingShare: 1.4 }, // going only, warming
+  { goingShare: 1.3, status: "busy", reports: "busy" }, // both, agreeing
+  { goingShare: 0.4, reports: "busy" }, // guests only, busy
 ];
 
 export function planSignals(events: Ev[], capacity: Record<string, number>, nowMs: number) {
@@ -24,7 +27,7 @@ export function planSignals(events: Ev[], capacity: Record<string, number>, nowM
   const reports: { venue_id: string; user_id: string; level: string; at: string }[] = [];
   const today = bucharestDay(new Date(nowMs));
   let tonight = 0;
-  for (const e of events) {
+  for (const e of [...events].sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }))) {
     const isTonight = bucharestDay(new Date(e.startsAt)) === today;
     // the hero venue only gets a few going taps, so it reads quiet until the demo adds reports
     const plan = e.venueId === HERO_VENUE ? { goingShare: 0.2 } : isTonight ? PLANS[tonight++ % PLANS.length] : { goingShare: 0.2 };

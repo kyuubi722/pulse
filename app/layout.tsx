@@ -3,7 +3,12 @@ import type { Metadata, Viewport } from "next";
 import "@/styles/tokens.css";
 import { Shell } from "@/components/shell/Shell";
 
-export const metadata: Metadata = { title: "Pulse", manifest: "/manifest.webmanifest" };
+export const metadata: Metadata = {
+  title: "Pulse",
+  manifest: "/manifest.webmanifest",
+  // iPhone "Add to Home Screen" opens without Safari's bars; the header already pads for the status bar (--safe-top).
+  appleWebApp: { capable: true, title: "Pulse", statusBarStyle: "black-translucent" },
+};
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

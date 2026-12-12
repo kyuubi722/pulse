@@ -64,6 +64,10 @@ Found when all five streams ran together on `main`. Do them in order, without wa
 17. **Sets with alerts must be deletable.** `notifications.set_id` references `sets(id)` with no `on delete` rule, so when an organizer removes an artist from a lineup after alerts went out, dev4's lineup save fails. Add `supabase/migrations/0003_notifications_cascade.sql` that recreates `notifications_set_id_fkey` with `on delete cascade`. Apply it with `npx supabase migration up` (not `db reset`, which wipes the shared database dev2 is using).
     Done when: deleting a set that has a notification works and removes its notifications, and a test or a short SQL check proves it.
 
+## Redesign
+
+You own no screens, so you have no redesign tasks. Do not edit any frontend file during the redesign. If a redesigned screen shows wrong or odd demo data (names, times, genres, levels), fix it in `seed/` and tell the lead before you run any reset, because a reset changes what everyone's screens show.
+
 ## Merge points
 
 Hour 8: schema, seed, tests on `main`. Hour 16: discovery, map query, reports real. Hour 22: signals script and reset.

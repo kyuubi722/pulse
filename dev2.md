@@ -61,6 +61,24 @@ Found when all five streams ran together on `main`. Do them in order, without wa
 15. **Use the shared level colours.** dev5 is setting the crowd-level colours in `styles/tokens.css` to the design values. When that is on `main`, replace your local `--p-quiet`, `--p-warming`, `--p-busy`, `--p-packed` with `var(--level-quiet)` and so on. If it is not on `main` yet, skip this task and say so; your current values already match the design.
     Done when: pins, cards and badges use the shared variables and look the same as the dashboard's level colour.
 
+## Redesign (after the functional tasks)
+
+The lead runs these with subagents, one per task, each in its own worktree and branch, and merges them after you approve the screenshots. If you run one yourself, tell the lead first so two agents never edit the same files.
+
+Respect the design by heart. For every screen:
+- Open its file in `assets/design/` (see the table in `assets/design/README.md`) and treat it as the spec: layout, order of elements, colours, font families, font sizes and weights, letter spacing, spacing, borders, corner radius, icons and wording. Copy the values from its inline styles; do not invent new ones.
+- Render the design file in a browser at 390 x 844 and screenshot it next to your screen at the same size. Fix every visible difference you can; list the rest in your report with the reason.
+- The only allowed differences: anything `assets/design/README.md` says to skip (no scans, check-in, "est. inside", "Estimated" or "Verified"; use the crowd level and its source label instead), real data instead of the design's sample text, and states the design does not show (build those from the nearest screen).
+- Level colours: quiet `#B3A7A2`, warming `#FF7A52`, busy `#FF9A1F`, packed `#FFE066`.
+- Looks only: every behaviour, link, API call and "done when" from your earlier tasks must still work. Typecheck and tests green, then the usual test-before-push.
+- Keep it accessible: real buttons and links, labels on icon buttons, 44 px touch targets, 4.5:1 text contrast.
+- The header and bottom nav are dev5's: do not restyle them here.
+
+R1. **Map home.** `/map` from `Main.dc.html`. Files: `components/map/`, `app/(goer)/map/`.
+    Done when: side-by-side screenshots of `/map`, a tapped pin's sheet and "Happening now" on match the design apart from the allowed differences.
+R2. **Tonight, event and venue pages.** `/tonight` from `GoerList.dc.html`; `/venue/[id]` and `/event/[id]` from `Venue.dc.html`, with `VenueNoData.dc.html` for "Not enough data yet", the `CheckIn*` files for the Report crowd states (location ask, success, `too_soon`, `outside_venue`) and `WebShare.dc.html` for the shared link. Files: `app/(goer)/tonight/`, `app/(goer)/event/`, `app/(goer)/venue/`, plus a new `app/(goer)/goer.css`. These pages import `components/map/map.css` today: move their styles into `goer.css` and stop importing `map.css`; do not edit `components/map/` (that is R1).
+    Done when: side-by-side screenshots of `/tonight`, an event page with a set on stage, a venue with not enough data, and each Report crowd state match the design apart from the allowed differences.
+
 ## Merge points
 
 Hour 8: tonight list and event page. Hour 16: map, going, report crowd. Hour 22: real reads, realtime, polish.

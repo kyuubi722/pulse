@@ -12,7 +12,12 @@ export function OrgDashboardRealtime() {
   const router = useRouter();
 
   useEffect(() => {
-    const db = browserDb();
+    let db: ReturnType<typeof browserDb>;
+    try {
+      db = browserDb();
+    } catch {
+      return;
+    }
     let timer: ReturnType<typeof setTimeout> | undefined;
     const bump = () => {
       clearTimeout(timer);

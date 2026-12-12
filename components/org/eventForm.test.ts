@@ -149,7 +149,16 @@ describe("edit and duplicate helpers", () => {
       endsTime: "05:00",
       openTonight: true,
     });
-    expect(form.sets[0]).toMatchObject({ id: "s1", artistId: "a4", artistName: "Rashid", startTime: "23:00", endTime: "00:30" });
+    expect(form.sets[0]).toMatchObject({
+      id: "s1",
+      artistId: "a4",
+      artistName: "Rashid",
+      startTime: "23:00",
+      endTime: "00:30",
+      status: "live",
+    });
+    const rebuilt = buildEventPayload(form, "fallback");
+    expect(rebuilt.sets[0].status).toBe("live");
   });
 
   it("duplicates an event as a draft 7 days later with the same lineup structure", () => {

@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { normalizeName } from "@/lib/names";
 import type { Artist } from "@/lib/types";
-import { findNearMatches } from "./eventForm";
+import { getPickerViewMode } from "./eventForm";
 
 interface Props {
   rowId: string;
@@ -21,14 +21,14 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [nearMatches, setNearMatches] = useState<Artist[] | null>(null);
+  const [dismissedSuggestions, setDismissedSuggestions] = useState(false);
 
   useEffect(() => {
     if (!editing) return;
     const trimmed = query.trim();
     if (!normalizeName(trimmed)) {
       setResults([]);
-      setNearMatches(null);
+      setDismissedSuggestions(false);
       setError(null);
       return;
     }
@@ -44,7 +44,6 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
         if (!res.ok) throw new Error(`Search failed (${res.status})`);
         const data = (await res.json()) as Artist[];
         setResults(data);
-        setNearMatches(null);
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           setError("Artist search unavailable right now.");
@@ -66,7 +65,7 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
     setEditing(false);
     setQuery("");
     setResults([]);
-    setNearMatches(null);
+    setDismissedSuggestions(false);
     setError(null);
   };
 
@@ -94,33 +93,6 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
     }
   };
 
-  // Before creating a new artist, run a near-match check and surface "Did you mean ...?" if any candidates match.
-  const startAddArtist = async () => {
-    const clean = query.trim();
-    const key = normalizeName(clean);
-    if (!key) return;
-    setError(null);
-
-    let candidates = results;
-    if (candidates.length === 0 && key.length >= 3) {
-      try {
-        const prefix = key.slice(0, 3);
-        const res = await fetch(`/api/artists/search?q=${encodeURIComponent(prefix)}`);
-        if (res.ok) candidates = (await res.json()) as Artist[];
-      } catch {
-        // Fall through to direct creation if relaxed lookup fails.
-      }
-    }
-
-    const near = findNearMatches(clean, candidates);
-    if (near.length > 0) {
-      setNearMatches(near);
-      return;
-    }
-
-    await createPending();
-  };
-
   if (!editing && artistId) {
     return (
       <div className="org__picked">
@@ -134,6 +106,7 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
           onClick={() => {
             setEditing(true);
             setQuery(artistName);
+            setDismissedSuggestions(false);
           }}
         >
           Change
@@ -143,8 +116,14 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
   }
 
   const trimmed = query.trim();
-  const hasSearchKey = normalizeName(trimmed).length > 0;
-  const exactMatch = results.some((a) => normalizeName(a.name) === normalizeName(trimmed));
+  const mode = getPickerViewMode({
+    query: trimmed,
+    loading,
+    results,
+    dismissedSuggestions,
+  });
+  const suggestionPrompt =
+    results.length === 1 ? `Did you mean ${results[0].name}?` : "Did you mean ...?";
 
   return (
     <div className="org__picker">
@@ -157,7 +136,10 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
           type="text"
           className="org__input"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setDismissedSuggestions(false);
+          }}
           placeholder="Search artist (e.g. CandyBoy)"
           autoComplete="off"
         />
@@ -168,10 +150,10 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
         )}
       </div>
 
-      {loading && <span className="org__sub">Searching artists...</span>}
+      {mode === "searching" && <span className="org__sub">Searching artists...</span>}
       {error && <span className="org__status org__status--error">{error}</span>}
 
-      {results.length > 0 && !nearMatches && (
+      {mode === "exact" && (
         <div className="org__results" role="listbox" aria-label="Matching artists">
           {results.map((artist) => (
             <button
@@ -187,22 +169,11 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
         </div>
       )}
 
-      {hasSearchKey && !loading && !exactMatch && !nearMatches && (
-        <button
-          type="button"
-          className="org__btn org__btn--secondary"
-          disabled={creating}
-          onClick={startAddArtist}
-        >
-          {creating ? "Adding artist..." : `Add new artist "${trimmed}"`}
-        </button>
-      )}
-
-      {nearMatches && nearMatches.length > 0 && (
+      {mode === "suggest" && (
         <div className="org__did-you-mean" role="region" aria-label="Did you mean">
-          <span className="org__label">Did you mean ...?</span>
-          <div className="org__results">
-            {nearMatches.map((artist) => (
+          <span className="org__label">{suggestionPrompt}</span>
+          <div className="org__results" role="listbox" aria-label="Suggested artists">
+            {results.map((artist) => (
               <button
                 key={artist.id}
                 type="button"
@@ -217,12 +188,22 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
           <button
             type="button"
             className="org__btn org__btn--secondary"
-            disabled={creating}
-            onClick={createPending}
+            onClick={() => setDismissedSuggestions(true)}
           >
-            {creating ? "Creating..." : `No, add "${trimmed}" as unverified`}
+            None of these
           </button>
         </div>
+      )}
+
+      {mode === "add" && (
+        <button
+          type="button"
+          className="org__btn org__btn--secondary"
+          disabled={creating}
+          onClick={createPending}
+        >
+          {creating ? "Adding artist..." : `Add new artist "${trimmed}"`}
+        </button>
       )}
     </div>
   );

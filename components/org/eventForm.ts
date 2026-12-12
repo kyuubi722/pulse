@@ -169,6 +169,24 @@ export function buildEventPayload(
   return { event, sets };
 }
 
+export type PickerViewMode = "idle" | "searching" | "exact" | "suggest" | "add";
+
+// Determines whether the artist picker shows exact results, "Did you mean ...?" suggestions, or "Add new artist".
+export function getPickerViewMode(input: {
+  query: string;
+  loading: boolean;
+  results: Artist[];
+  dismissedSuggestions: boolean;
+}): PickerViewMode {
+  const key = normalizeName(input.query);
+  if (!key) return "idle";
+  if (input.loading) return "searching";
+  const exact = input.results.some((a) => normalizeName(a.name) === key);
+  if (exact) return "exact";
+  if (input.results.length > 0 && !input.dismissedSuggestions) return "suggest";
+  return "add";
+}
+
 // Ranks close artist matches for the "Did you mean ...?" confirmation step.
 export function findNearMatches(query: string, candidates: Artist[]): Artist[] {
   const key = normalizeName(query);

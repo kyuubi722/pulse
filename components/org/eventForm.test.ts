@@ -6,6 +6,7 @@ import {
   buildEventPayload,
   eventToFormInput,
   findNearMatches,
+  getPickerViewMode,
   resolveEventWindow,
   resolveSetWindow,
   validateEventForm,
@@ -112,6 +113,31 @@ describe("findNearMatches", () => {
     expect(findNearMatches("candy boy", pool).map((a) => a.name)).toEqual(["CandyBoy"]);
     expect(findNearMatches("candyboi", pool).map((a) => a.name)).toEqual(["CandyBoy"]);
     expect(findNearMatches("", pool)).toEqual([]);
+  });
+});
+
+describe("getPickerViewMode", () => {
+  const killa: Artist = { id: "a-killa", name: "Killa Fonic", tags: ["ro_urban"] };
+
+  it("suggests close matches and hides Add new artist until 'None of these' is tapped", () => {
+    expect(
+      getPickerViewMode({ query: "kilafonic", loading: false, results: [killa], dismissedSuggestions: false }),
+    ).toBe("suggest");
+    expect(
+      getPickerViewMode({ query: "kilafonic", loading: false, results: [killa], dismissedSuggestions: true }),
+    ).toBe("add");
+  });
+
+  it("shows Add new artist straight away when there are no results", () => {
+    expect(
+      getPickerViewMode({ query: "candyboi", loading: false, results: [], dismissedSuggestions: false }),
+    ).toBe("add");
+  });
+
+  it("shows exact matches without Add new artist", () => {
+    expect(
+      getPickerViewMode({ query: "Killa Fonic", loading: false, results: [killa], dismissedSuggestions: false }),
+    ).toBe("exact");
   });
 });
 

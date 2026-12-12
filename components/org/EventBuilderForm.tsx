@@ -1,0 +1,401 @@
+"use client";
+// OWNER: dev4. Event builder UI ported from OrgEvent.dc.html and OrgSetTimes.dc.html.
+
+import Link from "next/link";
+import { useState } from "react";
+import type { Artist, EventRow } from "@/lib/types";
+import { ArtistPicker } from "./ArtistPicker";
+import { buildEventPayload, validateEventForm, type LineupDraftRow } from "./eventForm";
+import "./org.css";
+
+interface Props {
+  venueId: string;
+  venueName: string;
+  defaultCapacity: number;
+  initialDate: string;
+  demoMode: boolean;
+}
+
+function emptySet(index: number): LineupDraftRow {
+  const slots = [
+    ["22:00", "23:30"],
+    ["23:30", "01:00"],
+    ["01:00", "02:30"],
+    ["02:30", "04:00"],
+  ];
+  const [startTime, endTime] = slots[index] ?? ["04:00", "05:30"];
+  return {
+    id: `draft-s-${index + 1}-${Math.random().toString(36).slice(2, 7)}`,
+    artistId: "",
+    artistName: "",
+    startTime,
+    endTime,
+  };
+}
+
+export function EventBuilderForm({ venueId, venueName, defaultCapacity, initialDate, demoMode }: Props) {
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState(initialDate);
+  const [doorsTime, setDoorsTime] = useState("22:00");
+  const [endsTime, setEndsTime] = useState("05:00");
+  const [capacity, setCapacity] = useState(String(defaultCapacity));
+  const [description, setDescription] = useState("");
+  const [entry, setEntry] = useState<"free" | "ticketed">("free");
+  const [minAge, setMinAge] = useState("18");
+  const [ticketUrl, setTicketUrl] = useState("");
+  const [openTonight, setOpenTonight] = useState(true);
+  const [sets, setSets] = useState<LineupDraftRow[]>([emptySet(0)]);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [savedEvent, setSavedEvent] = useState<EventRow | null>(null);
+
+  const updateSet = (idx: number, patch: Partial<LineupDraftRow>) => {
+    setSets((prev) => prev.map((row, i) => (i === idx ? { ...row, ...patch } : row)));
+  };
+
+  const selectArtist = (idx: number, artist: Artist) => {
+    updateSet(idx, {
+      artistId: artist.id,
+      artistName: artist.name,
+      artistPending: Boolean(artist.pending),
+    });
+  };
+
+  const addSet = () => {
+    setSets((prev) => [...prev, emptySet(prev.length)]);
+  };
+
+  const removeSet = (idx: number) => {
+    setSets((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSavedEvent(null);
+
+    const formInput = {
+      venueId,
+      title,
+      date,
+      doorsTime,
+      endsTime,
+      capacity,
+      description,
+      entry,
+      minAge,
+      ticketUrl,
+      openTonight,
+      sets,
+    };
+
+    const validationError = validateEventForm(formInput);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    const generatedId = `ev-${venueId}-${Date.now().toString(36)}`;
+    const payload = buildEventPayload(formInput, generatedId);
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/events", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `Save failed (${res.status})`);
+      }
+      const saved = (await res.json()) as EventRow;
+      setSavedEvent(saved);
+    } catch (err) {
+      setError((err as Error).message || "Could not save event.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="org">
+      <header className="org__header">
+        <div className="org__topbar">
+          <Link href={`/org/${venueId}`} className="org__back" aria-label="Back">
+            <svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </Link>
+        </div>
+        <h1 className="org__title">New event</h1>
+        <span className="org__sub">
+          {venueName.toLowerCase()} · capacity {capacity || defaultCapacity}
+          {demoMode ? " · demo data" : ""}
+        </span>
+      </header>
+
+      <form className="org__form" onSubmit={handleSubmit} noValidate>
+        <div className="org__field">
+          <label className="org__label" htmlFor="ev-title">
+            Event name
+          </label>
+          <input
+            id="ev-title"
+            type="text"
+            className="org__input"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Friday Late"
+            required
+          />
+        </div>
+
+        <div className="org__row org__row--date">
+          <div className="org__field">
+            <label className="org__label" htmlFor="ev-date">
+              Date
+            </label>
+            <input
+              id="ev-date"
+              type="date"
+              className="org__input org__input--mono"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+            />
+          </div>
+          <div className="org__field">
+            <label className="org__label" htmlFor="ev-doors">
+              Doors
+            </label>
+            <input
+              id="ev-doors"
+              type="text"
+              inputMode="numeric"
+              className="org__input org__input--mono"
+              value={doorsTime}
+              onChange={(e) => setDoorsTime(e.target.value)}
+              placeholder="22:00"
+              required
+            />
+          </div>
+          <div className="org__field">
+            <label className="org__label" htmlFor="ev-ends">
+              Ends
+            </label>
+            <input
+              id="ev-ends"
+              type="text"
+              inputMode="numeric"
+              className="org__input org__input--mono"
+              value={endsTime}
+              onChange={(e) => setEndsTime(e.target.value)}
+              placeholder="05:00"
+              required
+            />
+          </div>
+        </div>
+
+        <div className="org__row">
+          <div className="org__field">
+            <label className="org__label" htmlFor="ev-cap">
+              Capacity
+            </label>
+            <input
+              id="ev-cap"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              className="org__input org__input--mono"
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+            />
+          </div>
+          <div className="org__field">
+            <label className="org__label" htmlFor="ev-age">
+              Minimum age
+            </label>
+            <input
+              id="ev-age"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              className="org__input org__input--mono"
+              value={minAge}
+              onChange={(e) => setMinAge(e.target.value)}
+              placeholder="18"
+            />
+          </div>
+        </div>
+
+        <div className="org__field">
+          <span className="org__label">Entry</span>
+          <div className="org__chips" role="group" aria-label="Entry type">
+            <button
+              type="button"
+              className="org__chip"
+              aria-pressed={entry === "free"}
+              onClick={() => setEntry("free")}
+            >
+              Free
+            </button>
+            <button
+              type="button"
+              className="org__chip"
+              aria-pressed={entry === "ticketed"}
+              onClick={() => setEntry("ticketed")}
+            >
+              Ticketed
+            </button>
+          </div>
+        </div>
+
+        <div className="org__field">
+          <label className="org__label" htmlFor="ev-ticket-url">
+            {entry === "ticketed" ? "Buy link" : "Official venue page"}
+          </label>
+          <input
+            id="ev-ticket-url"
+            type="url"
+            className="org__input"
+            value={ticketUrl}
+            onChange={(e) => setTicketUrl(e.target.value)}
+            placeholder="https://..."
+          />
+        </div>
+
+        <div className="org__field">
+          <label className="org__label" htmlFor="ev-desc">
+            Description
+          </label>
+          <textarea
+            id="ev-desc"
+            className="org__textarea"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Genres, door notes, sound..."
+          />
+        </div>
+
+        <label className="org__switch-row" htmlFor="ev-open">
+          <span className="org__switch-text">
+            <span className="org__switch-title">Open tonight</span>
+            <span className="org__switch-hint">
+              {openTonight
+                ? "Goes live on the map and Tonight list when saved."
+                : "Saved as draft; hidden from the public map."}
+            </span>
+          </span>
+          <input
+            id="ev-open"
+            type="checkbox"
+            className="sw"
+            checked={openTonight}
+            onChange={(e) => setOpenTonight(e.target.checked)}
+          />
+        </label>
+
+        <div className="org__lineup">
+          <span className="org__lineup-head">
+            lineup · {sets.length} {sets.length === 1 ? "set" : "sets"}
+          </span>
+
+          {sets.map((row, idx) => (
+            <div key={row.id} className="org__set-row">
+              <div className="org__set-times">
+                <label className="sr" htmlFor={`set-start-${row.id}`}>
+                  Set {idx + 1} start
+                </label>
+                <input
+                  id={`set-start-${row.id}`}
+                  type="text"
+                  inputMode="numeric"
+                  className="org__input org__input--mono org__set-time-input"
+                  value={row.startTime}
+                  onChange={(e) => updateSet(idx, { startTime: e.target.value })}
+                  aria-label={`Set ${idx + 1} start`}
+                />
+                <span className="org__sub">–</span>
+                <label className="sr" htmlFor={`set-end-${row.id}`}>
+                  Set {idx + 1} end
+                </label>
+                <input
+                  id={`set-end-${row.id}`}
+                  type="text"
+                  inputMode="numeric"
+                  className="org__input org__input--mono org__set-time-input"
+                  value={row.endTime}
+                  onChange={(e) => updateSet(idx, { endTime: e.target.value })}
+                  aria-label={`Set ${idx + 1} end`}
+                />
+                <button
+                  type="button"
+                  className="org__icon-btn"
+                  onClick={() => removeSet(idx)}
+                  aria-label={`Remove set ${idx + 1}`}
+                >
+                  Remove
+                </button>
+              </div>
+
+              <ArtistPicker
+                rowId={row.id}
+                artistId={row.artistId}
+                artistName={row.artistName}
+                artistPending={row.artistPending}
+                onSelect={(artist) => selectArtist(idx, artist)}
+              />
+            </div>
+          ))}
+
+          <div>
+            <button type="button" className="org__link-btn" onClick={addSet}>
+              Add set
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div className="org__status org__status--error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {savedEvent && (
+          <div className="org__status org__status--ok" role="status">
+            Saved <strong>{savedEvent.title}</strong> ({savedEvent.status}) · ID{" "}
+            <code>{savedEvent.id}</code>
+          </div>
+        )}
+
+        <div className="org__cta">
+          <span className="org__switch-hint">
+            {openTonight
+              ? "Goes live on the map as soon as you publish."
+              : "Saved as draft until you switch Open tonight on."}
+          </span>
+          <button type="submit" className="org__btn" disabled={submitting}>
+            {submitting
+              ? "Saving..."
+              : openTonight
+                ? "Publish event"
+                : "Save draft"}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}

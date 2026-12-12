@@ -36,7 +36,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               data-active={active ? "true" : "false"}
               aria-current={active ? "page" : undefined}
             >
-              <Icon name={item.icon} size={22} />
+              <Icon name={item.icon} size={20} />
               <span>{item.label}</span>
             </Link>
           );

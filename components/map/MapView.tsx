@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { EventListItem, MapVenue } from "@/lib/types";
 import { levelLabel, sourceLabel } from "./labels";
 import { BUCHAREST, eventByVenue, heatGeoJson, isHappeningNow, nearby } from "./mapData";
+import { useRealtimeVenues } from "./useRealtimeVenues";
 import "./map.css";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
@@ -22,12 +23,14 @@ export function MapView() {
   const [sel, setSel] = useState<string | null>(null);
   const fitted = useRef(false);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     Promise.all([fetch("/api/map-venues"), fetch("/api/discover")])
       .then(async ([a, b]) => { if (!a.ok || !b.ok) throw new Error(); return [await a.json(), await b.json()] as [MapVenue[], EventListItem[]]; })
-      .then(([v, d]) => { setVenues(v); setEvents(eventByVenue(d)); })
+      .then(([v, d]) => { setVenues(v); setEvents(eventByVenue(d)); setError(false); })
       .catch(() => setError(true));
   }, []);
+  useEffect(load, [load]);
+  useRealtimeVenues(load);
 
   useEffect(() => {
     let dead = false;

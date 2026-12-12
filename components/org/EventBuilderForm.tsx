@@ -219,8 +219,8 @@ export function EventBuilderForm({
         </div>
         <h1 className="org__title">{editingEventId ? "Edit event" : "New event"}</h1>
         <span className="org__sub">
-          {venueName.toLowerCase()} · capacity {capacity || defaultCapacity}
-          {demoMode ? " · demo data" : ""}
+          {venueName} · Capacity {capacity || defaultCapacity}
+          {demoMode ? " · Demo data" : ""}
         </span>
       </header>
 
@@ -393,9 +393,9 @@ export function EventBuilderForm({
         </label>
 
         <div className="org__lineup">
-          <span className="org__lineup-head">
-            lineup · {sets.length} {sets.length === 1 ? "set" : "sets"}
-          </span>
+          <h2 className="org__lineup-head">
+            Lineup <span className="org__count">{sets.length}</span>
+          </h2>
 
           {sets.length === 0 && (
             <div className="org__empty">

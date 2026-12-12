@@ -201,8 +201,8 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
         </div>
         <h1 className="org__title">Live stage</h1>
         <span className="org__sub">
-          {(currentEvent?.title ?? "no active event").toLowerCase()} · {venueName.toLowerCase()}
-          {demoMode ? " · demo data" : ""}
+          {currentEvent?.title ?? "No active event"} · {venueName}
+          {demoMode ? " · Demo data" : ""}
         </span>
       </header>
 
@@ -218,7 +218,7 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
         <>
           <div className="org__stage-hero">
             <div className="org__stage-now">
-              <span className="org__label">on stage now</span>
+              <span className="org__label">On stage now</span>
               <span className="org__stage-artist">{liveSet ? liveSet.artistName : "Nobody live yet"}</span>
               {liveSet && <span className="org__stage-until">until {hhmm(liveSet.endsAt)}</span>}
             </div>
@@ -226,7 +226,7 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
             {upNext && (
               <div className="org__stage-next">
                 <div className="org__switch-text">
-                  <span className="org__label">up next</span>
+                  <span className="org__label">Up next</span>
                   <span className="org__stage-next-name">{upNext.artistName}</span>
                 </div>
                 <span className="org__stage-until">{hhmm(upNext.startsAt)}</span>
@@ -267,7 +267,7 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
           )}
 
           <div className="org__venue-status">
-            <span className="org__label">venue says (optional)</span>
+            <span className="org__label">Venue says (optional)</span>
             <span className="org__switch-hint">
               {currentEvent.status === "open"
                 ? "Shown on the map labelled “Venue says”."
@@ -290,9 +290,9 @@ export function LiveStagePanel({ venueId, venueName, event, initialSets, initial
           </div>
 
           <div className="org__lineup">
-            <span className="org__lineup-head">
-              lineup · {sets.length} {sets.length === 1 ? "set" : "sets"}
-            </span>
+            <h2 className="org__lineup-head">
+              Lineup <span className="org__count">{sets.length}</span>
+            </h2>
 
             {sets.length === 0 && (
               <div className="org__empty">

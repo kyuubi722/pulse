@@ -46,7 +46,7 @@
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 4px; font-size: 14px; font-weight: 600; background: var(--p-fg); color: var(--p-bg) !important; border: 1.5px solid var(--p-fg); cursor: pointer; }
 .btn--ghost { background: transparent; color: var(--p-fg) !important; border-color: var(--p-outline); }
 /* map screen */
-.mapview { position: relative; padding: 0; height: calc(100vh - 110px); min-height: 480px; overflow: hidden; }
+.mapview { position: relative; padding: 0; height: calc(100dvh - 142px); min-height: 480px; overflow: hidden; }
 .mapview__map { position: absolute; inset: 0; }
 .mapview__top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .mapview__top > * { pointer-events: auto; }

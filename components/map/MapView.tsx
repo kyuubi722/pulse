@@ -15,11 +15,13 @@ export function MapView() {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef<Marker[]>([]);
-  const [ready, setReady] = useState(false);
+  const [created, setCreated] = useState(false); // map object exists: pins can be placed even if tiles fail
+  const [ready, setReady] = useState(false); // style loaded: the heat layer can be added
+  const [tilesFailed, setTilesFailed] = useState(false);
   const [venues, setVenues] = useState<MapVenue[] | null>(null);
   const [events, setEvents] = useState<Map<string, string>>(new Map());
   const [error, setError] = useState(false);
-  const [now, setNow] = useState(true);
+  const [now, setNow] = useState(false); // all venues by default; the chip narrows to what is on right now
   const [sel, setSel] = useState<string | null>(null);
   const fitted = useRef(false);
 
@@ -38,7 +40,10 @@ export function MapView() {
       if (dead || !el.current) return;
       ml.setWorkerUrl(`${window.location.origin}/api/venues/maplibre/maplibre-gl-worker.mjs`);
       const m = new ml.Map({ container: el.current, style: STYLE, center: BUCHAREST, zoom: 12.3, attributionControl: { compact: true } });
+      setCreated(true);
+      m.on("error", (e) => { if ((e as { sourceId?: string }).sourceId || !m.isStyleLoaded()) setTilesFailed(true); }); // missing sprite images also raise "error"; ignore those
       m.on("load", () => {
+        setTilesFailed(false);
         const css = getComputedStyle(el.current!);
         const c = (n: string) => css.getPropertyValue(n).trim();
         m.addSource("heat", { type: "geojson", data: heatGeoJson([]) });
@@ -53,22 +58,22 @@ export function MapView() {
       });
       map.current = m;
     });
-    return () => { dead = true; map.current?.remove(); map.current = null; setReady(false); };
+    return () => { dead = true; map.current?.remove(); map.current = null; setReady(false); setCreated(false); };
   }, []);
 
   const shown = venues?.filter((v) => !now || isHappeningNow(v)) ?? [];
 
   useEffect(() => {
     const m = map.current;
-    if (!m || !ready || !venues) return;
-    (m.getSource("heat") as import("maplibre-gl").GeoJSONSource).setData(heatGeoJson(shown));
+    if (!m || !created || !venues) return;
+    (m.getSource("heat") as import("maplibre-gl").GeoJSONSource | undefined)?.setData(heatGeoJson(shown));
     markers.current.forEach((k) => k.remove());
     import("maplibre-gl").then((ml) => {
       if (!fitted.current && venues.length) { // show every tonight venue once, whatever the filter
         fitted.current = true;
         const b = new ml.LngLatBounds();
         venues.forEach((v) => b.extend([v.lng, v.lat]));
-        m.fitBounds(b, { padding: { top: 90, bottom: 60, left: 50, right: 50 }, maxZoom: 14, duration: 0 });
+        m.fitBounds(b, { padding: { top: 90, bottom: 130, left: 50, right: 50 }, maxZoom: 14, duration: 0 });
       }
       markers.current = shown.map((v) => {
         const b = document.createElement("button");
@@ -82,7 +87,7 @@ export function MapView() {
     });
   // shown is derived from venues + now
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, venues, now]);
+  }, [created, ready, venues, now]);
 
   const s = venues?.find((v) => v.venueId === sel);
   const eventId = s && events.get(s.venueId);
@@ -95,6 +100,8 @@ export function MapView() {
         <h1 className="pulse__title mapview__h">Live map</h1>
         <button type="button" className="chip" aria-pressed={now} onClick={() => { setNow(!now); setSel(null); }}>Happening now</button>
       </div>
+      {!ready && !tilesFailed && <p className="state mapview__msg" role="status">Loading map…</p>}
+      {tilesFailed && <p className="state mapview__msg" role="alert">The map tiles could not load. Check your connection. Venues are still listed on Tonight.</p>}
       {error && <p className="state mapview__msg" role="alert">Could not load venues. Try again in a moment.</p>}
       {!error && !venues && <p className="state mapview__msg">Loading venues…</p>}
       {venues && shown.length === 0 && <p className="state mapview__msg">Nothing happening right now. Turn off the filter to see tonight&apos;s venues.</p>}

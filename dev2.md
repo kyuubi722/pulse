@@ -35,6 +35,23 @@ Scope: Pulse is the single source of truth for what is on tonight for young adul
    Done when: inserting a report in Studio changes a pin within 5 seconds.
 8. **Support (hour 22 to 24).** Demo run-through on a phone-sized browser; fix what breaks in your files.
 
+## Follow-up tasks (after the 8 above; all inside your own files)
+
+Tasks 1 to 8 are done and merged. Do 9 to 13 in order. None of them needs anyone else, so do not wait for a reply. Touch only your own files; if you see a problem in someone else's area, tell the team lead and let the owner fix it. When all are done, report on the "done when" lines and stop.
+
+9. **Re-check on the latest main.** `git fetch && git rebase origin/main`, then run your "done when" checks for tasks 1 to 8 again on port 3012.
+   Done when: every check passes on the rebased branch, or you have listed what fails.
+10. **Show every venue by default.** Judges should see all 8 venues the moment the map opens. Make "Happening now" start off (all venues shown); tapping it filters as it does now.
+    Done when: `/map` shows 8 pins on first load, and tapping "Happening now" shows 6.
+11. **Map loading and edges.** While the tiles download, show a "Loading map..." message over the map, and a clear message if the tiles fail. Add bottom padding to the initial fit so no pin sits under the OpenFreeMap credit or the nav.
+    Done when: on a slow load the user never sees a blank black box, and every pin is fully visible at 390 x 844.
+12. **Test the paths you have not tried.** In the browser: Report crowd `no_event` (a venue with no live event) and `outside_venue` (run with `DEMO_MODE=false` on your port only, then switch back), the ticket link click (check a `ticket_clicks` row appears, then delete it), the share link in a private window, and the "Also close by" chooser on the three overlapping pins. Fix anything that breaks in your files.
+    Done when: each path shows the right message or result, and you removed every test row you created.
+13. **Clean up your test data.** Delete any rows you created in the shared database (going, reports, ticket_clicks, venue_status). Leave rows you did not create.
+    Done when: you can list what you removed.
+
+Known limits, do not fix: low confidence is not shown on Tonight cards (no field for it), and taste matches are always empty on the event page (no user id). Both are by design for this prototype.
+
 ## Merge points
 
 Hour 8: tonight list and event page. Hour 16: map, going, report crowd. Hour 22: real reads, realtime, polish.

@@ -1,4 +1,5 @@
 // OWNER: dev5. Replay, clock control, reset.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DEMO_MODE } from "@/lib/config";
 import { serverDb } from "@/lib/supabase";
 import { now, setNow } from "@/lib/time";
@@ -18,11 +19,26 @@ function offsetIso(base: Date, minutesOffset: number): string {
   return new Date(base.getTime() + minutesOffset * 60_000).toISOString();
 }
 
-export async function setDemoClock(iso: string | null): Promise<DemoActionResult> {
+export function writeDemoClockEnv(iso: string | null, envPath = ".env.local"): void {
+  const value = iso ?? "";
+  const line = `DEMO_CLOCK=${value}`;
+  if (!existsSync(/*turbopackIgnore: true*/ envPath)) {
+    writeFileSync(envPath, `${line}\n`, "utf8");
+    return;
+  }
+  const env = readFileSync(/*turbopackIgnore: true*/ envPath, "utf8");
+  const next = /^DEMO_CLOCK=.*$/m.test(env)
+    ? env.replace(/^DEMO_CLOCK=.*$/m, line)
+    : `${env.endsWith("\n") || env === "" ? env : `${env}\n`}${line}\n`;
+  writeFileSync(envPath, next, "utf8");
+}
+
+export async function setDemoClock(iso: string | null, envPath = ".env.local"): Promise<DemoActionResult> {
   if (!DEMO_MODE) {
     return { ok: false, now: now().toISOString(), error: "demo_mode_off" };
   }
   setNow(iso);
+  writeDemoClockEnv(iso, envPath);
   return { ok: true, now: now().toISOString(), message: iso ? `Clock set to ${iso}` : "Clock reset to live time" };
 }
 
@@ -79,12 +95,13 @@ export async function replayHeroEvent(): Promise<DemoActionResult> {
   };
 }
 
-export async function resetDemo(): Promise<DemoActionResult> {
+export async function resetDemo(envPath = ".env.local"): Promise<DemoActionResult> {
   if (!DEMO_MODE) {
     return { ok: false, now: now().toISOString(), error: "demo_mode_off" };
   }
 
   setNow(null);
+  writeDemoClockEnv(null, envPath);
   const current = now();
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {

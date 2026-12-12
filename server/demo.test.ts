@@ -1,3 +1,6 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setNow } from "@/lib/time";
 
@@ -20,17 +23,31 @@ describe("server/demo", () => {
   it("updates now() when DEMO_MODE is on and reports missing service key cleanly", async () => {
     vi.stubEnv("DEMO_MODE", "true");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
-    const { setDemoClock, replayHeroEvent, resetDemo } = await import("@/server/demo");
+    const dir = mkdtempSync(path.join(tmpdir(), "pulse-demo-test-"));
+    const envPath = path.join(dir, ".env.local");
+    writeFileSync(envPath, "DEMO_MODE=true\nDEMO_CLOCK=\n", "utf8");
 
-    const clockRes = await setDemoClock("2026-12-12T23:30:00+02:00");
-    expect(clockRes.ok).toBe(true);
-    expect(clockRes.now).toBe(new Date("2026-12-12T23:30:00+02:00").toISOString());
+    try {
+      const { setDemoClock, replayHeroEvent, resetDemo } = await import("@/server/demo");
 
-    const replayRes = await replayHeroEvent();
-    expect(replayRes.ok).toBe(false);
-    expect(replayRes.error).toBe("supabase_not_configured");
+      const clockRes = await setDemoClock("2026-12-12T23:30:00+02:00", envPath);
+      expect(clockRes.ok).toBe(true);
+      expect(clockRes.now).toBe(new Date("2026-12-12T23:30:00+02:00").toISOString());
+      expect(readFileSync(envPath, "utf8")).toContain("DEMO_CLOCK=2026-12-12T23:30:00+02:00");
 
-    const resetRes = await resetDemo();
-    expect(resetRes.ok).toBe(true);
+      const clearRes = await setDemoClock(null, envPath);
+      expect(clearRes.ok).toBe(true);
+      expect(readFileSync(envPath, "utf8")).toMatch(/^DEMO_CLOCK=$/m);
+
+      const replayRes = await replayHeroEvent();
+      expect(replayRes.ok).toBe(false);
+      expect(replayRes.error).toBe("supabase_not_configured");
+
+      const resetRes = await resetDemo(envPath);
+      expect(resetRes.ok).toBe(true);
+      expect(readFileSync(envPath, "utf8")).toMatch(/^DEMO_CLOCK=$/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Switch role</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0A09}
+button,input{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #F2EEE6;outline-offset:2px}
+a{color:#F2EEE6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0A09; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #F2EEE6">
+<svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position:absolute;inset:0"><rect width="390" height="844" fill="#0E0D0B"></rect><path d="M-20 520 C 80 470, 160 560, 250 500 S 380 430, 420 470" stroke="#18222B" stroke-width="26" fill="none"></path><g stroke="#1C1A17" stroke-width="2" fill="none"><path d="M0 140 L390 210"></path><path d="M0 300 L390 260"></path><path d="M0 660 L390 600"></path><path d="M60 0 L120 844"></path><path d="M210 0 L190 844"></path><path d="M330 0 L300 844"></path><path d="M0 420 L390 380"></path><path d="M0 760 L390 740"></path></g><g stroke="#26231F" stroke-width="5" fill="none"><path d="M0 360 L390 330"></path><path d="M150 0 L160 844"></path></g></svg><div aria-hidden="true" style="position:absolute;inset:0;background:rgba(11,10,9,.6)"></div><div style="position:absolute;left:0;right:0;bottom:0;background:#171513;border-radius:20px 20px 0 0;box-sizing:border-box;padding:10px 20px 34px;display:flex;flex-direction:column;"><div aria-hidden="true" style="width:36px;height:4px;border-radius:2px;background:#7A7168;align-self:center;margin-bottom:14px"></div><a href="Main.dc.html" aria-label="Close" style="position:absolute;right:8px;top:6px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#F2EEE6"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a><h1 style="margin:0;font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-weight:800;line-height:.95;letter-spacing:.005em;font-size:40px">Switch role</h1>
+<fieldset style="border:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column"><legend class="sr">Role</legend>
+<label for="r1" style="display:flex;align-items:center;gap:14px;min-height:68px;border-bottom:1px solid #3A3530;cursor:pointer"><input id="r1" type="radio" name="role" value="Goer" checked="" style="width:24px;height:24px;margin:0;accent-color:#F2EEE6;flex:none"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:17px">Goer</span><span style="font-size:14px;color:#CFC8BE">See what's alive tonight and check in.</span></span></label><label for="r2" style="display:flex;align-items:center;gap:14px;min-height:68px;border-bottom:1px solid #3A3530;cursor:pointer"><input id="r2" type="radio" name="role" value="Organizer" style="width:24px;height:24px;margin:0;accent-color:#F2EEE6;flex:none"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:17px">Organizer</span><span style="font-size:14px;color:#CFC8BE">Run the door and the lineup.</span></span></label><label for="r3" style="display:flex;align-items:center;gap:14px;min-height:68px;border-bottom:1px solid #3A3530;cursor:pointer"><input id="r3" type="radio" name="role" value="Artist" style="width:24px;height:24px;margin:0;accent-color:#F2EEE6;flex:none"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:17px">Artist</span><span style="font-size:14px;color:#CFC8BE">See where you play and who follows.</span></span></label></fieldset>
+<span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#A8A096;margin-top:16px">demo build: no login</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

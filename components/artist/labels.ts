@@ -24,3 +24,6 @@ export const kindLabel: Record<"lineup_added" | "starting_soon" | "on_stage", st
 // hh:mm for today (Bucharest), else a short date.
 export const when = (iso: string, nowMs: number) =>
   new Date(iso).toLocaleDateString("en-CA", { timeZone: TZ }) === new Date(nowMs).toLocaleDateString("en-CA", { timeZone: TZ }) ? hhmm(iso) : shortDate(iso);
+
+// Length of the longest word in a name: sizes the artist heading so no word has to break.
+export const longestWord = (name: string) => Math.max(1, ...name.trim().split(/\s+/).map((w) => [...w].length));

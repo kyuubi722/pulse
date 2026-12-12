@@ -5,7 +5,7 @@ import { getUserId } from "@/lib/auth";
 import { getArtist, getArtistGigs, isFollowing, type ArtistGigs } from "@/server/follows";
 import { FollowButton } from "@/components/artist/FollowButton";
 import { ShareArtist } from "@/components/artist/ShareArtist";
-import { hhmm, levelLabel, shortDate, sourceLabel, tagLine } from "@/components/artist/labels";
+import { hhmm, levelLabel, longestWord, shortDate, sourceLabel, tagLine } from "@/components/artist/labels";
 import "@/components/artist/artist.css";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Link href="/map" aria-label="Back to map" className="artist__back">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg>
       </Link>
-      <h1 className="artist__name">{artist.name}</h1>
+      <h1 className="artist__name" style={{ "--name-chars": longestWord(artist.name) } as React.CSSProperties}>{artist.name}</h1>
       {tags && <span className="artist__tags">{tags}</span>}
       <FollowButton artistId={artist.id} artistName={artist.name} initialFollowing={following} />
 

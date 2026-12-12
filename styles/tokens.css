@@ -19,9 +19,13 @@
   --accent-soft: rgba(126, 224, 168, 0.12);
   --link: #8FB3FF; /* links, info, "sources disagree" */
   --link-soft: rgba(143, 179, 255, 0.16);
+  --link-faint: rgba(143, 179, 255, 0.12); /* DEMO_MODE tag */
   --ember: #FF9A1F; /* selection, caret, unread dot */
   --ember-soft: rgba(255, 154, 31, 0.10);
   --danger: #FF7A52;
+  --danger-soft: rgba(255, 122, 82, 0.12); /* error messages */
+  --scrim: rgba(12, 12, 13, 0.35); /* behind sheets */
+  --track: #2C2C2F; /* progress track on Live stage */
 
   /* Crowd levels (fixed) */
   --level-quiet: #B3A7A2;
@@ -37,7 +41,8 @@
   --font-mono: var(--font-sans); /* v2 has no monospace face: times and counts are Archivo with tabular-nums */
   --text-title: 30px; /* screen h1 */
   --text-hero: 26px; /* venue name in the map sheet */
-  --text-section: 17px; /* h2 */
+  --text-section: 17px; /* h2 on lists (Tonight, Inbox, map panel) */
+  --text-section-lg: 18px; /* h2 on detail pages (Event, Venue, Artist, Profile, organizer, review, demo) */
   --text-lg: 16px; /* row titles, inputs, big buttons */
   --text-body: 15px;
   --text-ui: 14px; /* chips, small buttons, pill */
@@ -94,13 +99,16 @@
   --control-sm: 40px; /* follow pill */
   --control: 44px; /* chips, role pill, small buttons; minimum touch target */
   --control-lg: 52px; /* primary buttons, inputs, search */
+  --control-card: 48px; /* buttons inside a card (claim review) */
 
   /* Radii */
   --radius-xs: 6px; /* tags */
+  --radius-s: 8px; /* DEMO_MODE tag */
   --radius-sm: 6px;
   --radius: 12px; /* buttons, inputs, thumbnails */
   --radius-md: 14px; /* search field */
   --radius-lg: 16px; /* cards, map pins */
+  --radius-card: 18px; /* stage card, review cards */
   --radius-xl: 20px; /* sheets */
   --radius-full: 9999px;
 

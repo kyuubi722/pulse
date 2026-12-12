@@ -1,7 +1,7 @@
 /* Organizer screens, v2: OrgDashboard, OrgEvent, OrgLineup, OrgLive, OrgLiveUndo, OrgClosed (assets/design). */
 .org {
-  --org-card-radius: 18px; /* token candidate: stage card radius in OrgLive */
-  --org-track: #2C2C2F; /* token candidate: progress track in OrgLive */
+  --org-card-radius: var(--radius-card);
+  --org-track: var(--track);
   display: flex;
   flex-direction: column;
   padding: 0 calc(var(--gutter) - var(--space-4));
@@ -713,7 +713,7 @@
 }
 
 .org-status--error {
-  background: rgba(255, 122, 82, 0.12); /* token candidate: --danger-soft */
+  background: var(--danger-soft);
   color: var(--danger);
 }
 

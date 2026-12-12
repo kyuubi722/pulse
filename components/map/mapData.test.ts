@@ -31,3 +31,12 @@ describe("nearby", () => {
     expect(nearby([a, b, c], a, 500).map((x) => x.venueId)).toEqual(["b", "c"]);
   });
 });
+
+import { eventItemByVenue } from "./mapData";
+describe("eventItemByVenue", () => {
+  it("keeps the first event item per venue", () => {
+    const m = eventItemByVenue([{ venueId: "a", event: { id: "e1" } }, { venueId: "a", event: { id: "e2" } }, { venueId: "b", event: { id: "e3" } }] as never);
+    expect(m.get("a")?.event.id).toBe("e1");
+    expect(m.get("b")?.event.id).toBe("e3");
+  });
+});

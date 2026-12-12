@@ -1,19 +1,19 @@
-/* Design hex values from assets/design/ArtistPublic.dc.html live ONLY in this block; swap for dev5's tokens in one edit. */
+/* Colours and type from dev5's styles/tokens.css; only the display face has no token yet. */
 .artist, .fstrip, .inbox, .profile {
-  --a-bg: #0b0a09;
-  --a-fg: #f2eee6;
-  --a-soft: #cfc8be;
-  --a-muted: #a8a096;
-  --a-line: #3a3530;
-  --a-outline: #7a7168;
-  --a-quiet: #b3a7a2;
-  --a-warming: #ff7a52;
-  --a-busy: #ff9a1f;
-  --a-packed: #ffe066;
+  --a-bg: var(--bg);
+  --a-fg: var(--fg);
+  --a-soft: var(--fg-secondary);
+  --a-muted: var(--muted);
+  --a-line: var(--border);
+  --a-outline: var(--border-strong);
+  --a-quiet: var(--level-quiet);
+  --a-warming: var(--level-warming);
+  --a-busy: var(--level-busy);
+  --a-packed: var(--level-packed);
   --a-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --a-mono: "JetBrains Mono", ui-monospace, monospace;
+  --a-mono: var(--font-mono);
 }
-.artist { container-type: inline-size; background: var(--a-bg); color: var(--a-fg); padding: 12px 20px 34px; display: flex; flex-direction: column; font-family: "IBM Plex Sans", system-ui, sans-serif; max-width: 430px; margin: 0 auto; }
+.artist { container-type: inline-size; background: var(--a-bg); color: var(--a-fg); padding: 12px 20px 34px; display: flex; flex-direction: column; font-family: var(--font-sans); max-width: 430px; margin: 0 auto; }
 .artist a { color: var(--a-fg); }
 .artist button { font: inherit; }
 .artist button:focus-visible, .artist a:focus-visible { outline: 2px solid var(--a-fg); outline-offset: 2px; }
@@ -54,7 +54,7 @@
 .fstrip__where { font-family: var(--a-mono); font-size: 12px; color: var(--a-soft); }
 .fstrip__live { font-family: var(--a-mono); font-size: 11px; color: var(--a-bg); background: var(--a-fg); border-radius: 3px; padding: 1px 5px; }
 /* Inbox, ported from assets/design/ArtistInbox.dc.html. */
-.inbox { background: var(--a-bg); color: var(--a-fg); padding: 12px 20px 34px; font-family: "IBM Plex Sans", system-ui, sans-serif; max-width: 430px; margin: 0 auto; }
+.inbox { background: var(--a-bg); color: var(--a-fg); padding: 12px 20px 34px; font-family: var(--font-sans); max-width: 430px; margin: 0 auto; }
 .inbox a { color: var(--a-fg); text-decoration: none; }
 .inbox button { font: inherit; }
 .inbox a:focus-visible, .inbox button:focus-visible { outline: 2px solid var(--a-fg); outline-offset: 2px; }
@@ -76,7 +76,7 @@
 .inbox__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Profile (no design): ArtistPublic header and buttons, ArtistInbox list rows. */
-.profile { background: var(--a-bg); color: var(--a-fg); padding: 12px 20px 34px; font-family: "IBM Plex Sans", system-ui, sans-serif; max-width: 430px; margin: 0 auto; display: flex; flex-direction: column; }
+.profile { background: var(--a-bg); color: var(--a-fg); padding: 12px 20px 34px; font-family: var(--font-sans); max-width: 430px; margin: 0 auto; display: flex; flex-direction: column; }
 .profile a { color: var(--a-fg); text-decoration: none; }
 .profile button, .profile input { font: inherit; }
 .profile a:focus-visible, .profile button:focus-visible, .profile input:focus-visible { outline: 2px solid var(--a-fg); outline-offset: 2px; }

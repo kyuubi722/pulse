@@ -12,7 +12,7 @@ const LEVEL_LABELS: Record<Level, string> = {
 const SOURCE_LABELS: Record<Source, string> = {
   venue: "Venue says",
   guests: "Guests say",
-  both: "Venue & guests",
+  both: "Venue says + Guests say",
   going: "People going",
 };
 

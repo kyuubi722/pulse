@@ -3,15 +3,22 @@ import Link from "next/link";
 import type { Level } from "@/lib/types";
 import { levelLabel } from "@/components/map/labels";
 
-const tz = "Europe/Bucharest";
-export const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+import type { Source } from "@/lib/types";
+import { LevelBars, LevelLine } from "@/components/ui";
 
-// "in 1h 30m" until a set starts; "now" once it has.
-export function startsIn(iso: string, nowMs: number): string {
-  const m = Math.max(0, Math.round((Date.parse(iso) - nowMs) / 60_000));
-  if (m === 0) return "starting now";
-  const h = Math.floor(m / 60);
-  return `in ${h ? `${h}h ` : ""}${m % 60}m`.trim();
+export { hhmm, startsIn } from "./format";
+
+// Level with its source; blue disagree bars and wording when the venue and guests disagree.
+export function Crowd({ level, source, lowConfidence = false, size = "sm" }: { level: Level | null; source: Source | null; lowConfidence?: boolean; size?: "sm" | "md" }) {
+  if (lowConfidence && level) {
+    return (
+      <span className="ui-level glevel">
+        <LevelBars level={level} lowConfidence size={size} />
+        <span className="ui-level__word lv-disagree">Venue and guests disagree</span>
+      </span>
+    );
+  }
+  return <LevelLine level={level} source={source} size={size} className="glevel" />;
 }
 
 const OUTER = "M12 2.5c1.2 3.4 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.4 1.1-4 2.4-5.1.2 1.7 1 2.9 2.2 3.4-.7-3.6.2-6.6.9-8.9z";

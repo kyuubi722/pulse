@@ -1,5 +1,300 @@
 [
-  { "id": "a1", "name": "Placeholder Artist 1", "tags": ["ro_urban", "hip_hop"] },
-  { "id": "a2", "name": "Placeholder Artist 2", "tags": ["ro_urban", "trap"] },
-  { "id": "a3", "name": "Placeholder Artist 3", "tags": ["techno"] }
+ {
+  "id": "a1",
+  "name": "Killa Fonic",
+  "tags": [
+   "ro_urban",
+   "trap"
+  ]
+ },
+ {
+  "id": "a2",
+  "name": "Rava",
+  "tags": [
+   "ro_urban",
+   "trap",
+   "drill"
+  ]
+ },
+ {
+  "id": "a3",
+  "name": "Mobtrap",
+  "tags": [
+   "ro_urban",
+   "trap"
+  ]
+ },
+ {
+  "id": "a4",
+  "name": "Rashid",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a5",
+  "name": "Grasu XXL",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a6",
+  "name": "Cheloo",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a7",
+  "name": "Guess Who",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a8",
+  "name": "Deliric",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a9",
+  "name": "Șatra B.E.N.Z.",
+  "tags": [
+   "ro_urban",
+   "trap"
+  ]
+ },
+ {
+  "id": "a10",
+  "name": "Andrei 115",
+  "tags": [
+   "ro_urban",
+   "trap"
+  ]
+ },
+ {
+  "id": "a11",
+  "name": "Tussin",
+  "tags": [
+   "ro_urban",
+   "trap"
+  ]
+ },
+ {
+  "id": "a12",
+  "name": "LilCagula",
+  "tags": [
+   "ro_urban",
+   "trap"
+  ]
+ },
+ {
+  "id": "a13",
+  "name": "Swisher",
+  "tags": [
+   "ro_urban",
+   "trap"
+  ]
+ },
+ {
+  "id": "a14",
+  "name": "Spike",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a15",
+  "name": "Guez",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a16",
+  "name": "NMW Yanni",
+  "tags": [
+   "ro_urban",
+   "trap"
+  ]
+ },
+ {
+  "id": "a17",
+  "name": "Parazitii",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a18",
+  "name": "B.U.G. Mafia",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a19",
+  "name": "Puya",
+  "tags": [
+   "ro_urban",
+   "hip_hop"
+  ]
+ },
+ {
+  "id": "a20",
+  "name": "Connect-R",
+  "tags": [
+   "ro_urban",
+   "pop"
+  ]
+ },
+ {
+  "id": "a21",
+  "name": "Dorian Popa",
+  "tags": [
+   "ro_urban",
+   "pop"
+  ]
+ },
+ {
+  "id": "a22",
+  "name": "Smiley",
+  "tags": [
+   "pop"
+  ]
+ },
+ {
+  "id": "a23",
+  "name": "Carla's Dreams",
+  "tags": [
+   "pop"
+  ]
+ },
+ {
+  "id": "a24",
+  "name": "The Motans",
+  "tags": [
+   "pop"
+  ]
+ },
+ {
+  "id": "a25",
+  "name": "Irina Rimes",
+  "tags": [
+   "pop"
+  ]
+ },
+ {
+  "id": "a26",
+  "name": "Delia",
+  "tags": [
+   "pop"
+  ]
+ },
+ {
+  "id": "a27",
+  "name": "Rhadoo",
+  "tags": [
+   "techno",
+   "minimal"
+  ]
+ },
+ {
+  "id": "a28",
+  "name": "Raresh",
+  "tags": [
+   "techno",
+   "minimal"
+  ]
+ },
+ {
+  "id": "a29",
+  "name": "Petre Inspirescu",
+  "tags": [
+   "techno",
+   "minimal"
+  ]
+ },
+ {
+  "id": "a30",
+  "name": "Praslea",
+  "tags": [
+   "techno",
+   "minimal"
+  ]
+ },
+ {
+  "id": "a31",
+  "name": "Cristi Cons",
+  "tags": [
+   "house",
+   "minimal"
+  ]
+ },
+ {
+  "id": "a32",
+  "name": "Vlad Caia",
+  "tags": [
+   "house",
+   "minimal"
+  ]
+ },
+ {
+  "id": "a33",
+  "name": "Sonic",
+  "tags": [
+   "house"
+  ]
+ },
+ {
+  "id": "a34",
+  "name": "Mira",
+  "tags": [
+   "pop"
+  ]
+ },
+ {
+  "id": "a35",
+  "name": "Vunk",
+  "tags": [
+   "pop",
+   "indie"
+  ]
+ },
+ {
+  "id": "a36",
+  "name": "Subcarpați",
+  "tags": [
+   "indie",
+   "folk"
+  ]
+ },
+ {
+  "id": "a37",
+  "name": "Robin and the Backstabbers",
+  "tags": [
+   "indie",
+   "rock"
+  ]
+ },
+ {
+  "id": "a38",
+  "name": "Fundației 3",
+  "tags": [
+   "indie",
+   "rock"
+  ]
+ }
 ]

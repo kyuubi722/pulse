@@ -17,6 +17,18 @@ export interface DiscoverData {
   taste: string[]; // artist ids in the signed-in user's taste profile
 }
 
+// Pure: turns query-string values into filters; throws BadFilter with a message the route returns as a 400.
+export class BadFilter extends Error {}
+export function parseFilters(p: URLSearchParams): DiscoverFilters {
+  const date = p.get("date");
+  if (date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date)) throw new BadFilter("date must be YYYY-MM-DD");
+  const age = p.get("maxMinAge");
+  if (age !== null && (age.trim() === "" || !Number.isFinite(Number(age)) || Number(age) < 0)) throw new BadFilter("maxMinAge must be a non-negative number");
+  const entry = p.get("entry");
+  if (entry !== null && entry !== "free" && entry !== "ticketed") throw new BadFilter("entry must be free or ticketed");
+  return { date: date ?? undefined, tag: p.get("tag") ?? undefined, entry: (entry as DiscoverFilters["entry"]) ?? undefined, maxMinAge: age !== null ? Number(age) : undefined, q: p.get("q") ?? undefined };
+}
+
 export const bucharestDay = (d: Date | string) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Europe/Bucharest" });
 
 // Pure: all filtering, ordering and level logic, so tests need no database.

@@ -70,3 +70,15 @@ describe("buildList", () => {
     expect(buildList(data, {}, early).find((i) => i.event.id === "tonight-free")).toMatchObject({ level: null, source: null });
   });
 });
+
+import { BadFilter, parseFilters } from "./discover";
+describe("parseFilters", () => {
+  const f = (qs: string) => parseFilters(new URLSearchParams(qs));
+  it("parses good values", () => {
+    expect(f("date=2026-12-13&maxMinAge=18&entry=free&tag=techno&q=x")).toEqual({ date: "2026-12-13", maxMinAge: 18, entry: "free", tag: "techno", q: "x" });
+    expect(f("")).toEqual({ date: undefined, maxMinAge: undefined, entry: undefined, tag: undefined, q: undefined });
+  });
+  it.each(["date=tomorrow", "date=2026-13-45", "date=2026-02-30", "maxMinAge=abc", "maxMinAge=", "maxMinAge=-1", "entry=both"])("rejects %s", (qs) => {
+    expect(() => f(qs)).toThrow(BadFilter);
+  });
+});

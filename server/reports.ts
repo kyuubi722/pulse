@@ -16,7 +16,8 @@ export function haversineM(lat1: number, lng1: number, lat2: number, lng2: numbe
 }
 
 export async function submitReport(userId: string, venueId: string, level: CrowdLevel, lat: number, lng: number): Promise<ReportResult> {
-  if (!LEVELS.includes(level)) throw new Error(`invalid level: ${level}`); // trust boundary: the route passes the body through
+  if (!LEVELS.includes(level)) return { ok: false, reason: "invalid_level" }; // trust boundary: the route passes the body through
+  if (typeof userId !== "string" || typeof venueId !== "string" || !venueId) return { ok: false, reason: "no_event" };
   const db = serverDb();
   const nowD = now();
   const nowIso = nowD.toISOString();

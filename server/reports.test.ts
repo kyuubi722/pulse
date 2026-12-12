@@ -62,6 +62,13 @@ describe("submitReport", () => {
   });
   it("rejects non-finite coordinates outside DEMO_MODE and an invalid level", async () => {
     expect(await submitReport("u1", "v1", "busy", NaN, NaN)).toEqual({ ok: false, reason: "outside_venue" });
-    await expect(submitReport("u1", "v1", "lit" as never, 0, 0)).rejects.toThrow();
+  });
+  it("returns invalid_level for an unknown or missing level, without touching the database", async () => {
+    expect(await submitReport("u1", "v1", "crazy" as never, 0, 0)).toEqual({ ok: false, reason: "invalid_level" });
+    expect(await submitReport("u1", "v1", undefined as never, 0, 0)).toEqual({ ok: false, reason: "invalid_level" });
+    expect(state.inserted).toHaveLength(0);
+  });
+  it("returns no_event for a missing venue id", async () => {
+    expect(await submitReport("u1", undefined as never, "busy", 0, 0)).toEqual({ ok: false, reason: "no_event" });
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-export function GoingButton({ eventId, initialCount }: { eventId: string; initialCount: number }) {
+export function GoingButton({ eventId, initialCount, share }: { eventId: string; initialCount: number; share?: React.ReactNode }) {
   const [going, setGoing] = useState(false);
   const [count, setCount] = useState(initialCount);
   const [busy, setBusy] = useState(false);
@@ -23,10 +23,16 @@ export function GoingButton({ eventId, initialCount }: { eventId: string; initia
   }
 
   return (
-    <div className="going">
-      <button type="button" className={going ? "btn" : "btn btn--ghost"} aria-pressed={going} disabled={busy} onClick={toggle}>{going ? "You're going" : "I'm going"}</button>
-      <span className="card__line" aria-live="polite">{count} going</span>
-      {error && <span className="card__line" role="alert">Could not update. Try again.</span>}
+    <div className="gbtns">
+      <div className="gbtns__row">
+        <button type="button" className={going ? "gbtn gbtn--done" : "gbtn"} aria-pressed={going} disabled={busy} onClick={toggle}>
+          {going && <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>}
+          {going ? "You're going" : "I'm going"}
+        </button>
+        {share}
+      </div>
+      <span className="gnote" aria-live="polite">{count} going</span>
+      {error && <span className="gnote" role="alert">Could not update. Try again.</span>}
     </div>
   );
 }

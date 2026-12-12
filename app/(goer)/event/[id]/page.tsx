@@ -1,14 +1,14 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventPage } from "@/server/venues";
-import { levelLabel, sourceLabel } from "@/components/map/labels";
-import "@/components/map/map.css";
+import { sourceLabel } from "@/components/map/labels";
+import "../../goer.css";
+import { Chevron, LevelRow, MapStrip, hhmm, startsIn } from "../../tonight/goer-ui";
 import { ReportCrowd } from "./ReportCrowd";
 import { now } from "@/lib/time";
 import { GoingButton } from "./GoingButton";
 import { ShareButton } from "./ShareButton";
 import { TicketLink } from "./TicketLink";
-
-const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bucharest" });
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,52 +17,70 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { event: e } = d;
   const nowMs = now().getTime();
   const live = Date.parse(e.startsAt) <= nowMs && nowMs <= Date.parse(e.endsAt);
+  const onStage = d.sets.find((s) => s.status === "live");
   const upNext = d.sets.find((s) => s.status === "scheduled");
 
   return (
-    <section className="pulse">
-      <h1 className="pulse__title">{e.title}</h1>
-      <span className="pulse__sub">{d.venueName} · {hhmm(e.startsAt)} to {hhmm(e.endsAt)}</span>
+    <div className="goer">
+      <MapStrip pin={{ name: d.venueName, level: d.level }} />
+      <section className="gsheet">
+        <div className="gsheet__handle" aria-hidden="true" />
+        <h1 className="gh1 gh1--upper">{e.title}</h1>
+        <span className="gsub"><Link href={`/venue/${d.venueId}`}>{d.venueName}</Link> · {hhmm(e.startsAt)} to {hhmm(e.endsAt)}</span>
 
-      <p className={`event__level ${d.level ? `level--${d.level}` : "level--none"}`}>
-        {d.level ? levelLabel[d.level] : "Not enough data yet"}
-        {d.source && <span className="card__src"> · {sourceLabel(d.source)}</span>}
-      </p>
-      {d.lowConfidence && <p className="state">Sources disagree, so treat this level with care.</p>}
-      <GoingButton eventId={e.id} initialCount={d.goingCount} />
+        <LevelRow level={d.level} source={sourceLabel(d.source)} />
+        {d.lowConfidence && <p className="gstate">Sources disagree, so treat this level with care.</p>}
 
-      {(d.nowPlaying || upNext) && (
-        <p className="card__line">
-          {d.nowPlaying && <span className="badge badge--live">Now playing: {d.nowPlaying}</span>}
-          {upNext && <span className="badge">Up next: {upNext.artistName} {hhmm(upNext.startsAt)}</span>}
-        </p>
-      )}
+        {(d.nowPlaying || upNext) && (
+          <div className="vblock">
+            {d.nowPlaying && (
+              <div className="vrow">
+                <span className="vrow__time">{onStage ? hhmm(onStage.startsAt) : ""}</span>
+                <span className="vrow__name">{d.nowPlaying}</span>
+                <span className="vrow__meta">now playing{onStage && <><br />until {hhmm(onStage.endsAt)}</>}</span>
+              </div>
+            )}
+            {upNext && (
+              <div className="vrow">
+                <span className="vrow__time">{hhmm(upNext.startsAt)}</span>
+                <span className="vrow__name">{upNext.artistName}</span>
+                <span className="vrow__meta">up next<br />{startsIn(upNext.startsAt, nowMs)}</span>
+              </div>
+            )}
+          </div>
+        )}
 
-      {live && <ReportCrowd venueId={d.venueId} />}
+        <div className="vblock">
+          <h2 className="vh2">lineup tonight</h2>
+          {d.sets.length === 0 && <div className="vempty">lineup not posted</div>}
+          {d.sets.map((s) => (
+            <Link key={s.id} href={`/artist/${s.artistId}`} className="vrow vrow--list">
+              <span className="vrow__time">{hhmm(s.startsAt)}–{hhmm(s.endsAt)}</span>
+              <span className="vrow__name">{s.artistName}</span>
+              {s.status === "live" && <span className="vrow__meta">on now</span>}
+              <Chevron />
+            </Link>
+          ))}
+        </div>
 
-      <h2 className="event__h">Lineup</h2>
-      {d.sets.length === 0 && <p className="state">Lineup not posted yet.</p>}
-      <ul className="event__list">
-        {d.sets.map((s) => (
-          <li key={s.id} className="event__row">
-            <span>{s.artistName}</span>
-            <span className="card__src">{hhmm(s.startsAt)} to {hhmm(s.endsAt)}{s.status === "live" ? " · on now" : ""}</span>
-          </li>
-        ))}
-      </ul>
+        <div className="vblock">
+          <h2 className="vh2">tickets</h2>
+          <div className="vrow vrow--list"><span className="vrow__time">entry</span><span className="vrow__val">{e.entry === "free" ? "Free" : "Ticketed"}</span></div>
+          {e.minAge ? <div className="vrow vrow--list"><span className="vrow__time">min. age</span><span className="vrow__val">{e.minAge}+ (information only)</span></div> : null}
+        </div>
+        {e.description && <p className="vdesc">{e.description}</p>}
 
-      <h2 className="event__h">Tickets</h2>
-      <ul className="event__list">
-        <li className="event__row"><span>Entry</span><span>{e.entry === "free" ? "Free" : "Ticketed"}</span></li>
-        {e.minAge ? <li className="event__row"><span>Minimum age</span><span>{e.minAge}+ (information only)</span></li> : null}
-      </ul>
-      {e.description && <p className="card__line">{e.description}</p>}
+        <GoingButton eventId={e.id} initialCount={d.goingCount} share={<ShareButton title={e.title} />} />
 
-      <div className="event__actions">
-        {e.ticketUrl && <TicketLink eventId={e.id} href={e.ticketUrl} label={e.entry === "ticketed" ? "Buy tickets" : "Official page"} />}
-        <ShareButton title={e.title} />
-        {d.googleMapsUrl && <a className="btn btn--ghost" href={d.googleMapsUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>}
-      </div>
-    </section>
+        {live && <ReportCrowd venueId={d.venueId} venueName={d.venueName} />}
+
+        {(e.ticketUrl || d.googleMapsUrl) && (
+          <div className="gbtns">
+            {e.ticketUrl && <TicketLink eventId={e.id} href={e.ticketUrl} label={e.entry === "ticketed" ? "Buy tickets" : "Official page"} />}
+            {d.googleMapsUrl && <a className="gbtn gbtn--ghost" href={d.googleMapsUrl} target="_blank" rel="noopener noreferrer">Get directions</a>}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

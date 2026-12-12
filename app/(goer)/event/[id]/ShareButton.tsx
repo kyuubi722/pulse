@@ -9,5 +9,5 @@ export function ShareButton({ title }: { title: string }) {
     try { await navigator.clipboard.writeText(url); setMsg("Link copied"); }
     catch { setMsg("Couldn't copy. Copy the address from your browser bar."); } // clipboard is blocked on some browsers and non-https pages
   }
-  return <button type="button" className="btn btn--ghost" onClick={share} aria-live="polite">{msg ?? "Share link"}</button>;
+  return <button type="button" className="gbtn gbtn--ghost" onClick={share} aria-live="polite">{msg ?? "Share"}</button>;
 }

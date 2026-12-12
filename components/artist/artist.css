@@ -99,7 +99,7 @@
 .profile__rank { font-family: var(--a-mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--a-soft); width: 22px; flex: none; }
 .profile__artist { flex: 1; font-weight: var(--role-name-weight); font-size: var(--role-name-size); line-height: 1.25; min-height: 44px; display: flex; align-items: center; }
 .profile__follow { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 100px; padding: 0 14px; border-radius: var(--radius-full); font-weight: 600; font-size: 14px; cursor: pointer; border: 1.5px solid var(--a-fg); background: var(--a-fg); color: var(--a-bg); }
-.profile__follow[aria-pressed="true"] { border-color: transparent; background: transparent; color: var(--a-soft); font-weight: 500; }
+.profile__follow[aria-pressed="true"] { border-color: var(--a-line); background: transparent; color: var(--a-soft); font-weight: 500; }
 .profile__follow[aria-pressed="true"]:hover { color: var(--a-fg); border-color: var(--a-line); }
 .profile__follow .icon { color: var(--accent); }
 .profile__follow:disabled { opacity: .6; cursor: default; }

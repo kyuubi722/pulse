@@ -9,6 +9,7 @@ import { hhmm } from "@/components/artist/labels";
 import { levelLabel, sourceLabel } from "./labels";
 import { BUCHAREST, eventByVenue, heatGeoJson, isHappeningNow, nearby } from "./mapData";
 import { useRealtimeVenues } from "./useRealtimeVenues";
+import { levelShift } from "./motion";
 import { Icon } from "@/components/ui/Icon";
 import "./map.css";
 
@@ -68,6 +69,7 @@ export function MapView() {
   const [q, setQ] = useState("");
   const [followed, setFollowed] = useState<FollowedTonight[]>([]);
   const pins = useRef<[Marker, MapVenue][]>([]);
+  const lastLevel = useRef(new Map<string, Level | null>());
   const fitted = useRef(false);
 
   const load = useCallback(() => {
@@ -128,7 +130,9 @@ export function MapView() {
       markers.current = shown.map((v) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = `pin ${v.level ? `pin--${v.level}` : "pin--none"}${v.lowConfidence ? " pin--low" : ""}`;
+        const shift = levelShift(lastLevel.current.get(v.venueId), v.level);
+        lastLevel.current.set(v.venueId, v.level);
+        b.className = `pin ${v.level ? `pin--${v.level}` : "pin--none"}${v.lowConfidence ? " pin--low" : ""}${shift ? ` pin--${shift}` : ""}`;
         b.setAttribute("aria-label", `${v.name}, ${v.level ? levelLabel[v.level] : "Not enough data yet"}`);
         b.innerHTML = `<span class="pin__dot">${flame(v.level)}</span><span class="pin__txt" aria-hidden="true"><span class="pin__name"></span><span class="pin__lvl"></span></span>`;
         b.querySelector(".pin__name")!.textContent = v.name; // textContent: venue names are data, never HTML
@@ -172,7 +176,7 @@ export function MapView() {
         ? <p className="state mapview__msg">No venue or DJ matches &ldquo;{q.trim()}&rdquo;.</p>
         : <p className="state mapview__msg">Nothing happening right now. Turn off the filter to see tonight&apos;s venues.</p>)}
       {s && (
-        <div className="sheet" role="dialog" aria-label={s.name}>
+        <div key={s.venueId} className="sheet" role="dialog" aria-label={s.name}>
           <div className="mapview__handle" aria-hidden="true" />
           <button type="button" className="sheet__x" aria-label="Close" onClick={() => setSel(null)}><Icon name="close" size={22} /></button>
           <div className="card__venue">{s.name}</div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { EventListItem } from "@/lib/types";
 import { GENRES, discoverQuery, levelLabel, sourceLabel, type TonightFilters } from "@/components/map/labels";
+import { FollowedTonightStrip } from "@/components/artist/FollowedTonightStrip";
 import { useRealtimeVenues } from "@/components/map/useRealtimeVenues";
 import "@/components/map/map.css";
 
@@ -38,6 +39,7 @@ export function TonightList() {
     <section className="pulse">
       <h1 className="pulse__title">Tonight</h1>
       <span className="pulse__sub">bucharest</span>
+      <FollowedTonightStrip />
       <input className="search" type="search" aria-label="Search venue or artist" placeholder="Search venue or artist"
         value={f.q ?? ""} onChange={(e) => set({ q: e.target.value })} />
       <div className="chips" role="group" aria-label="Filters">

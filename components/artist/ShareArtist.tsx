@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 
 export function ShareArtist({ name }: { name: string }) {
   const [copied, setCopied] = useState(false);
@@ -12,7 +13,8 @@ export function ShareArtist({ name }: { name: string }) {
     try { await navigator.clipboard.writeText(url); setCopied(true); } catch {}
   }
   return (
-    <button type="button" className="artist__btn artist__btn--ghost" onClick={share}>
+    <button type="button" className="pulse-btn pulse-btn--secondary pulse-btn--md artist__btn" onClick={share}>
+      <Icon name={copied ? "check" : "share"} size={18} strokeWidth={2} />
       {copied ? "Link copied" : "Share"}
     </button>
   );

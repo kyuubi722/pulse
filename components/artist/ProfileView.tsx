@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { EventListItem, ProfileData } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
+import { RowChevron, SectionHeader } from "@/components/ui/parts";
 import { hhmm } from "./labels";
 import { outcomeMessage, shouldFallBack, spotifyOutcome } from "./profileMessages";
 import "./artist.css";
@@ -102,19 +103,38 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
   if (!profile) return <p className="profile__msg" aria-busy="true">{busy === "import" ? "Loading the demo profile…" : "Loading…"}</p>;
 
   const notFollowed = profile.taste.filter((t) => !t.following).map((t) => t.artist.id);
+  const letter = (savedName.trim().charAt(0) || "?").toUpperCase();
   return (
     <>
       <form className="profile__name" onSubmit={saveName}>
-        <label className="profile__label" htmlFor="display-name">Display name</label>
-        <span className="profile__namerow">
-          <input id="display-name" className="profile__input" value={name} maxLength={40} autoComplete="nickname" placeholder="What should we call you?" onChange={(e) => setName(e.target.value)} />
-          <button type="submit" className="profile__save" disabled={busy !== null || name.trim() === savedName}>Save</button>
+        <span className="profile__avatar" aria-hidden="true">{letter}</span>
+        <span className="ui-field profile__field">
+          <label className="ui-label" htmlFor="display-name">Display name</label>
+          <input id="display-name" className="ui-input" value={name} maxLength={40} autoComplete="nickname" placeholder="What should we call you?" onChange={(e) => setName(e.target.value)} />
         </span>
+        <button type="submit" className="pulse-btn pulse-btn--secondary pulse-btn--lg" disabled={busy !== null || name.trim() === savedName}>Save</button>
       </form>
 
       {msg && <p className={msg.alert ? "profile__msg profile__msg--alert" : "profile__msg"} role={msg.alert ? "alert" : "status"}>{msg.text}</p>}
 
-      <h2 className="profile__h">Your taste</h2>
+      <div className="profile__spotify">
+        <span className={empty ? "profile__spicon" : "profile__spicon profile__spicon--on"} aria-hidden="true"><Icon name="spotify" size={19} /></span>
+        <span className="profile__sptext">{empty ? "Spotify" : "Connected to Spotify"}</span>
+        <button type="button" className={empty ? "pulse-btn pulse-btn--primary pulse-btn--md" : "pulse-btn pulse-btn--secondary pulse-btn--md"} disabled={busy !== null} onClick={connect}>
+          {busy === "connect" || busy === "import" ? "Connecting…" : empty ? "Connect Spotify" : "Re-import from Spotify"}
+        </button>
+      </div>
+
+      <div className="profile__section">
+        <SectionHeader
+          title="Your taste"
+          action={!empty && (
+            <button type="button" className="pulse-btn profile__all" disabled={busy !== null || notFollowed.length === 0} onClick={() => follow(notFollowed, true, "all")}>
+              {notFollowed.length === 0 ? "Following all" : `Follow all (${notFollowed.length})`}
+            </button>
+          )}
+        />
+      </div>
       <p className="profile__hsub">From your Spotify top artists. Follow the ones you want alerts for.</p>
       {empty ? (
         <>
@@ -129,41 +149,29 @@ export function ProfileView({ demoMode, spotifyParam }: { demoMode: boolean; spo
             {tonight?.slice(0, 8).map((g) => (
               <li key={g.event.id}>
                 <Link href={`/event/${g.event.id}`} className="profile__gig">
-                  <span className="profile__gigname">{g.venueName}</span>
-                  <span className="profile__gigsub">{hhmm(g.event.startsAt)} · {g.headliners.join(", ") || g.event.title}</span>
+                  <span className="profile__gigmain">
+                    <span className="profile__gigname">{g.venueName}</span>
+                    <span className="profile__gigsub num">{hhmm(g.event.startsAt)} · {g.headliners.join(", ") || g.event.title}</span>
+                  </span>
+                  <RowChevron />
                 </Link>
               </li>
             ))}
           </ul>
         </>
       ) : (
-        <>
-          <ul className="profile__list">
-            {profile.taste.map((t) => (
-              <li key={t.artist.id}>
-                <span className="profile__row">
-                  <span className="profile__rank">{t.rank}</span>
-                  <Link href={`/artist/${t.artist.id}`} className="profile__artist">{t.artist.name}</Link>
-                  <button type="button" className="profile__follow" aria-pressed={t.following} aria-label={`${t.following ? "Unfollow" : "Follow"} ${t.artist.name}`} disabled={busy !== null} onClick={() => follow([t.artist.id], !t.following, t.artist.id)}>
-                    {t.following ? <><Icon name="check" size={16} draw={justFollowed.current.has(t.artist.id)} />Following</> : "Follow"}
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className="profile__list">
+          {profile.taste.map((t) => (
+            <li key={t.artist.id} className="profile__row">
+              <span className="profile__letter" aria-hidden="true">{t.artist.name.trim().charAt(0).toUpperCase()}</span>
+              <Link href={`/artist/${t.artist.id}`} className="profile__artist">{t.artist.name}</Link>
+              <button type="button" className={t.following ? "pulse-btn pulse-btn--secondary pulse-btn--pill" : "pulse-btn pulse-btn--primary pulse-btn--pill"} aria-pressed={t.following} aria-label={`${t.following ? "Unfollow" : "Follow"} ${t.artist.name}`} disabled={busy !== null} onClick={() => follow([t.artist.id], !t.following, t.artist.id)}>
+                {t.following ? <><Icon name="check" size={16} strokeWidth={2} draw={justFollowed.current.has(t.artist.id)} />Following</> : <><Icon name="plus" size={16} strokeWidth={2} />Follow</>}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-
-      <div className="profile__actions">
-        {!empty && (
-          <button type="button" className="artist__btn" disabled={busy !== null || notFollowed.length === 0} onClick={() => follow(notFollowed, true, "all")}>
-            {notFollowed.length === 0 ? "Following all" : `Follow all (${notFollowed.length})`}
-          </button>
-        )}
-        <button type="button" className={empty ? "artist__btn" : "artist__btn artist__btn--ghost"} disabled={busy !== null} onClick={connect}>
-          {busy === "connect" || busy === "import" ? "Connecting…" : empty ? "Connect Spotify" : "Re-import from Spotify"}
-        </button>
-      </div>
     </>
   );
 }

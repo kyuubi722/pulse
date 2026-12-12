@@ -21,8 +21,8 @@ export function FollowButton({ artistId, artistName, initialFollowing }: { artis
   const first = artistName.split(" ")[0];
   return (
     <div className="artist__follow">
-      <button type="button" className={following ? "artist__btn artist__btn--ghost" : "artist__btn"} aria-pressed={following} disabled={busy} onClick={toggle}>
-        {following ? <><Icon name="check" size={18} draw={clicked} />Following</> : "Follow"}
+      <button type="button" className={following ? "pulse-btn pulse-btn--secondary pulse-btn--md artist__btn" : "pulse-btn pulse-btn--primary pulse-btn--md artist__btn"} aria-pressed={following} disabled={busy} onClick={toggle}>
+        {following ? <><Icon name="check" size={18} strokeWidth={2} draw={clicked} />Following</> : <><Icon name="plus" size={18} strokeWidth={2} />Follow</>}
       </button>
       <span className="artist__hint" aria-live="polite">
         {error ? "Could not update. Try again." : following ? `You'll get an alert when ${first} is on.` : `We'll tell you when ${first} is on.`}

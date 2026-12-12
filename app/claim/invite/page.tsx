@@ -1,8 +1,9 @@
 // OWNER: dev5.
 import Link from "next/link";
 import { getUserId } from "@/lib/auth";
-import { Card } from "@/components/ui";
+import { Icon, ScreenTitle } from "@/components/ui";
 import { acceptManagerInvite } from "@/server/claims";
+import "../claim.css";
 
 export const dynamic = "force-dynamic";
 
@@ -16,24 +17,25 @@ export default async function Page({
   const result = token ? await acceptManagerInvite(userId, token) : { ok: false, reason: "missing_token" };
 
   return (
-    <section style={{ display: "grid", gap: "var(--space-4)" }}>
-      <h1 style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Manager invite</h1>
-      <Card style={{ display: "grid", gap: "var(--space-3)" }}>
-        {result.ok && result.venueId ? (
-          <>
-            <p style={{ margin: 0 }}>You now have manager access to venue <strong>{result.venueId}</strong>.</p>
-            <div>
-              <Link href={`/org/${result.venueId}`} className="pulse-btn pulse-btn--primary pulse-btn--md">
-                Open organizer area
-              </Link>
-            </div>
-          </>
-        ) : (
-          <p style={{ margin: 0, color: "var(--danger)" }}>
-            Invite could not be accepted ({result.reason ?? "invalid"}).
+    <div className="claim claim-done">
+      <ScreenTitle title="Manager invite" />
+      {result.ok && result.venueId ? (
+        <>
+          <p className="claim-result__sub">
+            You now have manager access to venue <strong>{result.venueId}</strong>.
           </p>
-        )}
-      </Card>
-    </section>
+          <div className="claim-bar">
+            <Link href={`/org/${result.venueId}`} className="pulse-btn pulse-btn--primary pulse-btn--lg">
+              Open organizer area
+            </Link>
+          </div>
+        </>
+      ) : (
+        <div className="ui-notice claim-invite-error">
+          <Icon name="warning" size={20} />
+          <span>Invite could not be accepted ({result.reason ?? "invalid"}).</span>
+        </div>
+      )}
+    </div>
   );
 }

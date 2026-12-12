@@ -2,7 +2,7 @@
 
 // OWNER: dev5.
 import { useState } from "react";
-import { Button, Card } from "@/components/ui";
+import { Button, Icon, SectionHeader } from "@/components/ui";
 
 const PRESETS = [
   { label: "21:30 (Doors)", iso: "2026-12-12T21:30:00+02:00" },
@@ -36,76 +36,80 @@ export function DemoControls({ initialNow }: { initialNow: string }) {
   }
 
   return (
-    <Card style={{ display: "grid", gap: "var(--space-4)" }}>
-      <div>
-        <h2 style={{ margin: 0, fontSize: "var(--text-lg)" }}>Demo clock &amp; replay</h2>
-        <p style={{ margin: "4px 0 0", color: "var(--muted)", fontSize: "var(--text-sm)" }}>
+    <div className="demo-panel">
+      <span className="demo-mode">DEMO_MODE · not shown to users</span>
+
+      <div className="demo-section">
+        <SectionHeader title="Demo clock" />
+        <p className="demo-now">
           Current <code>now()</code>: <code>{currentNow}</code>
         </p>
-      </div>
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-        {PRESETS.map((p) => (
-          <Button
-            key={p.iso}
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onClick={() => {
-              setClockInput(p.iso);
-              void callDemo({ action: "clock", clock: p.iso });
-            }}
-          >
-            {p.label}
-          </Button>
-        ))}
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={busy}
-          onClick={() => void callDemo({ action: "clock", clock: null })}
-        >
-          Use real time
-        </Button>
-      </div>
-
-      <form
-        style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void callDemo({ action: "clock", clock: clockInput.trim() || null });
-        }}
-      >
-        <input
-          type="text"
-          value={clockInput}
-          onChange={(e) => setClockInput(e.target.value)}
-          aria-label="Demo clock ISO timestamp"
-          style={{
-            flex: "1 1 220px",
-            padding: "8px 12px",
-            borderRadius: "var(--radius-sm)",
-            border: "1px solid var(--border-strong)",
-            background: "var(--bg-elevated)",
+        <form
+          className="demo-clock"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void callDemo({ action: "clock", clock: clockInput.trim() || null });
           }}
-        />
-        <Button type="submit" variant="primary" size="md" disabled={busy}>
-          Set clock
-        </Button>
-      </form>
+        >
+          <div className="ui-field">
+            <label className="ui-label" htmlFor="demo-clock">
+              Clock time
+            </label>
+            <input
+              id="demo-clock"
+              className="ui-input"
+              type="text"
+              value={clockInput}
+              onChange={(e) => setClockInput(e.target.value)}
+              aria-label="Demo clock ISO timestamp"
+            />
+          </div>
+          <Button type="submit" variant="secondary" size="lg" disabled={busy}>
+            <Icon name="clock" size={20} />
+            Set clock
+          </Button>
+        </form>
+      </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-        <Button variant="primary" disabled={busy} onClick={() => void callDemo({ action: "replay" })}>
-          Replay hero event
-        </Button>
-        <Button variant="danger" disabled={busy} onClick={() => void callDemo({ action: "reset" })}>
+      <div className="demo-presets">
+        <SectionHeader title="Preset times" />
+        <div className="ui-chips">
+          {PRESETS.map((p) => (
+            <button
+              key={p.iso}
+              type="button"
+              className="ui-chip"
+              disabled={busy}
+              onClick={() => {
+                setClockInput(p.iso);
+                void callDemo({ action: "clock", clock: p.iso });
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="ui-chip"
+            disabled={busy}
+            onClick={() => void callDemo({ action: "clock", clock: null })}
+          >
+            Use real time
+          </button>
+        </div>
+      </div>
+
+      {status ? <p className="demo-status">{status}</p> : null}
+
+      <div className="demo-bar">
+        <Button variant="secondary" size="lg" disabled={busy} onClick={() => void callDemo({ action: "reset" })}>
           Reset demo
         </Button>
+        <Button variant="primary" size="lg" disabled={busy} onClick={() => void callDemo({ action: "replay" })}>
+          <Icon name="replay" size={20} />
+          Replay hero event
+        </Button>
       </div>
-
-      {status ? (
-        <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--fg-secondary)" }}>{status}</p>
-      ) : null}
-    </Card>
+    </div>
   );
 }

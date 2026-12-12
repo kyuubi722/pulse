@@ -1,6 +1,6 @@
 # Seed review (generated; check and tell dev1 what is wrong)
 
-Venues are FICTIVE: names and street addresses are invented; coordinates are only near the named Bucharest area. Artists are real people; tags and Spotify ids need checking. Events are fictive. Times are Bucharest time, authored with 2026-12-12 as "tonight".
+Venues are FICTIVE: names and street addresses are invented; coordinates are only near the named Bucharest area. Artists are real people; tags of the 21 artists in tonight's lineups were checked against the sources listed, the rest are unchecked; Spotify ids are not filled. Events are fictive. Times are Bucharest time, authored with 2026-12-12 as "tonight".
 
 ## Venues
 | id | name | area/address | lat,lng | capacity |
@@ -24,47 +24,47 @@ Venues are FICTIVE: names and street addresses are invented; coordinates are onl
 | v17 | Turbina | Șos. Mihai Bravu 140, Mihai Bravu, București | 44.4262, 26.1249 | 700 |
 | v18 | Sunet & Lumină | Bd. Schitu Măgureanu 15, Cișmigiu, București | 44.4363, 26.0919 | 240 |
 
-## Artists (spotify_id not filled yet)
-| id | name | tags |
-|--|--|--|
-| a1 | Killa Fonic | ro_urban, trap |
-| a2 | Rava | ro_urban, trap, drill |
-| a3 | Mobtrap | ro_urban, trap |
-| a4 | Rashid | ro_urban, hip_hop |
-| a5 | Grasu XXL | ro_urban, hip_hop |
-| a6 | Cheloo | ro_urban, hip_hop |
-| a7 | Guess Who | ro_urban, hip_hop |
-| a8 | Deliric | ro_urban, hip_hop |
-| a9 | Șatra B.E.N.Z. | ro_urban, trap |
-| a10 | Andrei 115 | ro_urban, trap |
-| a11 | Tussin | ro_urban, trap |
-| a12 | LilCagula | ro_urban, trap |
-| a13 | Swisher | ro_urban, trap |
-| a14 | Spike | ro_urban, hip_hop |
-| a15 | Guez | ro_urban, hip_hop |
-| a16 | NMW Yanni | ro_urban, trap |
-| a17 | Parazitii | ro_urban, hip_hop |
-| a18 | B.U.G. Mafia | ro_urban, hip_hop |
-| a19 | Puya | ro_urban, hip_hop |
-| a20 | Connect-R | ro_urban, pop |
-| a21 | Dorian Popa | ro_urban, pop |
-| a22 | Smiley | pop |
-| a23 | Carla's Dreams | pop |
-| a24 | The Motans | pop |
-| a25 | Irina Rimes | pop |
-| a26 | Delia | pop |
-| a27 | Rhadoo | techno, minimal |
-| a28 | Raresh | techno, minimal |
-| a29 | Petre Inspirescu | techno, minimal |
-| a30 | Praslea | techno, minimal |
-| a31 | Cristi Cons | house, minimal |
-| a32 | Vlad Caia | house, minimal |
-| a33 | Sonic | house |
-| a34 | Mira | pop |
-| a35 | Vunk | pop, indie |
-| a36 | Subcarpați | indie, folk |
-| a37 | Robin and the Backstabbers | indie, rock |
-| a38 | Fundației 3 | indie, rock |
+## Artists (spotify_id not filled yet; Source = where the tag was checked)
+| id | name | tags | Source |
+|--|--|--|--|
+| a1 | Killa Fonic | ro_urban, trap | https://en.wikipedia.org/wiki/Killa_Fonic |
+| a2 | Rava | ro_urban, trap, drill | not checked (not in tonight's lineups) |
+| a3 | Mobtrap | ro_urban, trap | https://viberate.com/artist/mobtrap |
+| a4 | Rashid | ro_urban, hip_hop | https://viberate.com/artist/rashid-romania |
+| a5 | Grasu XXL | ro_urban, hip_hop | not checked (not in tonight's lineups) |
+| a6 | Cheloo | ro_urban, hip_hop | not checked (not in tonight's lineups) |
+| a7 | Guess Who | ro_urban, hip_hop | https://en.wikipedia.org/wiki/Guess_Who_(rapper) |
+| a8 | Deliric | ro_urban, hip_hop | https://en.wikipedia.org/wiki/Romanian_hip_hop |
+| a9 | Șatra B.E.N.Z. | ro_urban, trap | https://en.wikipedia.org/wiki/Romanian_hip_hop |
+| a10 | Andrei 115 | ro_urban, trap | not checked (not in tonight's lineups) |
+| a11 | Tussin | ro_urban, trap | not checked (not in tonight's lineups) |
+| a12 | LilCagula | ro_urban, trap | https://viberate.com/artist/lilcagula |
+| a13 | Swisher | ro_urban, trap | https://viberate.com/artist/swisher |
+| a14 | Spike | ro_urban, hip_hop | https://viberate.com/artist/spike |
+| a15 | Guez | ro_urban, hip_hop | not checked (not in tonight's lineups) |
+| a16 | NMW Yanni | ro_urban, trap | not checked (not in tonight's lineups) |
+| a17 | Parazitii | ro_urban, hip_hop | https://en.wikipedia.org/wiki/Romanian_hip_hop |
+| a18 | B.U.G. Mafia | ro_urban, hip_hop | not checked (not in tonight's lineups) |
+| a19 | Puya | ro_urban, hip_hop | https://en.wikipedia.org/wiki/Romanian_hip_hop |
+| a20 | Connect-R | ro_urban, pop | not checked (not in tonight's lineups) |
+| a21 | Dorian Popa | pop | https://viberate.com/artist/dorian-popa (pop; one other site calls him manele) |
+| a22 | Smiley | pop | https://en.wikipedia.org/wiki/Smiley_(singer) |
+| a23 | Carla's Dreams | pop | not checked (not in tonight's lineups) |
+| a24 | The Motans | pop | https://en.wikipedia.org/wiki/The_Motans (Moldovan act; Wikipedia lists hip hop, rock, R&B; kept as pop) |
+| a25 | Irina Rimes | pop | not checked (not in tonight's lineups) |
+| a26 | Delia | pop | not checked (not in tonight's lineups) |
+| a27 | Rhadoo | techno, minimal | https://ra.co/dj/rhadoo |
+| a28 | Raresh | techno, minimal | not checked (not in tonight's lineups) |
+| a29 | Petre Inspirescu | techno, minimal | https://electronicbeats.net/guide-to-rominimal |
+| a30 | Praslea | techno, minimal | https://xlr8r.com/?p=129419 (scene article, not an artist page) |
+| a31 | Cristi Cons | house, minimal | not checked (not in tonight's lineups) |
+| a32 | Vlad Caia | house, minimal | not pinned to one page: described as a Romanian DJ/producer (SIT, Amphia) in the same search |
+| a33 | Sonic | house | not checked (not in tonight's lineups) |
+| a34 | Mira | pop | https://en.wikipedia.org/wiki/Mira_(singer) |
+| a35 | Vunk | pop, rock | https://en.wikipedia.org/wiki/Vunk |
+| a36 | Subcarpați | indie, folk | not checked (not in tonight's lineups) |
+| a37 | Robin and the Backstabbers | indie, rock | not checked (not in tonight's lineups) |
+| a38 | Luna Amară | rock | https://en.wikipedia.com/wiki/Luna_Amara |
 
 ## Events
 | id | venue | title | start | entry | age | lineup |
@@ -72,21 +72,21 @@ Venues are FICTIVE: names and street addresses are invented; coordinates are onl
 | e1 | v1 | Trap Night @ Club Ritmo | 2026-12-12T22:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike |
 | e2 | v8 | Boom Bap Sessions @ Bunker 9 | 2026-12-12T21:00 | free | 16 | Guess Who, LilCagula, Parazitii, Killa Fonic |
 | e3 | v13 | Minimal Hours @ Lac Verde | 2026-12-12T22:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia |
-| e4 | v18 | Pop Fest After @ Sunet & Lumină | 2026-12-12T20:00 | ticketed | 16 | Fundației 3, The Motans, Vunk, Dorian Popa |
-| e5 | v5 | Indie Basement @ Terasa Meridian | 2026-12-12T21:00 | free | - | Smiley, Mira, Fundației 3 |
+| e4 | v18 | Pop Fest After @ Sunet & Lumină | 2026-12-12T20:00 | ticketed | 16 | Luna Amară, The Motans, Vunk, Dorian Popa |
+| e5 | v5 | Indie Basement @ Terasa Meridian | 2026-12-12T21:00 | free | - | Smiley, Mira, Luna Amară |
 | e6 | v10 | Drill & Bass @ Pivnița Veche | 2026-12-12T22:00 | ticketed | 18 | Puya, Mobtrap, Deliric, Swisher |
 | e7 | v15 | Sunday Chill @ Moșilor Social | 2026-12-12T20:00 | free | - | Rhadoo, Vlad Caia, Praslea |
 | e8 | v2 | Trap Night @ Subsol 44 | 2026-12-12T21:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike, Puya |
 | e9 | v7 | Boom Bap Sessions @ Sala Lunii | 2026-12-13T22:00 | free | 16 | Guess Who, LilCagula, Parazitii |
 | e10 | v12 | Minimal Hours @ Hangar Floreasca | 2026-12-13T20:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia, Praslea |
-| e11 | v17 | Pop Fest After @ Turbina | 2026-12-13T21:00 | ticketed | 16 | Mira, Fundației 3, The Motans |
-| e12 | v4 | Indie Basement @ Atelier Lume | 2026-12-13T22:00 | free | - | Subcarpați, Smiley, Mira, Fundației 3 |
+| e11 | v17 | Pop Fest After @ Turbina | 2026-12-13T21:00 | ticketed | 16 | Mira, Luna Amară, The Motans |
+| e12 | v4 | Indie Basement @ Atelier Lume | 2026-12-13T22:00 | free | - | Subcarpați, Smiley, Mira, Luna Amară |
 | e13 | v9 | Drill & Bass @ Vatra Roșie | 2026-12-14T20:00 | ticketed | 18 | Puya, Mobtrap, Deliric |
 | e14 | v14 | Sunday Chill @ Cafeneaua Bis | 2026-12-14T21:00 | free | - | Rhadoo, Vlad Caia, Praslea, Raresh |
 | e15 | v1 | Trap Night @ Club Ritmo | 2026-12-14T22:00 | ticketed | 18 | Rashid, Șatra B.E.N.Z., Spike |
 | e16 | v6 | Boom Bap Sessions @ Fabrica Zero | 2026-12-14T20:00 | free | 16 | Guess Who, LilCagula, Parazitii, Killa Fonic |
 | e17 | v11 | Minimal Hours @ Neon Alley | 2026-12-15T21:00 | ticketed | 18 | Petre Inspirescu, Rhadoo, Vlad Caia |
-| e18 | v16 | Pop Fest After @ Rooftop 17 | 2026-12-15T22:00 | ticketed | 16 | Smiley, Mira, Fundației 3, The Motans |
+| e18 | v16 | Pop Fest After @ Rooftop 17 | 2026-12-15T22:00 | ticketed | 16 | Smiley, Mira, Luna Amară, The Motans |
 | e19 | v3 | Indie Basement @ Depoul Nord | 2026-12-15T20:00 | free | - | Irina Rimes, Subcarpați, Smiley |
 | e20 | v8 | Drill & Bass @ Bunker 9 | 2026-12-15T21:00 | ticketed | 18 | Puya, Mobtrap, Deliric, Swisher |
 | e21 | v13 | Sunday Chill @ Lac Verde | 2026-12-16T22:00 | free | - | Rhadoo, Vlad Caia, Praslea |

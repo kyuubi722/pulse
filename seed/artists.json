@@ -164,7 +164,6 @@
   "id": "a21",
   "name": "Dorian Popa",
   "tags": [
-   "ro_urban",
    "pop"
   ]
  },
@@ -270,7 +269,7 @@
   "name": "Vunk",
   "tags": [
    "pop",
-   "indie"
+   "rock"
   ]
  },
  {
@@ -291,9 +290,8 @@
  },
  {
   "id": "a38",
-  "name": "Fundației 3",
+  "name": "Luna Amară",
   "tags": [
-   "indie",
    "rock"
   ]
  }

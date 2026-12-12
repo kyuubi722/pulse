@@ -1,7 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { Icon } from "@/components/ui";
 
-export function GoingButton({ eventId, initialCount, share }: { eventId: string; initialCount: number; share?: React.ReactNode }) {
+type Going = { going: boolean; count: number; busy: boolean; error: boolean; toggle: () => void };
+const Ctx = createContext<Going | null>(null);
+
+// Holds the I'm going state so the count (next to the level) and the button (in the action bar) stay in step.
+export function GoingProvider({ eventId, initialCount, children }: { eventId: string; initialCount: number; children: React.ReactNode }) {
   const [going, setGoing] = useState(false);
   const [count, setCount] = useState(initialCount);
   const [busy, setBusy] = useState(false);
@@ -22,17 +27,29 @@ export function GoingButton({ eventId, initialCount, share }: { eventId: string;
     setBusy(false);
   }
 
+  return <Ctx.Provider value={{ going, count, busy, error, toggle }}>{children}</Ctx.Provider>;
+}
+
+function useGoing(): Going {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("GoingProvider missing");
+  return v;
+}
+
+export function GoingCount() {
+  const { count } = useGoing();
+  return <span className="plevel__going" aria-live="polite">{count} going</span>;
+}
+
+export function GoingButton() {
+  const { going, busy, error, toggle } = useGoing();
   return (
-    <div className="gbtns">
-      <div className="gbtns__row">
-        <button type="button" className={going ? "gbtn gbtn--done" : "gbtn"} aria-pressed={going} disabled={busy} onClick={toggle}>
-          {going && <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>}
-          {going ? "You're going" : "I'm going"}
-        </button>
-        {share}
-      </div>
-      <span className="gnote" aria-live="polite">{count} going</span>
-      {error && <span className="gnote" role="alert">Could not update. Try again.</span>}
-    </div>
+    <>
+      {error && <span className="pbar__error" role="alert">Could not update. Try again.</span>}
+      <button type="button" className={`pulse-btn pulse-btn--lg ${going ? "pulse-btn--secondary" : "pulse-btn--primary"}`} aria-pressed={going} disabled={busy} onClick={toggle}>
+        <Icon name="check" size={20} />
+        {going ? "You're going" : "I'm going"}
+      </button>
+    </>
   );
 }

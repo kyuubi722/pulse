@@ -6,6 +6,8 @@ export const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", {
 export const dayLabel = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: TZ }).replace(",", "");
 
+export const weekday = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "short", timeZone: TZ });
+
 // Seeded titles repeat the venue ("Trap Night @ Club Ritmo"); the venue is shown on its own line, so drop it from the title.
 export function shortTitle(title: string, venueName: string): string {
   const suffix = ` @ ${venueName}`;

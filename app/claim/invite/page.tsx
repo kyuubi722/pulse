@@ -17,7 +17,7 @@ export default async function Page({
 
   return (
     <section style={{ display: "grid", gap: "var(--space-4)" }}>
-      <h1 style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Manager invite</h1>
+      <h1 className="t-title">Manager invite</h1>
       <Card style={{ display: "grid", gap: "var(--space-3)" }}>
         {result.ok && result.venueId ? (
           <>

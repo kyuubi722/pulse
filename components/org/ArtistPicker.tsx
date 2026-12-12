@@ -4,6 +4,9 @@
 import { useEffect, useState } from "react";
 import { normalizeName } from "@/lib/names";
 import type { Artist } from "@/lib/types";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { SearchField, Tag } from "@/components/ui/parts";
 import { getPickerViewMode } from "./eventForm";
 
 interface Props {
@@ -95,14 +98,17 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
 
   if (!editing && artistId) {
     return (
-      <div className="org__picked">
-        <div className="org__picked-name">
+      <div className="org-setcard__head">
+        <span aria-hidden="true" className="org-avatar org-avatar--sm">
+          {artistName.trim().charAt(0) || "?"}
+        </span>
+        <span className="org-setcard__name">
           <span>{artistName}</span>
-          {artistPending && <span className="org__badge">unverified</span>}
-        </div>
-        <button
-          type="button"
-          className="org__link-btn"
+          {artistPending && <Tag>Pending</Tag>}
+        </span>
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => {
             setEditing(true);
             setQuery(artistName);
@@ -110,7 +116,7 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
           }}
         >
           Change
-        </button>
+        </Button>
       </div>
     );
   }
@@ -122,19 +128,42 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
     results,
     dismissedSuggestions,
   });
-  const suggestionPrompt =
-    results.length === 1 ? `Did you mean ${results[0].name}?` : "Did you mean ...?";
+
+  const resultRows = (label: string) => (
+    <div className="org-match" role="group" aria-label={label}>
+      {results.map((artist) => (
+        <div key={artist.id} className="org-person">
+          <span aria-hidden="true" className="org-avatar">
+            {artist.name.trim().charAt(0) || "?"}
+          </span>
+          <span className="org-person__main">
+            <span className="org-person__name">{artist.name}</span>
+            {(artist.pending || artist.tags.length > 0) && (
+              <span className="org-person__meta">
+                {[artist.pending ? "Pending" : null, ...artist.tags].filter(Boolean).join(" · ")}
+              </span>
+            )}
+          </span>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label={`Add ${artist.name} to the lineup`}
+            onClick={() => pick(artist)}
+          >
+            <Icon name="plus" size={18} />
+            Add
+          </Button>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="org__picker">
-      <label className="sr" htmlFor={`artist-search-${rowId}`}>
-        Search artist
-      </label>
-      <div className="org__set-times">
-        <input
+    <div className="org-picker">
+      <div className="org-picker__search">
+        <SearchField
           id={`artist-search-${rowId}`}
-          type="text"
-          className="org__input"
+          label="Search artist"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -144,66 +173,48 @@ export function ArtistPicker({ rowId, artistId, artistName, artistPending, onSel
           autoComplete="off"
         />
         {artistId && (
-          <button type="button" className="org__icon-btn" onClick={() => setEditing(false)}>
+          <Button variant="ghost" size="md" onClick={() => setEditing(false)}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
 
-      {mode === "searching" && <span className="org__sub">Searching artists...</span>}
-      {error && <span className="org__status org__status--error">{error}</span>}
+      {mode === "searching" && <span className="org-hint">Searching artists...</span>}
+      {error && <span className="org-status org-status--error">{error}</span>}
 
       {mode === "exact" && (
-        <div className="org__results" role="listbox" aria-label="Matching artists">
-          {results.map((artist) => (
-            <button
-              key={artist.id}
-              type="button"
-              className="org__result-btn"
-              onClick={() => pick(artist)}
-            >
-              <span>{artist.name}</span>
-              {artist.pending && <span className="org__badge">unverified</span>}
-            </button>
-          ))}
-        </div>
+        <>
+          <h3 className="org-match-h">Matching artists</h3>
+          {resultRows("Matching artists")}
+        </>
       )}
 
       {mode === "suggest" && (
-        <div className="org__did-you-mean" role="region" aria-label="Did you mean">
-          <span className="org__label">{suggestionPrompt}</span>
-          <div className="org__results" role="listbox" aria-label="Suggested artists">
-            {results.map((artist) => (
-              <button
-                key={artist.id}
-                type="button"
-                className="org__result-btn"
-                onClick={() => pick(artist)}
-              >
-                <span>{artist.name}</span>
-                {artist.pending && <span className="org__badge">unverified</span>}
-              </button>
-            ))}
+        <div role="region" aria-label="Did you mean">
+          <div className="org-dym">
+            <span className="org-dym__text">
+              {results.length === 1 ? (
+                <>
+                  Did you mean <strong>{results[0].name}</strong>?
+                </>
+              ) : (
+                "Did you mean ...?"
+              )}
+            </span>
+            <Button variant="secondary" size="sm" onClick={() => setDismissedSuggestions(true)}>
+              None of these
+            </Button>
           </div>
-          <button
-            type="button"
-            className="org__btn org__btn--secondary"
-            onClick={() => setDismissedSuggestions(true)}
-          >
-            None of these
-          </button>
+          <h3 className="org-match-h">Matching artists</h3>
+          {resultRows("Suggested artists")}
         </div>
       )}
 
       {mode === "add" && (
-        <button
-          type="button"
-          className="org__btn org__btn--secondary"
-          disabled={creating}
-          onClick={createPending}
-        >
+        <Button variant="primary" size="md" className="org-addnew" disabled={creating} onClick={createPending}>
+          <Icon name="plus" size={18} />
           {creating ? "Adding artist..." : `Add new artist "${trimmed}"`}
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -3,16 +3,9 @@
 // OWNER: dev5.
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Button, Card } from "@/components/ui";
+import { Button, Icon, ScreenTitle, SectionHeader, Tag } from "@/components/ui";
 import type { ClaimRequest, Venue } from "@/lib/types";
-
-const INPUT_STYLE = {
-  width: "100%",
-  padding: "8px 12px",
-  borderRadius: "var(--radius-sm)",
-  border: "1px solid var(--border-strong)",
-  background: "var(--bg-elevated)",
-};
+import { submittedLabel } from "./format";
 
 export function ClaimFormClient({
   venues,
@@ -40,36 +33,84 @@ export function ClaimFormClient({
   const [submitting, setSubmitting] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
 
+  const venueName = (id?: string) => venues.find((v) => v.id === id)?.name ?? id ?? "";
+  const selected = venues.find((v) => v.id === venueId);
+
   if (claim?.status === "pending") {
     return (
-      <Card style={{ display: "grid", gap: "var(--space-3)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)" }}>
-          <h2 style={{ margin: 0, fontSize: "var(--text-lg)" }}>Claim submitted</h2>
-          <Badge>Pending</Badge>
+      <div className="claim claim-done">
+        <div className="claim-result">
+          <span aria-hidden="true" className="claim-result__ico">
+            <Icon name="check" size={28} />
+          </span>
+          <h1>Claim submitted</h1>
+          <p className="claim-result__sub">Under review, usually 1 to 2 business days.</p>
+          <dl className="claim-facts">
+            <div>
+              <dt>Venue</dt>
+              <dd>{claim.newVenue ? claim.newVenue.name : venueName(claim.venueId)}</dd>
+            </div>
+            {claim.newVenue ? (
+              <div>
+                <dt>Address</dt>
+                <dd>{claim.newVenue.address}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Submitted</dt>
+              <dd className="num">{submittedLabel(claim.createdAt)}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <Tag tone="ember">Pending</Tag>
+              </dd>
+            </div>
+          </dl>
         </div>
-        <p style={{ margin: 0 }}>Under review, usually 1 to 2 business days.</p>
-        <p style={{ margin: 0, color: "var(--muted)", fontSize: "var(--text-sm)" }}>
-          Target: {claim.newVenue ? `${claim.newVenue.name} (${claim.newVenue.address})` : claim.venueId}
-        </p>
-      </Card>
+        <div className="claim-bar">
+          <Link href="/map" className="pulse-btn pulse-btn--primary pulse-btn--lg">
+            Back to map
+          </Link>
+        </div>
+      </div>
     );
   }
 
   if (claim?.status === "approved") {
     return (
-      <Card style={{ display: "grid", gap: "var(--space-3)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)" }}>
-          <h2 style={{ margin: 0, fontSize: "var(--text-lg)" }}>Venue claim approved</h2>
-          <Badge tone="quiet">Approved</Badge>
+      <div className="claim claim-done">
+        <div className="claim-result">
+          <span aria-hidden="true" className="claim-result__ico">
+            <Icon name="check" size={28} />
+          </span>
+          <h1>Venue claim approved</h1>
+          {claim.reviewNote ? <p className="claim-result__sub">{claim.reviewNote}</p> : null}
+          <dl className="claim-facts">
+            {claim.venueId ? (
+              <div>
+                <dt>Venue</dt>
+                <dd>{claim.newVenue ? claim.newVenue.name : venueName(claim.venueId)}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <Tag tone="accent">Approved</Tag>
+              </dd>
+            </div>
+          </dl>
+          {inviteUrl ? (
+            <p className="claim-invite">
+              Invite link: <code>{inviteUrl}</code>
+            </p>
+          ) : null}
         </div>
-        {claim.reviewNote ? <p style={{ margin: 0, color: "var(--fg-secondary)" }}>{claim.reviewNote}</p> : null}
         {claim.venueId ? (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-            <Link href={`/org/${claim.venueId}`} className="pulse-btn pulse-btn--primary pulse-btn--md">
-              Open organizer area
-            </Link>
+          <div className="claim-bar">
             <Button
               variant="secondary"
+              size="lg"
               onClick={async () => {
                 const res = await fetch("/api/claims/invite", {
                   method: "POST",
@@ -82,14 +123,12 @@ export function ClaimFormClient({
             >
               Invite manager
             </Button>
+            <Link href={`/org/${claim.venueId}`} className="pulse-btn pulse-btn--primary pulse-btn--lg">
+              Open organizer area
+            </Link>
           </div>
         ) : null}
-        {inviteUrl ? (
-          <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>
-            Invite link: <code>{inviteUrl}</code>
-          </p>
-        ) : null}
-      </Card>
+      </div>
     );
   }
 
@@ -149,78 +188,123 @@ export function ClaimFormClient({
   }
 
   return (
-    <Card>
+    <div className="claim">
+      <ScreenTitle title="Claim venue" sub="Claim an existing venue or add a missing one." />
+
       {claim?.status === "rejected" ? (
-        <div style={{ marginBottom: "var(--space-4)", padding: "var(--space-3)", borderRadius: "var(--radius-sm)", border: "1px solid var(--danger)" }}>
+        <div className="ui-notice claim-notice">
           <strong>Previous claim rejected</strong>
-          {claim.reviewNote ? <p style={{ margin: "4px 0 0", fontSize: "var(--text-sm)" }}>{claim.reviewNote}</p> : null}
+          {claim.reviewNote ? <p>{claim.reviewNote}</p> : null}
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: "var(--space-3)" }}>
-        <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)" }}>
-          <input
-            type="checkbox"
-            checked={notListed}
-            onChange={(e) => setNotListed(e.target.checked)}
-          />
-          <span>Venue not listed? Add it</span>
-        </label>
+      <form onSubmit={handleSubmit}>
+        <div className="claim-list">
+          {notListed ? null : (
+            <div className="claim-pick">
+              <span aria-hidden="true" className="claim-ico">
+                <Icon name="pin" size={19} />
+              </span>
+              <span aria-hidden="true" className="claim-pick__main">
+                <span className="claim-pick__name">{selected?.name ?? "Choose a venue"}</span>
+                {selected?.address ? <span className="claim-pick__addr">{selected.address}</span> : null}
+              </span>
+              <span aria-hidden="true" className="claim-pick__chev">
+                <Icon name="chevronDown" size={18} />
+              </span>
+              <select
+                aria-label="Venue"
+                className="claim-pick__select"
+                value={venueId}
+                onChange={(e) => setVenueId(e.target.value)}
+              >
+                {venues.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-        {notListed ? (
-          <div style={{ display: "grid", gap: "var(--space-2)" }}>
+          <label className="claim-toggle">
+            <span aria-hidden="true" className="claim-ico">
+              <Icon name="plus" size={19} />
+            </span>
+            <span className="claim-toggle__text">Venue not listed? Add it</span>
             <input
-              required
-              placeholder="Venue name *"
-              value={newVenueName}
-              onChange={(e) => setNewVenueName(e.target.value)}
-              style={INPUT_STYLE}
+              type="checkbox"
+              className="sr"
+              checked={notListed}
+              onChange={(e) => setNotListed(e.target.checked)}
             />
-            <input
-              required
-              placeholder="Venue address *"
-              value={newVenueAddress}
-              onChange={(e) => setNewVenueAddress(e.target.value)}
-              style={INPUT_STYLE}
-            />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-2)" }}>
-              <input
-                placeholder="Map pin lat (optional)"
-                value={newVenueLat}
-                onChange={(e) => setNewVenueLat(e.target.value)}
-                style={INPUT_STYLE}
-              />
-              <input
-                placeholder="Map pin lng (optional)"
-                value={newVenueLng}
-                onChange={(e) => setNewVenueLng(e.target.value)}
-                style={INPUT_STYLE}
-              />
+            <span aria-hidden="true" className="claim-check">
+              <Icon name="check" size={16} strokeWidth={2.4} />
+            </span>
+          </label>
+        </div>
+
+        <div className="claim-section">
+          <SectionHeader title="Claim details" />
+          <p className="claim-hint">Pulse team reviewers verify every claim before granting organizer access.</p>
+          <div className="claim-fields">
+            {notListed ? (
+              <>
+                <div className="ui-field">
+                  <label className="ui-label" htmlFor="claim-vn">Venue name *</label>
+                  <input id="claim-vn" className="ui-input" required value={newVenueName} onChange={(e) => setNewVenueName(e.target.value)} />
+                </div>
+                <div className="ui-field">
+                  <label className="ui-label" htmlFor="claim-va">Venue address *</label>
+                  <input id="claim-va" className="ui-input" required value={newVenueAddress} onChange={(e) => setNewVenueAddress(e.target.value)} />
+                </div>
+                <div className="claim-pair">
+                  <div className="ui-field">
+                    <label className="ui-label" htmlFor="claim-lat">Map pin lat (optional)</label>
+                    <input id="claim-lat" className="ui-input" value={newVenueLat} onChange={(e) => setNewVenueLat(e.target.value)} />
+                  </div>
+                  <div className="ui-field">
+                    <label className="ui-label" htmlFor="claim-lng">Map pin lng (optional)</label>
+                    <input id="claim-lng" className="ui-input" value={newVenueLng} onChange={(e) => setNewVenueLng(e.target.value)} />
+                  </div>
+                </div>
+              </>
+            ) : null}
+            <div className="ui-field">
+              <label className="ui-label" htmlFor="claim-cn">Contact name *</label>
+              <input id="claim-cn" className="ui-input" required value={contactName} onChange={(e) => setContactName(e.target.value)} />
+            </div>
+            <div className="ui-field">
+              <label className="ui-label" htmlFor="claim-rv">Role at venue *</label>
+              <input id="claim-rv" className="ui-input" required value={contactRole} onChange={(e) => setContactRole(e.target.value)} />
+            </div>
+            <div className="ui-field">
+              <label className="ui-label" htmlFor="claim-we">Work email *</label>
+              <input id="claim-we" className="ui-input" required type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
+            </div>
+            <div className="ui-field">
+              <label className="ui-label" htmlFor="claim-ph">Phone (optional)</label>
+              <input id="claim-ph" className="ui-input" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+            </div>
+            <div className="ui-field">
+              <label className="ui-label" htmlFor="claim-ev">Evidence link (venue, ticketing, or business page) *</label>
+              <input id="claim-ev" className="ui-input" required type="url" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} />
+            </div>
+            <div className="ui-field">
+              <label className="ui-label" htmlFor="claim-nt">Note (optional)</label>
+              <textarea id="claim-nt" className="ui-input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
             </div>
           </div>
-        ) : (
-          <select value={venueId} onChange={(e) => setVenueId(e.target.value)} style={INPUT_STYLE}>
-            {venues.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-        )}
+        </div>
 
-        <input required placeholder="Contact name *" value={contactName} onChange={(e) => setContactName(e.target.value)} style={INPUT_STYLE} />
-        <input required placeholder="Role at venue *" value={contactRole} onChange={(e) => setContactRole(e.target.value)} style={INPUT_STYLE} />
-        <input required type="email" placeholder="Work email *" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} style={INPUT_STYLE} />
-        <input placeholder="Phone (optional)" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} style={INPUT_STYLE} />
-        <input required type="url" placeholder="Evidence link (venue, ticketing, or business page) *" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} style={INPUT_STYLE} />
-        <textarea rows={3} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} style={INPUT_STYLE} />
+        {error ? <p className="claim-error">{error}</p> : null}
 
-        {error ? <p style={{ margin: 0, color: "var(--danger)", fontSize: "var(--text-sm)" }}>{error}</p> : null}
-
-        <Button type="submit" variant="primary" disabled={submitting}>
-          {submitting ? "Submitting..." : "Submit claim"}
-        </Button>
+        <div className="claim-bar">
+          <Button type="submit" variant="primary" size="lg" disabled={submitting}>
+            {submitting ? "Submitting..." : "Submit claim"}
+          </Button>
+        </div>
       </form>
-    </Card>
+    </div>
   );
 }

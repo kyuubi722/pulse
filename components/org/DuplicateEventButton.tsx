@@ -34,11 +34,11 @@ export function DuplicateEventButton({ venueId, eventId }: { venueId: string; ev
 
   return (
     <>
-      <button type="button" className="org__link-btn" disabled={busy} onClick={duplicate}>
+      <button type="button" className="pulse-btn pulse-btn--ghost pulse-btn--sm" disabled={busy} onClick={duplicate}>
         {busy ? "Copying..." : "Duplicate +7d"}
       </button>
       {error && (
-        <span className="org__sub" role="alert">
+        <span className="org-error-inline" role="alert">
           {error}
         </span>
       )}

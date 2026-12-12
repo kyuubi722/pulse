@@ -1,0 +1,124 @@
+/* AdminClaims.dc.html */
+.adm {
+  --adm-card-radius: 18px; /* token candidate: review cards */
+  --adm-action-h: 48px; /* token candidate: buttons inside a card */
+  --adm-card-title: 18px; /* token candidate: card title */
+  display: flex;
+  flex-direction: column;
+}
+
+.adm .ui-titlebox {
+  padding: 0 4px;
+}
+
+.adm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: var(--space-6);
+}
+
+.adm-card {
+  padding: 16px;
+  border-radius: var(--adm-card-radius);
+  background: var(--surface);
+}
+
+.adm-empty {
+  margin: 0;
+  color: var(--fg-muted);
+}
+
+.adm-forbidden {
+  margin: 0;
+  color: var(--danger);
+}
+
+.adm-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.adm-ico {
+  width: var(--control);
+  height: var(--control);
+  flex: none;
+  border-radius: 22px;
+  background: var(--surface-2);
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-head__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm-head h2 {
+  margin: 0;
+  font-size: var(--adm-card-title);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.adm-head p {
+  margin: 2px 0 0;
+  font-size: var(--text-ui);
+  color: var(--fg-muted);
+}
+
+.adm-head .ui-tag {
+  align-self: flex-start;
+  text-transform: capitalize;
+}
+
+.adm-details {
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-ui);
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.adm-evidence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+  margin-top: 8px;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semi);
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+
+.adm-evidence:hover span {
+  text-decoration: underline;
+}
+
+.adm-note {
+  margin-top: 14px;
+}
+
+.adm-note textarea.ui-input {
+  min-height: 0;
+  padding: 12px 14px;
+  border: none;
+  resize: none;
+}
+
+.adm-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.adm-actions .pulse-btn {
+  flex: 1;
+  height: var(--adm-action-h);
+}

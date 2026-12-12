@@ -3,6 +3,7 @@ import { getUserId } from "@/lib/auth";
 import { fxVenues } from "@/server/_fixtures";
 import { myClaim } from "@/server/claims";
 import { ClaimFormClient } from "./ClaimFormClient";
+import "./claim.css";
 
 export const dynamic = "force-dynamic";
 
@@ -15,15 +16,5 @@ export default async function Page({
   const userId = await getUserId();
   const existing = await myClaim(userId, venueId);
 
-  return (
-    <section style={{ display: "grid", gap: "var(--space-4)" }}>
-      <div>
-        <h1 style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Claim a venue</h1>
-        <p style={{ margin: "4px 0 0", color: "var(--muted)", fontSize: "var(--text-sm)" }}>
-          Pulse team reviewers verify every claim before granting organizer access.
-        </p>
-      </div>
-      <ClaimFormClient venues={fxVenues} initialVenueId={venueId} initialClaim={existing} />
-    </section>
-  );
+  return <ClaimFormClient venues={fxVenues} initialVenueId={venueId} initialClaim={existing} />;
 }

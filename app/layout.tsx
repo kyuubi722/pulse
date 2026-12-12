@@ -4,7 +4,12 @@ import "@/styles/tokens.css";
 import { Shell } from "@/components/shell/Shell";
 
 export const metadata: Metadata = { title: "Pulse", manifest: "/manifest.webmanifest" };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b0b10" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0b0b10",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

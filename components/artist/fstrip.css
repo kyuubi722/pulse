@@ -1,0 +1,10 @@
+/* FollowedTonightStrip on /tonight, as "Your artists tonight" in assets/design/Tonight.dc.html: three letter avatars per screen width, the rest scroll. */
+.fstrip { margin-top: 14px; }
+.fstrip__list { list-style: none; display: flex; gap: 8px; margin: 4px -16px 0; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; }
+.fstrip__list::-webkit-scrollbar { display: none; }
+.fstrip__item { flex: 0 0 calc((100% - 16px) / 3); min-width: 0; }
+.fstrip__link { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; color: var(--fg); text-align: center; }
+.fstrip__name { max-width: 100%; font-size: var(--text-ui); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fstrip__when { margin-top: -4px; font-size: var(--text-small); font-weight: 600; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.fstrip__when--live { color: var(--accent); }
+.fstrip__where { max-width: 100%; margin-top: -6px; font-size: var(--text-small); color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

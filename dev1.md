@@ -36,11 +36,11 @@ None. You unblock others by keeping `seed/` valid and the schema applying cleanl
    Done when: loading the seed gives a spread of levels and all three source labels on the map.
 9. **Reset script (hour 17 to 19).** `seed/reset.ts`: `db:reset` plus the loader gives a clean demo state in under 30 seconds. Tell dev5 the command.
    Done when: running it twice gives identical state.
-10. **Realtime check and support (hour 19 to 24).** Confirm Realtime publishes `going`, `reports`, `venue_status`, `sets`, `notifications` to a browser client (`seed/realtime-check.ts`). Run the demo script on `main` and fix data issues.
+10. **Realtime check (hour 19 to 24).** Confirm Realtime publishes `going`, `reports`, `venue_status`, `sets`, `notifications` to a browser client (`seed/realtime-check.ts`). Run the demo script on `main` and fix data issues in your own files only.
 
 ## Follow-up tasks (after the 10 above; all inside your own files)
 
-Tasks 1 to 10 are done and merged. Finish 11 to 16 in order; none of them needs anyone else, so do not wait for a reply. When all are done, report on the "done when" lines, then keep doing 16.
+Tasks 1 to 10 are done and merged. Finish 11 to 15 in order; none of them needs anyone else, so do not wait for a reply. When all are done, report on the "done when" lines and stop. Do not touch anyone else's files or tasks; if you see a problem in their area, tell the team lead and let the owner fix it.
 
 Added after the first merge to `main`. Same rules: in order, test before you push, touch only what you own.
 
@@ -54,7 +54,6 @@ Added after the first merge to `main`. Same rules: in order, test before you pus
     Done when: `/api/profile` for the demo user lists at least 3 matched artists and `/api/discover` shows at least one `tasteMatches`.
 15. **Source the artist tags.** Check the tags of the 20 or so artists used in the demo lineups against Spotify or Wikipedia. Add a `Source` column to `seed/REVIEW.md` with a link for each, and fix wrong tags.
     Done when: every demo artist has a tag and a link.
-16. **Support the others.** When dev2 to dev5 push, run their screens against your endpoints and tell them what breaks. Do not edit their files; send them the failing request and response.
 
 ## Merge points
 

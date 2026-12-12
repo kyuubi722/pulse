@@ -1,0 +1,4 @@
+# impeccable engine binaries and caches are downloaded per machine
+bin/
+.impeccable/
+*.verified
